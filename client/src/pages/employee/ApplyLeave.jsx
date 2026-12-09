@@ -7,49 +7,6 @@ import { Send, CalendarRange, Clock, CheckSquare, Wallet, Search, Calendar, User
 import { useAuth } from '../../context/AuthContext';
 import './ApplyLeave.css';
 
-/* ═══════════════════════════════════════════════════════════
-   PREMIUM CALENDAR ILLUSTRATION (pure SVG)
-═══════════════════════════════════════════════════════════ */
-const CalendarIllustration = () => (
-    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '100%' }}>
-        <defs>
-            <linearGradient id="c-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#8b5cf6" />
-                <stop offset="100%" stopColor="#6366f1" />
-            </linearGradient>
-            <linearGradient id="c-bg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor="#f8fafc" />
-            </linearGradient>
-            <filter id="c-shadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="8" stdDeviation="12" floodColor="#6366f1" floodOpacity="0.25" />
-            </filter>
-        </defs>
-        <g filter="url(#c-shadow)">
-            <rect x="40" y="50" width="120" height="110" rx="16" fill="url(#c-bg)" />
-            <rect x="40" y="50" width="120" height="36" rx="16" fill="url(#c-grad)" />
-            <rect x="40" y="70" width="120" height="16" fill="url(#c-grad)" />
-            {/* Calendar rings */}
-            <rect x="60" y="35" width="8" height="24" rx="4" fill="#ffffff" />
-            <rect x="132" y="35" width="8" height="24" rx="4" fill="#ffffff" />
-            {/* Grid */}
-            <rect x="56" y="100" width="16" height="16" rx="4" fill="#e2e8f0" />
-            <rect x="82" y="100" width="16" height="16" rx="4" fill="#e2e8f0" />
-            <rect x="108" y="100" width="16" height="16" rx="4" fill="#e2e8f0" />
-            <rect x="134" y="100" width="16" height="16" rx="4" fill="#e2e8f0" />
-
-            <rect x="56" y="126" width="16" height="16" rx="4" fill="#e2e8f0" />
-            <rect x="82" y="126" width="16" height="16" rx="4" fill="#8b5cf6" />
-            <rect x="108" y="126" width="16" height="16" rx="4" fill="#e2e8f0" />
-            <rect x="134" y="126" width="16" height="16" rx="4" fill="#e2e8f0" />
-        </g>
-        {/* Decorative elements */}
-        <circle cx="170" cy="40" r="12" fill="#fcd34d" />
-        <circle cx="20" cy="140" r="8" fill="#f472b6" />
-        <path d="M160 160 L170 150 M165 160 L175 160" stroke="#93c5fd" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-);
-
 const ApplyLeave = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -209,18 +166,29 @@ const ApplyLeave = () => {
             <div className="apply-leave-content">
                 {/* Header */}
                 <div className="al-header">
-                    <div className="al-title-area">
-                        <h1>Apply for Leave</h1>
-                        <p>Submit your leave request quickly and track approval status with ease.</p>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <CalendarDays size={22} />
+                        </div>
+                        <div className="al-title-area">
+                            <h1>Apply for Leave</h1>
+                            <p>Submit your leave request quickly and track approval status with ease.</p>
+                        </div>
                     </div>
-                    <div className="al-header-illus">
-                        <CalendarIllustration />
+                    <div className="meeting-header-pill">
+                        <span className="meeting-live-dot" aria-hidden="true" />
+                        <span>{stats.available} Days Available</span>
                     </div>
                 </div>
 
                 {/* Summary Cards */}
                 <div className="al-summary-grid">
-                    <div className="al-summary-card">
+                    <button
+                        type="button"
+                        className="al-summary-card al-summary-clickable"
+                        onClick={() => document.getElementById('select-leave-type')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                        title="Choose a leave type below"
+                    >
                         <div className="al-summary-icon" style={{ background: 'var(--warning-light)', color: 'var(--warning)' }}>
                             <CalendarRange size={24} />
                         </div>
@@ -228,8 +196,13 @@ const ApplyLeave = () => {
                             <h4>Available Leave</h4>
                             <p>{stats.available} Days</p>
                         </div>
-                    </div>
-                    <div className="al-summary-card">
+                    </button>
+                    <button
+                        type="button"
+                        className="al-summary-card al-summary-clickable"
+                        onClick={() => navigate('/employee/leave-status', { state: { filter: 'pending_manager' } })}
+                        title="View pending leave requests"
+                    >
                         <div className="al-summary-icon" style={{ background: 'var(--danger-light)', color: 'var(--danger)' }}>
                             <Clock size={24} />
                         </div>
@@ -237,8 +210,13 @@ const ApplyLeave = () => {
                             <h4>Pending Requests</h4>
                             <p>{stats.pending}</p>
                         </div>
-                    </div>
-                    <div className="al-summary-card">
+                    </button>
+                    <button
+                        type="button"
+                        className="al-summary-card al-summary-clickable"
+                        onClick={() => navigate('/employee/leave-history', { state: { filter: 'approved' } })}
+                        title="View approved leaves"
+                    >
                         <div className="al-summary-icon" style={{ background: 'var(--success-light)', color: 'var(--success)' }}>
                             <CheckSquare size={24} />
                         </div>
@@ -246,8 +224,13 @@ const ApplyLeave = () => {
                             <h4>Approved Leaves</h4>
                             <p>{stats.approved}</p>
                         </div>
-                    </div>
-                    <div className="al-summary-card">
+                    </button>
+                    <button
+                        type="button"
+                        className="al-summary-card al-summary-clickable"
+                        onClick={() => navigate('/employee/leave-history', { state: { filter: 'all' } })}
+                        title="View leave history & annual balance"
+                    >
                         <div className="al-summary-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}>
                             <Wallet size={24} />
                         </div>
@@ -255,11 +238,11 @@ const ApplyLeave = () => {
                             <h4>Annual Balance</h4>
                             <p>{stats.balance} Days</p>
                         </div>
-                    </div>
+                    </button>
                 </div>
 
                 {/* Main Form Card */}
-                <div className="al-form-card">
+                <div className="al-form-card" id="select-leave-type">
                     <form onSubmit={handleSubmit}>
 
                         {/* 1. Leave Type */}
@@ -469,7 +452,7 @@ const ApplyLeave = () => {
                     animation: 'fadeIn 0.2s ease-out'
                 }}>
                     <div style={{
-                        background: 'var(--bg-card)',
+                        background: 'var(--bg-white)',
                         borderRadius: 24,
                         width: '90%',
                         maxWidth: 460,

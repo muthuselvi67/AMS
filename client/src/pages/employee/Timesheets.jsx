@@ -276,9 +276,23 @@ const EmployeeTimesheets = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header" style={{ marginBottom: '24px' }}>
-                <h1 style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px', letterSpacing: '-0.5px' }}>My Timesheets</h1>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Log your daily tasks, hours, breaks, and lunches</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Clock3 size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            My Timesheets
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Log your daily tasks, hours, breaks, and lunches
+                        </p>
+                    </div>
+                </div>
+                <button className="btn btn-primary" onClick={handleOpenModal} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 22px', borderRadius: '10px', fontWeight: 600 }}>
+                    <Plus size={18} /> Add Timesheet Entry
+                </button>
             </div>
 
             <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', marginBottom: '24px' }}>
@@ -311,12 +325,6 @@ const EmployeeTimesheets = () => {
                         <span style={{ fontSize: '26px', fontWeight: 700, color: '#EC4899', lineHeight: 1 }}>{formatTotalHours(totalBreakHours)}</span>
                     </div>
                 </div>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '24px' }}>
-                <button className="btn btn-primary" onClick={handleOpenModal} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 24px', borderRadius: '8px', fontWeight: 600 }}>
-                    <Plus size={18} /> Add Timesheet Entry
-                </button>
             </div>
 
             <div className="card" style={{ padding: 0, overflow: 'hidden', borderRadius: '16px', boxShadow: 'var(--shadow-sm)' }}>

@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import api, { getServerUrl } from '../../api/axios';
 import toast from 'react-hot-toast';
-import { Briefcase, Calendar, Edit, Save, X, GraduationCap, Globe, Github, Linkedin, FileText, BarChart2, Clock, TrendingUp, Award, Lock, User } from 'lucide-react';
+import { Briefcase, Calendar, Edit, Save, X, Check, CheckCircle2, GraduationCap, Globe, Github, Linkedin, FileText, BarChart2, Clock, TrendingUp, Award, Lock, User } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, PieChart as RechartsPieChart, Pie, Cell, Legend } from 'recharts';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import Modal from '../../components/ui/Modal';
 
 const STATUS_COLORS = {
   'Present': '#10B981',
@@ -18,8 +19,8 @@ const STATUS_COLORS = {
 /* ── Small reusable pieces ── */
 const InfoRow = ({ label, value, color }) => (
   <div style={{ minWidth: 0 }}>
-    <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 4 }}>{label}</div>
-    <div style={{ fontWeight: 600, fontSize: 14, color: color || 'var(--text-primary)', wordBreak: 'break-word', overflow: 'hidden' }}>{value || 'N/A'}</div>
+    <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)', marginBottom: 4 }}>{label}</div>
+    <div style={{ fontWeight: 700, fontSize: 14, color: color || 'var(--text-primary)', wordBreak: 'break-word', overflow: 'hidden' }}>{value || 'N/A'}</div>
   </div>
 );
 
@@ -87,6 +88,7 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useState(() => user ? buildForm(user) : null);
   const [saving, setSaving] = useState(false);
+  const [saveNoticeOpen, setSaveNoticeOpen] = useState(false);
 
   const [attendance, setAttendance] = useState([]);
   const [leaves, setLeaves] = useState([]);
@@ -194,9 +196,9 @@ const Profile = () => {
       if (updatedUser) {
         updateUser(updatedUser);
       }
-      toast.success('Profile updated successfully!');
       setEmployee(prev => ({ ...prev, ...form }));
       setIsEditing(false);
+      setSaveNoticeOpen(true);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to update profile');
     } finally {
@@ -320,44 +322,34 @@ const Profile = () => {
     <div className="fade-in" style={{ paddingBottom: 40 }}>
 
       {/* ── Page Header ── */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.4px' }}>
-            My Profile
-          </h1>
-          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: 13, fontWeight: 500, marginTop: 2 }}>
-            {isEditing ? 'Update your profile details' : 'Comprehensive view of your account information'}
-          </p>
+      <div className="profile-header-card">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div className="profile-header-badge" aria-hidden="true">
+            <User size={21} />
+          </div>
+          <div>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.4px' }}>
+              My Profile
+            </h1>
+            <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: 13, fontWeight: 700, marginTop: 2 }}>
+              {isEditing ? 'Update your profile details' : 'Comprehensive view of your account information'}
+            </p>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-
+        <div className="profile-header-actions">
           {isEditing ? (
-            <>
-              <button
-                onClick={() => setIsEditing(false)}
-                disabled={saving}
-                className="btn btn-secondary"
-                style={{ display: 'flex', alignItems: 'center', gap: 7, borderRadius: 12 }}
-              >
-                <X size={15} /> Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="btn btn-primary"
-                style={{ display: 'flex', alignItems: 'center', gap: 7, borderRadius: 12, boxShadow: 'var(--shadow-md)' }}
-              >
-                <Save size={15} /> {saving ? 'Saving…' : 'Save Profile'}
-              </button>
-            </>
+            <span className="meeting-header-pill">
+              <span className="meeting-live-dot" aria-hidden="true" />
+              Editing Profile
+            </span>
           ) : (
             <button
+              type="button"
               onClick={() => setIsEditing(true)}
               className="btn btn-primary"
-              style={{ display: 'flex', alignItems: 'center', gap: 7, borderRadius: 12, boxShadow: 'var(--shadow-md)' }}
             >
-              <Edit size={15} /> Edit Profile
+              <Edit size={15} strokeWidth={2.1} /> Edit Profile
             </button>
           )}
         </div>
@@ -429,18 +421,18 @@ const Profile = () => {
                 <h2 style={{ fontSize: 30, fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 10px 0', letterSpacing: '-0.6px' }}>
                   {employee.name}
                 </h2>
-                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 22 }}>
-                  <span style={{ background: 'var(--primary-light)', color: 'var(--primary)', padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700 }}>
+                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 20 }}>
+                  <span style={{ background: 'var(--primary-light)', color: 'var(--primary-dark)', padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 800 }}>
                     {employee.department || 'No Department'}
                   </span>
-                  <span style={{ background: 'var(--bg-light)', color: 'var(--text-secondary)', padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700, border: '1px solid var(--border-light)' }}>
+                  <span style={{ background: 'transparent', color: 'var(--text-primary)', padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 800, border: '1px solid var(--border)' }}>
                     {employee.position || 'No Position'}
                   </span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-primary)', fontSize: 12, fontWeight: 800 }}>
                     <Briefcase size={13} /> ID: {employee.employeeId || employee.employee_id || 'N/A'}
                   </span>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 18, padding: 16, background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)' }}>
+                <div className="profile-info-grid">
                   <InfoRow label="Email" value={employee.email} />
                   <InfoRow label="Primary Phone" value={employee.phone} />
                   <InfoRow label="Secondary Phone" value={employee.phoneSecondary || employee.phone_secondary} />
@@ -448,10 +440,10 @@ const Profile = () => {
                   <InfoRow label="Blood Group" value={employee.bloodGroup || employee.blood_group} />
                   <InfoRow label="Joining Date" value={(employee.joiningDate || employee.joining_date) ? new Date(employee.joiningDate || employee.joining_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : null} />
 
-                  <InfoRow label="Role" value={employee.role?.toUpperCase()} color="var(--primary)" />
+                  <InfoRow label="Role" value={employee.role?.toUpperCase()} color="var(--primary-dark)" />
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 4 }}>Status</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 14, color: (employee.isActive !== undefined ? employee.isActive : employee.is_active) ? '#10B981' : '#EF4444' }}>
+                    <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 4 }}>Status</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 800, fontSize: 14, color: (employee.isActive !== undefined ? employee.isActive : employee.is_active) ? '#10B981' : '#EF4444' }}>
                       <span style={{ width: 8, height: 8, borderRadius: '50%', background: (employee.isActive !== undefined ? employee.isActive : employee.is_active) ? '#10B981' : '#EF4444', display: 'inline-block' }} />
                       {(employee.isActive !== undefined ? employee.isActive : employee.is_active) ? 'Active' : 'Inactive'}
                     </div>
@@ -491,7 +483,7 @@ const Profile = () => {
                   No educational details added yet. Click Edit Profile to add.
                 </div>
               ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 18, padding: 16, background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 18, paddingTop: 16, borderTop: '1px solid var(--border)', background: 'transparent' }}>
                   <InfoRow label="Degree & Major" value={employee.gradDegree} />
                   <InfoRow label="Institution" value={employee.gradInstitution} />
                   <InfoRow label="Graduation Year" value={employee.gradYear} />
@@ -586,7 +578,7 @@ const Profile = () => {
                   No bank details added yet. Click Edit Profile to add.
                 </div>
               ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 18, padding: 16, background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 18, paddingTop: 16, borderTop: '1px solid var(--border)', background: 'transparent' }}>
                   <InfoRow label="Name" value={employee.accountName} />
                   <InfoRow label="Bank Name" value={employee.bankName} />
                   <InfoRow label="Branch Name" value={employee.branchName} />
@@ -601,7 +593,7 @@ const Profile = () => {
           <Panel>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 10 }}>
               <PanelTitle icon={BarChart2} style={{ margin: 0 }}>Attendance Analytics</PanelTitle>
-              <div style={{ display: 'flex', gap: 4, background: 'var(--bg-light)', padding: 4, borderRadius: 10, border: '1px solid var(--border-light)' }}>
+              <div style={{ display: 'flex', gap: 4, background: 'transparent', padding: 4, borderRadius: 10, border: '1px solid var(--border)' }}>
                 {['hours', 'status'].map(tab => (
                   <button key={tab} onClick={() => setActiveTab(tab)} style={{
                     border: 'none',
@@ -625,7 +617,7 @@ const Profile = () => {
                 { label: 'Total Records', value: `${totalDays}d`, color: 'var(--text-primary)', icon: BarChart2 },
                 { label: 'Leave Days', value: `${leaveDaysTaken}d`, color: '#F59E0B', icon: Calendar },
               ].map(({ label, value, color, icon: Icon }) => (
-                <div key={label} style={{ background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)', padding: '14px 12px', textAlign: 'center' }}>
+                <div key={label} style={{ background: 'transparent', borderRadius: 12, border: '1px solid var(--border)', padding: '14px 12px', textAlign: 'center' }}>
                   <Icon size={16} color={color} style={{ marginBottom: 6 }} />
                   <div style={{ fontSize: 20, fontWeight: 800, color }}>{value}</div>
                   <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', marginTop: 3 }}>{label}</div>
@@ -648,11 +640,11 @@ const Profile = () => {
                           <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-light)" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1F9" />
                       <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} />
                       <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} domain={[0, 12]} />
                       <Tooltip
-                        contentStyle={{ background: 'var(--bg-card)', borderRadius: 10, border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}
+                        contentStyle={{ background: 'var(--bg-white)', borderRadius: 10, border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}
                         labelStyle={{ fontWeight: 700, fontSize: 12, color: 'var(--text-primary)' }}
                         itemStyle={{ fontSize: 12, color: 'var(--primary)' }}
                       />
@@ -665,7 +657,7 @@ const Profile = () => {
                           <Cell key={i} fill={STATUS_COLORS[entry.name] || '#94a3b8'} />
                         ))}
                       </Pie>
-                      <Tooltip contentStyle={{ background: 'var(--bg-card)', borderRadius: 10, border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }} />
+                      <Tooltip contentStyle={{ background: 'var(--bg-white)', borderRadius: 10, border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }} />
                       <Legend verticalAlign="bottom" height={36} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
                     </RechartsPieChart>
                   )}
@@ -680,7 +672,7 @@ const Profile = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: '#FAF5FF',
+            background: 'transparent',
             padding: '16px 20px',
             borderRadius: 16,
             border: '1.5px dashed #C084FC',
@@ -717,8 +709,8 @@ const Profile = () => {
 
                 return (
                   <div key={lt.id} style={{
-                    background: '#FFFFFF',
-                    border: '1px solid #F1F5F9',
+                    background: 'transparent',
+                    border: '1px solid var(--border)',
                     borderRadius: 16,
                     padding: '20px 24px',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.04)'
@@ -853,7 +845,7 @@ const Profile = () => {
               </div>
 
               {/* Info Box */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, background: '#F8FAFC', borderRadius: 16, padding: '20px', border: '1px solid #F1F5F9', textAlign: 'left' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, background: 'transparent', borderRadius: 16, padding: '20px', border: '1px solid var(--border)', textAlign: 'left' }}>
                 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 13, color: '#64748B', fontWeight: 700 }}>Employee ID</span>
@@ -1027,7 +1019,7 @@ const Profile = () => {
                 { label: 'Present Days', value: `${effectivePresent}d`, color: '#10B981' },
                 { label: 'Absent Days', value: `${absentDays}d`, color: '#EF4444' },
               ].map(({ label, value, color }) => (
-                <div key={label} style={{ background: 'var(--bg-light)', borderRadius: 10, border: '1px solid var(--border-light)', padding: '12px', textAlign: 'center' }}>
+                <div key={label} style={{ background: 'transparent', borderRadius: 10, border: '1px solid var(--border)', padding: '12px', textAlign: 'center' }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>{label}</div>
                   <div style={{ fontSize: 18, fontWeight: 800, color, marginTop: 4 }}>{value}</div>
                 </div>
@@ -1037,6 +1029,79 @@ const Profile = () => {
 
         </div>
       </div>
+
+      {isEditing && (
+        <div className="profile-edit-bar-wrap">
+          <div className="card profile-edit-action-card">
+            <div className="profile-edit-bar-status">
+              <span className="meeting-live-dot" aria-hidden="true" />
+              <span>Editing profile details</span>
+            </div>
+            <div className="profile-header-actions">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                disabled={saving}
+                className="btn btn-secondary"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="btn btn-primary"
+              >
+                <Check size={15} strokeWidth={2.3} /> {saving ? 'Saving…' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Modal
+        isOpen={saveNoticeOpen}
+        onClose={() => setSaveNoticeOpen(false)}
+        title="Profile Updated"
+        size="sm"
+      >
+        <div className="confirm-modal-body">
+          <div
+            className="confirm-modal-icon"
+            style={{
+              background: '#ECFDF5',
+              color: '#10B981',
+              border: '1.5px solid rgba(16, 185, 129, 0.3)',
+            }}
+            aria-hidden="true"
+          >
+            <CheckCircle2 size={26} strokeWidth={2.2} />
+          </div>
+
+          <div className="confirm-modal-target">
+            <div className="confirm-modal-name">{employee.name}</div>
+            {(employee.position || employee.department) && (
+              <div className="confirm-modal-detail">
+                {[employee.position, employee.department].filter(Boolean).join(' • ')}
+              </div>
+            )}
+          </div>
+
+          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', textAlign: 'center' }}>
+            Your profile details have been updated successfully.
+          </p>
+
+          <div className="confirm-modal-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setSaveNoticeOpen(false)}
+            >
+              <Check size={15} /> Done
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

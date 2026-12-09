@@ -53,7 +53,6 @@ const adminLinks = [
             { to: '/admin/assets', icon: Laptop, label: 'Asset Management' },
             { to: '/admin/announcements', icon: Megaphone, label: 'Announcements' },
             { to: '/admin/helpdesk', icon: LifeBuoy, label: 'HelpDesk' },
-            { to: '/admin/pm-appraisals', icon: ClipboardList, label: 'PM Appraisals' },
             { to: '/admin/women-safety', icon: ShieldAlert, label: 'Grievances Tracking' },
         ]
     },
@@ -110,7 +109,6 @@ const hrLinks = [
             { to: '/hr/documents', icon: FileCheck, label: 'Documents' },
             { to: '/hr/announcements', icon: Megaphone, label: 'Announcements' },
             { to: '/hr/helpdesk', icon: LifeBuoy, label: 'HelpDesk' },
-            { to: '/hr/pm-appraisals', icon: ClipboardList, label: 'PM Appraisals' },
             { to: '/hr/women-safety', icon: ShieldAlert, label: 'Grievances Tracking' },
         ]
     },
@@ -272,7 +270,7 @@ const Sidebar = ({ collapsed, setCollapsed, mobileOpen, setMobileOpen, unreadCou
                 ))}
             </nav>
 
-            <div className="sidebar-powered" style={{ padding: '12px 16px', borderTop: '1px solid var(--border-light)', marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <div className="sidebar-powered" style={{ padding: '12px 16px', borderTop: '1px solid var(--border-subtle)', marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                 {/* Show LL icon only when collapsed */}
                 <div className="sidebar-logo-img-wrapper" style={{
                     display: collapsed ? 'flex' : 'none',

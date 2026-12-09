@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
-import { Briefcase, Calendar, ChevronLeft, Edit, Save, X, GraduationCap, Globe, Github, Linkedin, FileText, BarChart2, Clock, TrendingUp, Award } from 'lucide-react';
+import { Briefcase, Calendar, ChevronLeft, Edit, Save, X, Check, CheckCircle2, GraduationCap, Globe, Github, Linkedin, FileText, BarChart2, Clock, TrendingUp, Award, User } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, PieChart as RechartsPieChart, Pie, Cell, Legend } from 'recharts';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import Modal from '../../components/ui/Modal';
 
 const STATUS_COLORS = {
   'Present': '#10B981',
@@ -58,6 +59,7 @@ const EmployeeProfileView = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [saveNoticeOpen, setSaveNoticeOpen] = useState(false);
 
   const [attendance, setAttendance] = useState([]);
   const [leaves, setLeaves] = useState([]);
@@ -170,9 +172,9 @@ const EmployeeProfileView = () => {
     setSaving(true);
     try {
       await api.put(`/users/${id}/profile`, form);
-      toast.success('Profile updated successfully!');
       setEmployee(prev => ({ ...prev, ...form }));
       setIsEditing(false);
+      setSaveNoticeOpen(true);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to update profile');
     } finally {
@@ -288,47 +290,34 @@ const EmployeeProfileView = () => {
     <div className="fade-in" style={{ paddingBottom: 40 }}>
 
       {/* ── Page Header ── */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
+      <div className="profile-header-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-
+          <div className="profile-header-badge" aria-hidden="true">
+            <User size={21} />
+          </div>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.4px' }}>
+            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
               Employee Profile
             </h1>
-            <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: 13, fontWeight: 500, marginTop: 2 }}>
+            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
               {isEditing ? 'Update employee details' : 'Comprehensive view of employee information'}
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-
+        <div className="profile-header-actions">
           {isEditing ? (
-            <>
-              <button
-                onClick={() => setIsEditing(false)}
-                disabled={saving}
-                className="btn btn-secondary"
-                style={{ display: 'flex', alignItems: 'center', gap: 7, borderRadius: 12 }}
-              >
-                <X size={15} /> Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="btn btn-primary"
-                style={{ display: 'flex', alignItems: 'center', gap: 7, borderRadius: 12, boxShadow: 'var(--shadow-md)' }}
-              >
-                <Save size={15} /> {saving ? 'Saving…' : 'Save Profile'}
-              </button>
-            </>
+            <span className="meeting-header-pill">
+              <span className="meeting-live-dot" aria-hidden="true" />
+              Editing Profile
+            </span>
           ) : (
             <button
+              type="button"
               onClick={() => setIsEditing(true)}
               className="btn btn-primary"
-              style={{ display: 'flex', alignItems: 'center', gap: 7, borderRadius: 12, boxShadow: 'var(--shadow-md)' }}
             >
-              <Edit size={15} /> Edit Profile
+              <Edit size={15} strokeWidth={2.1} /> Edit Profile
             </button>
           )}
         </div>
@@ -619,11 +608,11 @@ const EmployeeProfileView = () => {
                           <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-light)" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E1F9" />
                       <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} />
                       <YAxis tick={{ fontSize: 10, fill: 'var(--text-muted)' }} tickLine={false} axisLine={false} domain={[0, 12]} />
                       <Tooltip
-                        contentStyle={{ background: 'var(--bg-card)', borderRadius: 10, border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}
+                        contentStyle={{ background: 'var(--bg-white)', borderRadius: 10, border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}
                         labelStyle={{ fontWeight: 700, fontSize: 12, color: 'var(--text-primary)' }}
                         itemStyle={{ fontSize: 12, color: 'var(--primary)' }}
                       />
@@ -636,7 +625,7 @@ const EmployeeProfileView = () => {
                           <Cell key={i} fill={STATUS_COLORS[entry.name] || '#94a3b8'} />
                         ))}
                       </Pie>
-                      <Tooltip contentStyle={{ background: 'var(--bg-card)', borderRadius: 10, border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }} />
+                      <Tooltip contentStyle={{ background: 'var(--bg-white)', borderRadius: 10, border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }} />
                       <Legend verticalAlign="bottom" height={36} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
                     </RechartsPieChart>
                   )}
@@ -983,6 +972,79 @@ const EmployeeProfileView = () => {
         </div>
         {/* end right column */}
       </div>
+
+      {isEditing && (
+        <div className="profile-edit-bar-wrap">
+          <div className="card profile-edit-action-card">
+            <div className="profile-edit-bar-status">
+              <span className="meeting-live-dot" aria-hidden="true" />
+              <span>Editing employee profile</span>
+            </div>
+            <div className="profile-header-actions">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                disabled={saving}
+                className="btn btn-secondary"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="btn btn-primary"
+              >
+                <Check size={15} strokeWidth={2.3} /> {saving ? 'Saving…' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Modal
+        isOpen={saveNoticeOpen}
+        onClose={() => setSaveNoticeOpen(false)}
+        title="Profile Updated"
+        size="sm"
+      >
+        <div className="confirm-modal-body">
+          <div
+            className="confirm-modal-icon"
+            style={{
+              background: '#ECFDF5',
+              color: '#10B981',
+              border: '1.5px solid rgba(16, 185, 129, 0.3)',
+            }}
+            aria-hidden="true"
+          >
+            <CheckCircle2 size={26} strokeWidth={2.2} />
+          </div>
+
+          <div className="confirm-modal-target">
+            <div className="confirm-modal-name">{employee.name}</div>
+            {(employee.position || employee.department) && (
+              <div className="confirm-modal-detail">
+                {[employee.position, employee.department].filter(Boolean).join(' • ')}
+              </div>
+            )}
+          </div>
+
+          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', textAlign: 'center' }}>
+            Employee profile details have been updated successfully.
+          </p>
+
+          <div className="confirm-modal-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setSaveNoticeOpen(false)}
+            >
+              <Check size={15} /> Done
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

@@ -256,10 +256,19 @@ const STATUS_LABELS = {
                     </div>
                 </div>
             )}
-            <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
-                <div>
-                    <h1 style={{ margin: 0, marginBottom: '4px' }}>Allowance Reports & Audits</h1>
-                    <p style={{ margin: 0 }}>Audit employee claims and export monthly usage reports</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <ClipboardCheck size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Allowance Reports & Audits
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Audit employee claims and export monthly usage reports
+                        </p>
+                    </div>
                 </div>
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                     <button className="btn btn-primary" onClick={() => navigate(reviewPath)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flex: 1 }}>

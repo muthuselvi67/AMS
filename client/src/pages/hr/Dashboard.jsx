@@ -346,7 +346,7 @@ const HRDashboard = () => {
             {/* Page header */}
             <div className="emp-dash-header">
                 <div>
-                    <h1 className="emp-dash-title">Welcome, {(user?.name || 'User').split(' ')[0]}! <span role="img" aria-label="wave">👋</span></h1>
+                    <h1 className="emp-dash-title"><span className="meeting-header-title">Welcome, {(user?.name || 'User').split(' ')[0]}!</span> <span className="emp-dash-wave" role="img" aria-label="wave">👋</span></h1>
                     <p className="emp-dash-subtitle">Here's your attendance summary for today.</p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
@@ -740,7 +740,7 @@ const HRDashboard = () => {
                         ? <div style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '40px 0', fontSize: 13 }}>No leave data yet</div>
                         : <ResponsiveContainer width="100%" height={260}>
                             <BarChart data={barData} barSize={16} barCategoryGap="35%">
-                                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-light)" vertical={false} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="#E5E1F9" vertical={false} />
                                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'var(--text-muted)', fontWeight: 600 }} axisLine={false} tickLine={false} />
                                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--text-muted)' }} axisLine={false} tickLine={false} />
                                 <Tooltip cursor={{ fill: 'var(--primary-light)', opacity: 0.5 }} contentStyle={tooltipStyle} />

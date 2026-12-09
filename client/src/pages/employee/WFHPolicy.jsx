@@ -74,18 +74,18 @@ const WFHPolicy = () => {
     return (
         <div className="fade-in">
             {/* Page Header */}
-            <div className="page-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{
-                        width: 44, height: 44, borderRadius: 12,
-                        background: 'linear-gradient(135deg, #9B7CFD, #7C5CFC)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center'
-                    }}>
-                        <Home size={22} color="white" />
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Home size={21} color="white" />
                     </div>
                     <div>
-                        <h1 style={{ margin: 0 }}>Work From Home Policy</h1>
-                        <p style={{ margin: 0 }}>Guidelines and rules for remote working days</p>
+                        <h1 className="meeting-header-title" style={{ margin: 0, fontSize: 24, fontWeight: 800, letterSpacing: '-0.4px' }}>
+                            Work From Home Policy
+                        </h1>
+                        <p style={{ margin: '3px 0 0', color: 'var(--text-secondary)', fontSize: 13.5, fontWeight: 600 }}>
+                            Guidelines and rules for remote working days
+                        </p>
                     </div>
                 </div>
             </div>

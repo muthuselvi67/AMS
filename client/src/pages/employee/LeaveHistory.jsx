@@ -108,9 +108,23 @@ const LeaveHistory = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header"><h1>Leave History</h1><p>Track all your leave requests and their status</p></div>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <History size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Leave History
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Track all your leave requests and their status
+                        </p>
+                    </div>
+                </div>
+            </div>
 
-            <div className="filter-chips">
+            <div className="leave-filter-bar">
                 {filters.map(f => {
                     const meta = STATUS_META[f] || { label: f, color: 'var(--text-secondary)', rgba: 'rgba(0,0,0,0.05)' };
                     const isActive = filter === f;
@@ -118,13 +132,13 @@ const LeaveHistory = () => {
                         <button
                             key={f}
                             onClick={() => setFilter(f)}
-                            className="btn btn-sm"
+                            className={`btn btn-sm leave-filter-btn ${isActive ? 'active' : ''}`}
                             style={{
-                                background: isActive ? meta.color : 'var(--bg-card)',
+                                background: isActive ? meta.color : 'transparent',
                                 color: isActive ? '#fff' : 'var(--text-secondary)',
-                                border: `1.5px solid ${isActive ? meta.color : 'var(--border)'}`,
-                                fontWeight: isActive ? 700 : 500,
-                                transition: 'all 0.2s',
+                                border: `1.5px solid ${isActive ? meta.color : 'transparent'}`,
+                                fontWeight: isActive ? 700 : 600,
+                                transition: 'all 0.2s ease',
                             }}
                         >
                             {statusLabels[f] || meta.label}

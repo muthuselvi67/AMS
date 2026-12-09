@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Search, MessageCircle, CheckCircle, Clock, AlertCircle, LifeBuoy, Send } from 'lucide-react';
+import { Search, MessageCircle, CheckCircle, Clock, AlertCircle, LifeBuoy, Send, ChevronDown, Check } from 'lucide-react';
 import api from '../../api/axios';
 import Modal from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
@@ -27,6 +27,8 @@ const HRHelpDesk = () => {
     const [filterPriority, setFilterPriority] = useState('');
     const [search, setSearch] = useState('');
     const [employees, setEmployees] = useState([]);
+    const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+    const [statusNotice, setStatusNotice] = useState(null);
 
     const fetchTickets = async () => {
         setLoading(true);
@@ -61,14 +63,25 @@ const HRHelpDesk = () => {
     useEffect(() => { fetchTickets(); }, [filterStatus, filterPriority]);
 
     const updateStatus = async (ticket, status) => {
+        if (ticket.status === status) {
+            setStatusMenuOpen(false);
+            return;
+        }
+        setStatusMenuOpen(false);
         try {
             await api.put(`/helpdesk/${ticket.id}`, { status });
-            toast.success('Status updated');
             fetchTickets();
             if (viewModal.ticket?.id === ticket.id) {
                 setViewModal(v => ({ ...v, ticket: { ...v.ticket, status } }));
             }
-        } catch { toast.error('Failed to update'); }
+            const meta = STATUS_META[status] || { label: status, color: '#10B981' };
+            setStatusNotice({
+                ticketId: ticket.id,
+                subject: ticket.subject,
+                statusLabel: meta.label,
+                statusColor: meta.color,
+            });
+        } catch { toast.error('Failed to update status'); }
     };
 
     const addComment = async () => {
@@ -91,9 +104,20 @@ const HRHelpDesk = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>HR HelpDesk</h1>
-                <p>Manage and resolve employee support tickets</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <LifeBuoy size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            HR HelpDesk
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Manage and resolve employee support tickets
+                        </p>
+                    </div>
+                </div>
             </div>
 
             {/* Stats */}
@@ -111,16 +135,21 @@ const HRHelpDesk = () => {
                 })}
             </div>
 
-            <div className="filter-bar">
-                <div style={{ position: 'relative', flex: 1, maxWidth: 280 }}>
-                    <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                    <input className="form-control" style={{ paddingLeft: 32 }} placeholder="Search tickets..." value={search} onChange={e => setSearch(e.target.value)} />
+            <div className="directory-toolbar" style={{ marginBottom: 20 }}>
+                <div className="directory-search-wrap">
+                    <Search size={16} className="directory-search-icon" />
+                    <input
+                        className="form-control directory-input"
+                        placeholder="Search tickets..."
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                    />
                 </div>
-                <select className="form-control" style={{ width: 160 }} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+                <select className="form-control directory-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
                     <option value="">All Status</option>
                     {Object.entries(STATUS_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                 </select>
-                <select className="form-control" style={{ width: 150 }} value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
+                <select className="form-control directory-select" value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
                     <option value="">All Priority</option>
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -157,7 +186,7 @@ const HRHelpDesk = () => {
                                                 <div style={{ fontWeight: 600, fontSize: 13 }}>{ticket.subject}</div>
                                                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{ticket.comments?.length || 0} comment(s)</div>
                                             </td>
-                                            <td><span style={{ textTransform: 'capitalize', fontSize: 12, background: '#F1F5F9', padding: '2px 8px', borderRadius: 6 }}>{ticket.category}</span></td>
+                                            <td><span className="helpdesk-category-pill">{ticket.category}</span></td>
                                             <td>
                                                 <div style={{ fontWeight: 500, fontSize: 13 }}>{ticket.submittedBy?.name}</div>
                                                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{ticket.submittedBy?.department}</div>
@@ -183,7 +212,19 @@ const HRHelpDesk = () => {
                 </div>
             </div>
 
-            <Modal isOpen={Boolean(viewModal.open && viewModal.ticket)} onClose={() => setViewModal({ open: false, ticket: null })} title="Ticket Details" size="lg">
+            <Modal
+                isOpen={Boolean(viewModal.open && viewModal.ticket)}
+                onClose={() => {
+                    if (statusNotice) {
+                        setStatusNotice(null);
+                        return;
+                    }
+                    setStatusMenuOpen(false);
+                    setViewModal({ open: false, ticket: null });
+                }}
+                title="Ticket Details"
+                size="lg"
+            >
                 {viewModal.ticket && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
                         {/* Main Ticket Card */}
@@ -208,15 +249,7 @@ const HRHelpDesk = () => {
                                     }}>
                                         #TKT-{viewModal.ticket.id}
                                     </span>
-                                    <span style={{
-                                        background: '#F1F5F9',
-                                        color: '#475569',
-                                        fontWeight: 600,
-                                        fontSize: 12,
-                                        padding: '3px 10px',
-                                        borderRadius: 6,
-                                        textTransform: 'capitalize'
-                                    }}>
+                                    <span className="helpdesk-category-pill">
                                         {viewModal.ticket.category}
                                     </span>
                                     <span style={{
@@ -236,51 +269,65 @@ const HRHelpDesk = () => {
                                     </span>
                                 </div>
 
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                                <div className="helpdesk-status-wrap" style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, position: 'relative' }}>
                                     <span style={{ fontSize: 12, fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.4px', whiteSpace: 'nowrap' }}>
                                         Status:
                                     </span>
-                                    <div style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 6,
-                                        background: `${STATUS_META[viewModal.ticket.status]?.color || '#94A3B8'}12`,
-                                        border: `1.5px solid ${STATUS_META[viewModal.ticket.status]?.color || '#CBD5E1'}40`,
-                                        borderRadius: 20,
-                                        padding: '2px 10px 2px 12px',
-                                        transition: 'all 0.2s ease',
-                                        boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
-                                    }}>
-                                        <span style={{
-                                            width: 8,
-                                            height: 8,
-                                            borderRadius: '50%',
-                                            background: STATUS_META[viewModal.ticket.status]?.color || '#94A3B8',
-                                            boxShadow: `0 0 6px ${STATUS_META[viewModal.ticket.status]?.color || '#94A3B8'}80`,
-                                            flexShrink: 0
-                                        }} />
-                                        <select 
-                                            style={{ 
-                                                background: 'transparent',
-                                                border: 'none',
-                                                outline: 'none',
-                                                boxShadow: 'none',
-                                                fontWeight: 700, 
-                                                fontSize: 13,
+                                    <div style={{ position: 'relative' }}>
+                                        <button
+                                            type="button"
+                                            className="helpdesk-status-trigger"
+                                            onClick={() => setStatusMenuOpen(o => !o)}
+                                            aria-expanded={statusMenuOpen}
+                                            style={{
+                                                background: `${STATUS_META[viewModal.ticket.status]?.color || '#94A3B8'}14`,
+                                                borderColor: `${STATUS_META[viewModal.ticket.status]?.color || '#CBD5E1'}45`,
                                                 color: STATUS_META[viewModal.ticket.status]?.color || '#1E293B',
-                                                cursor: 'pointer',
-                                                padding: '4px 2px',
-                                                fontFamily: 'inherit'
-                                            }} 
-                                            value={viewModal.ticket.status} 
-                                            onChange={e => updateStatus(viewModal.ticket, e.target.value)}
+                                            }}
                                         >
-                                            {Object.entries(STATUS_META).map(([k, v]) => (
-                                                <option key={k} value={k} style={{ color: '#0F172A', background: '#FFFFFF', fontWeight: 600 }}>
-                                                    {v.label}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            <span
+                                                style={{
+                                                    width: 8,
+                                                    height: 8,
+                                                    borderRadius: '50%',
+                                                    background: STATUS_META[viewModal.ticket.status]?.color || '#94A3B8',
+                                                    boxShadow: `0 0 6px ${STATUS_META[viewModal.ticket.status]?.color || '#94A3B8'}80`,
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            <span>{STATUS_META[viewModal.ticket.status]?.label || viewModal.ticket.status}</span>
+                                            <ChevronDown
+                                                size={14}
+                                                style={{
+                                                    transform: statusMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                    transition: 'transform 0.2s ease',
+                                                }}
+                                            />
+                                        </button>
+
+                                        {statusMenuOpen && (
+                                            <div className="helpdesk-status-menu" role="listbox">
+                                                {Object.entries(STATUS_META).map(([k, v]) => {
+                                                    const isSelected = viewModal.ticket.status === k;
+                                                    return (
+                                                        <button
+                                                            key={k}
+                                                            type="button"
+                                                            role="option"
+                                                            aria-selected={isSelected}
+                                                            className={`helpdesk-status-option ${isSelected ? 'active' : ''}`}
+                                                            onClick={() => updateStatus(viewModal.ticket, k)}
+                                                        >
+                                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                                                                <span style={{ width: 8, height: 8, borderRadius: '50%', background: v.color }} />
+                                                                <span>{v.label}</span>
+                                                            </span>
+                                                            {isSelected && <Check size={14} color={v.color} strokeWidth={2.5} />}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -445,6 +492,66 @@ const HRHelpDesk = () => {
                                     <span>{savingComment ? 'Sending...' : 'Send Reply'}</span>
                                 </button>
                             </div>
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
+            <Modal
+                isOpen={!!statusNotice}
+                onClose={() => setStatusNotice(null)}
+                title="Ticket Status Updated"
+                size="sm"
+            >
+                {statusNotice && (
+                    <div className="confirm-modal-body">
+                        <div
+                            className="confirm-modal-icon"
+                            style={{
+                                background: '#ECFDF5',
+                                color: '#10B981',
+                                border: '1.5px solid rgba(16, 185, 129, 0.3)',
+                            }}
+                            aria-hidden="true"
+                        >
+                            <CheckCircle size={26} strokeWidth={2.2} />
+                        </div>
+
+                        <div className="confirm-modal-target">
+                            <div className="confirm-modal-name">#TKT-{statusNotice.ticketId} • {statusNotice.subject}</div>
+                            <div className="confirm-modal-detail" style={{ marginTop: 6 }}>
+                                <span
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 6,
+                                        padding: '4px 12px',
+                                        borderRadius: 999,
+                                        fontSize: 12.5,
+                                        fontWeight: 700,
+                                        background: `${statusNotice.statusColor}16`,
+                                        color: statusNotice.statusColor,
+                                        border: `1.5px solid ${statusNotice.statusColor}40`,
+                                    }}
+                                >
+                                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: statusNotice.statusColor }} />
+                                    {statusNotice.statusLabel}
+                                </span>
+                            </div>
+                        </div>
+
+                        <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', textAlign: 'center' }}>
+                            Ticket status has been updated successfully.
+                        </p>
+
+                        <div className="confirm-modal-actions">
+                            <button
+                                type="button"
+                                className="btn btn-primary"
+                                onClick={() => setStatusNotice(null)}
+                            >
+                                <Check size={15} /> Done
+                            </button>
                         </div>
                     </div>
                 )}

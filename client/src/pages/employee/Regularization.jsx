@@ -115,19 +115,27 @@ const Regularization = () => {
     };
 
     return (
-        <div className="emp-dashboard-container fade-in">
-            <div className="emp-dash-header">
-                <div>
-                    <h1 className="emp-dash-title">Attendance Regularization</h1>
-                    <p className="emp-dash-subtitle">Request corrections for missing check-in/out times.</p>
+        <div className="fade-in">
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Calendar size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Attendance Regularization
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Request corrections for missing check-in/out times.
+                        </p>
+                    </div>
                 </div>
-                <div 
-                    className="emp-dash-date-badge" 
-                    style={{ cursor: 'pointer', background: 'var(--primary)', color: 'white', border: 'none' }}
+                <button
+                    type="button"
+                    className="btn btn-primary"
                     onClick={() => {
                         const now = new Date();
                         const todayDate = now.toISOString().split('T')[0];
-                        const currentTime = now.toTimeString().split(' ')[0].substring(0, 5);
                         const isCheckOut = now.getHours() >= 16;
                         setRegType(isCheckOut ? 'check_out' : 'check_in');
                         setFormData({
@@ -139,7 +147,7 @@ const Regularization = () => {
                 >
                     <Plus size={16} />
                     <span>New Request</span>
-                </div>
+                </button>
             </div>
 
             {loading ? (

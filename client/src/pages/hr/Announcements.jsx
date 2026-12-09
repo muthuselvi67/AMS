@@ -6,12 +6,12 @@ import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
 const TYPE_META = {
-    announcement: { label: 'Announcement', emoji: '', color: '#4F9CF9' },
-    event: { label: 'Event', emoji: '', color: '#8B5CF6' },
-    birthday: { label: 'Birthday', emoji: '', color: '#EC4899' },
-    anniversary: { label: 'Anniversary', emoji: '', color: '#F59E0B' },
-    policy: { label: 'Policy', emoji: '', color: '#10B981' },
-    alert: { label: 'Alert', emoji: '', color: '#EF4444' }
+    announcement: { label: 'Announcement', emoji: '📢', color: '#4F9CF9' },
+    event: { label: 'Event', emoji: '🎉', color: '#8B5CF6' },
+    birthday: { label: 'Birthday', emoji: '🎂', color: '#EC4899' },
+    anniversary: { label: 'Anniversary', emoji: '🏆', color: '#F59E0B' },
+    policy: { label: 'Policy', emoji: '📋', color: '#10B981' },
+    alert: { label: 'Alert', emoji: '🚨', color: '#EF4444' }
 };
 
 const defaultForm = { title: '', content: '', type: 'announcement', audience: 'all', pinned: false };
@@ -85,21 +85,39 @@ const Announcements = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>Announcements & Bulletin Board</h1>
-                <p>Post company-wide announcements, events, and communications</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Megaphone size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Announcements & Bulletin Board
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Post company-wide announcements, events, and communications
+                        </p>
+                    </div>
+                </div>
             </div>
 
-            <div className="filter-bar">
-                <div style={{ position: 'relative', flex: 1, maxWidth: 280 }}>
-                    <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                    <input className="form-control" style={{ paddingLeft: 32 }} placeholder="Search announcements..." value={search} onChange={e => setSearch(e.target.value)} />
+            <div className="directory-toolbar" style={{ marginBottom: 20 }}>
+                <div className="directory-search-wrap">
+                    <Search size={16} className="directory-search-icon" />
+                    <input
+                        className="form-control directory-input"
+                        placeholder="Search announcements..."
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                    />
                 </div>
-                <select className="form-control" style={{ width: 170 }} value={filterType} onChange={e => setFilterType(e.target.value)}>
+                <select className="form-control directory-select" value={filterType} onChange={e => setFilterType(e.target.value)}>
                     <option value="">All Types</option>
                     {Object.entries(TYPE_META).map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
                 </select>
-                <button className="btn btn-primary btn-sm" onClick={openCreate}><Plus size={14} /> New Post</button>
+                <button type="button" className="btn btn-primary directory-search-btn" onClick={openCreate}>
+                    <Plus size={15} /> New Post
+                </button>
             </div>
 
             {loading ? (
@@ -116,7 +134,7 @@ const Announcements = () => {
                         return (
                             <div key={item.id} className="card" style={{ border: item.pinned ? `2px solid ${meta.color}` : '1px solid var(--border)', padding: '18px 20px' }}>
                                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-                                    <div style={{ width: 44, height: 44, borderRadius: 12, background: `${meta.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>{meta.emoji}</div>
+                                    <div style={{ width: 44, height: 44, borderRadius: 12, background: `${meta.color}15`, border: `1px solid ${meta.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0, animation: 'meetingBadgeFloat 3.4s ease-in-out infinite' }}>{meta.emoji}</div>
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
                                             {item.pinned && <Pin size={13} color={meta.color} style={{ flexShrink: 0 }} />}

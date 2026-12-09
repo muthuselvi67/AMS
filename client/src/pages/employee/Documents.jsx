@@ -128,9 +128,20 @@ const MyDocuments = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>My Documents</h1>
-                <p>Access your HR-issued letters and documents</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <FileText size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            My Documents
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Access your HR-issued letters and documents
+                        </p>
+                    </div>
+                </div>
             </div>
 
             {loading ? (

@@ -194,10 +194,21 @@ const AttendanceRecords = () => {
     return (
         <>
             <div className="fade-in">
-                <div className="page-header">
-                <h1>{user?.role === 'hr' ? 'HRMS: Attendance' : 'Attendance Records'}</h1>
-                <p>{user?.role === 'hr' ? 'Track and monitor employee attendance logs' : 'View and filter all employee check-in/check-out records'}</p>
-            </div>
+                <div className="profile-header-card">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <Clock size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                {user?.role === 'hr' ? 'HRMS: Attendance' : 'Attendance Records'}
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                {user?.role === 'hr' ? 'Track and monitor employee attendance logs' : 'View and filter all employee check-in/check-out records'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
 
             {user?.role === 'hr' && (
                 <div style={{ display: 'flex', gap: 12, marginBottom: 24, borderBottom: '1px solid #E5E7EB', paddingBottom: 12 }}>

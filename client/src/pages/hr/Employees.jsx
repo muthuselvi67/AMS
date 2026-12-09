@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit, UserX, UserCheck, Search, RefreshCw, Users, Building, Filter, ArrowUpDown, Eye } from 'lucide-react';
+import { Plus, Edit, UserX, UserCheck, Trash2, Search, RefreshCw, Users, Building, Filter, ArrowUpDown, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import Modal from '../../components/ui/Modal';
+import ConfirmModal from '../../components/ui/ConfirmModal';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
@@ -24,6 +25,8 @@ const HREmployees = () => {
     const [modal, setModal] = useState({ open: false, mode: 'create', user: null });
     const [form, setForm] = useState(defaultForm);
     const [saving, setSaving] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
     const [activeTab, setActiveTab] = useState('active');
     const [viewMode, setViewMode] = useState('employees');
     const [fromDept, setFromDept] = useState(null);
@@ -97,7 +100,11 @@ const HREmployees = () => {
         e.preventDefault();
         setSaving(true);
         try {
-            const payload = { ...form, role: 'employee' }; // HR always creates employees
+            const payload = {
+                ...form,
+                role: 'employee', // HR always creates employees
+                employeeId: form.employeeId?.trim() || null,
+            };
             if (modal.mode === 'create') {
                 await api.post('/users', payload);
                 toast.success('Employee created successfully!');
@@ -129,6 +136,26 @@ const HREmployees = () => {
         } catch { toast.error('Operation failed'); }
     };
 
+    const handleDelete = (emp) => {
+        setDeleteTarget(emp);
+    };
+
+    const confirmDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
+        try {
+            await api.delete(`/users/${deleteTarget.id}`);
+            toast.success(`${deleteTarget.name} deleted`);
+            setDeleteTarget(null);
+            fetchEmployees();
+            fetchAllEmployees();
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Failed to delete employee');
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     const initials = (name) => name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '?';
 
     const totalEmployees = allEmployees.length;
@@ -140,24 +167,34 @@ const HREmployees = () => {
 
     return (
         <div className="fade-in">
-            <div className="emp-page-header">
-                <div className="emp-header-title-row">
-                    <div className="emp-header-icon">
-                        <Users size={24} />
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Users size={21} />
                     </div>
-                    <div className="emp-header-text">
-                        <h1>Employee Management</h1>
-                        <p>Manage employee profiles, departments, and onboarding</p>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Employee Management
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Manage employee profiles, departments, and onboarding
+                        </p>
                     </div>
                 </div>
+            </div>
 
-                <div className="emp-stat-cards-row">
+            <div className="emp-stat-cards-row" style={{ marginBottom: 24 }}>
                     <div 
                         className="emp-stat-card" 
                         onClick={() => { setViewMode('employees'); setActiveTab('all'); }}
-                        style={{ cursor: 'pointer', transition: 'transform 0.2s ease, box-shadow 0.2s ease', border: (viewMode === 'employees' && activeTab === 'all') ? '2.5px solid var(--primary)' : '1px solid var(--border-light)' }}
+                        style={{
+                            cursor: 'pointer',
+                            transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                            border: (viewMode === 'employees' && activeTab === 'all') ? '2.5px solid var(--primary)' : '2px solid var(--primary)',
+                            boxShadow: (viewMode === 'employees' && activeTab === 'all') ? '0 8px 22px rgba(155, 124, 253, 0.24)' : 'var(--shadow-sm)'
+                        }}
                         onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = (viewMode === 'employees' && activeTab === 'all') ? '0 8px 22px rgba(155, 124, 253, 0.24)' : 'var(--shadow-sm)'; }}
                     >
                         <div className="emp-stat-icon-wrapper" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}>
                             <Users size={24} />
@@ -171,9 +208,14 @@ const HREmployees = () => {
                     <div 
                         className="emp-stat-card" 
                         onClick={() => { setViewMode('employees'); setActiveTab('active'); }}
-                        style={{ cursor: 'pointer', transition: 'transform 0.2s ease, box-shadow 0.2s ease', border: (viewMode === 'employees' && activeTab === 'active') ? '2.5px solid var(--success)' : '1px solid var(--border-light)' }}
+                        style={{
+                            cursor: 'pointer',
+                            transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                            border: (viewMode === 'employees' && activeTab === 'active') ? '2.5px solid var(--success)' : '2px solid var(--success)',
+                            boxShadow: (viewMode === 'employees' && activeTab === 'active') ? '0 8px 22px rgba(16, 185, 129, 0.24)' : 'var(--shadow-sm)'
+                        }}
                         onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = (viewMode === 'employees' && activeTab === 'active') ? '0 8px 22px rgba(16, 185, 129, 0.24)' : 'var(--shadow-sm)'; }}
                     >
                         <div className="emp-stat-icon-wrapper" style={{ background: 'var(--success-light)', color: 'var(--success)' }}>
                             <UserCheck size={24} />
@@ -187,9 +229,14 @@ const HREmployees = () => {
                     <div 
                         className="emp-stat-card" 
                         onClick={() => { setViewMode('employees'); setActiveTab('inactive'); }}
-                        style={{ cursor: 'pointer', transition: 'transform 0.2s ease, box-shadow 0.2s ease', border: (viewMode === 'employees' && activeTab === 'inactive') ? '2.5px solid var(--danger)' : '1px solid var(--border-light)' }}
+                        style={{
+                            cursor: 'pointer',
+                            transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                            border: (viewMode === 'employees' && activeTab === 'inactive') ? '2.5px solid var(--danger)' : '2px solid var(--danger)',
+                            boxShadow: (viewMode === 'employees' && activeTab === 'inactive') ? '0 8px 22px rgba(239, 68, 68, 0.24)' : 'var(--shadow-sm)'
+                        }}
                         onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = (viewMode === 'employees' && activeTab === 'inactive') ? '0 8px 22px rgba(239, 68, 68, 0.24)' : 'var(--shadow-sm)'; }}
                     >
                         <div className="emp-stat-icon-wrapper" style={{ background: 'var(--danger-light)', color: 'var(--danger)' }}>
                             <UserX size={24} />
@@ -203,9 +250,14 @@ const HREmployees = () => {
                     <div 
                         className="emp-stat-card" 
                         onClick={() => setViewMode('departments')}
-                        style={{ cursor: 'pointer', transition: 'transform 0.2s ease, box-shadow 0.2s ease', border: viewMode === 'departments' ? '2.5px solid #3B82F6' : '1px solid var(--border-light)' }}
+                        style={{
+                            cursor: 'pointer',
+                            transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                            border: viewMode === 'departments' ? '2.5px solid #3B82F6' : '2px solid #3B82F6',
+                            boxShadow: viewMode === 'departments' ? '0 8px 22px rgba(59, 130, 246, 0.24)' : 'var(--shadow-sm)'
+                        }}
                         onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = viewMode === 'departments' ? '0 8px 22px rgba(59, 130, 246, 0.24)' : 'var(--shadow-sm)'; }}
                     >
                         <div className="emp-stat-icon-wrapper" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3B82F6' }}>
                             <Building size={24} />
@@ -217,19 +269,16 @@ const HREmployees = () => {
                         </div>
                     </div>
                 </div>
-            </div>
 
             <div className="emp-content-card">
                 {viewMode === 'employees' ? (
                     <>
                         <div className="emp-filter-row">
-                            <div className="search-input-wrapper" style={{ width: '240px' }}>
-                                <Search size={16} className="search-icon" />
-                                <input className="form-control" placeholder="Search employees..." value={search}
+                            <div className="directory-search-wrap">
+                                <Search size={16} className="directory-search-icon" />
+                                <input className="form-control directory-input" placeholder="Search employees..." value={search}
                                     onChange={e => setSearch(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchEmployees()} />
                             </div>
-                            
-                            <button className="btn btn-primary btn-sm" onClick={openCreate}><Plus size={14} /> Add Employee</button>
                             {fromDept && (
                                 <button 
                                     className="btn btn-secondary btn-sm"
@@ -238,11 +287,12 @@ const HREmployees = () => {
                                         setSearch('');
                                         setViewMode('departments');
                                     }}
-                                    style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: 'auto' }}
+                                    style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                                 >
                                     ← Back to Departments
                                 </button>
                             )}
+                            <button className="btn btn-primary directory-search-btn" onClick={openCreate}><Plus size={15} /> Add Employee</button>
                         </div>
 
                         <div className="table-container">
@@ -311,6 +361,24 @@ const HREmployees = () => {
                                                             >
                                                                 {emp.isActive ? <UserX size={14} strokeWidth={2.5} /> : <UserCheck size={14} strokeWidth={2.5} />}
                                                             </button>
+                                                            {(() => {
+                                                                const canDelete = emp.role === 'employee' && emp.id !== user?.id;
+                                                                const disabledReason = emp.id === user?.id
+                                                                    ? 'You cannot delete your own account'
+                                                                    : 'Only Admin can delete non-employee accounts';
+                                                                return (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn-icon-circle danger"
+                                                                        onClick={() => canDelete && handleDelete(emp)}
+                                                                        disabled={!canDelete}
+                                                                        title={canDelete ? 'Delete Permanently' : disabledReason}
+                                                                        aria-label={canDelete ? `Delete ${emp.name}` : disabledReason}
+                                                                    >
+                                                                        <Trash2 size={14} strokeWidth={2.5} />
+                                                                    </button>
+                                                                );
+                                                            })()}
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -474,6 +542,18 @@ const HREmployees = () => {
                     </div>
                 </form>
             </Modal>
+
+            <ConfirmModal
+                isOpen={Boolean(deleteTarget)}
+                onClose={() => setDeleteTarget(null)}
+                onConfirm={confirmDelete}
+                title="Delete Employee"
+                subjectName={deleteTarget?.name}
+                subjectDetail={deleteTarget?.email}
+                message="Permanently delete this employee? This action cannot be undone."
+                confirmText="Delete Employee"
+                loading={deleting}
+            />
         </div>
     );
 };

@@ -81,13 +81,18 @@ const MeetingSchedule = () => {
     };
 
     return (
-        <div className="fade-in" style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
-                <div>
-                    <h1 style={{ margin: 0, fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)' }}>Meeting Schedule</h1>
-                    <p style={{ margin: '4px 0 0 0', color: 'var(--text-muted)' }}>Manage and coordinate team schedules and virtual meeting rooms</p>
+        <div className="fade-in" style={{ width: '100%' }}>
+            <div className="meeting-header-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', padding: '20px 24px', flexWrap: 'wrap', gap: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <div className="meeting-header-badge" aria-hidden="true">
+                        <Calendar size={22} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ margin: 0, fontSize: '1.75rem', fontWeight: 800 }}>Meeting Schedule</h1>
+                        <p style={{ margin: '4px 0 0 0', color: 'var(--text-muted)', fontSize: '13.5px', fontWeight: 600 }}>Manage and coordinate team schedules and virtual meeting rooms</p>
+                    </div>
                 </div>
-                {canManage && (
+                {canManage ? (
                     <button
                         className="btn btn-primary"
                         onClick={openCreate}
@@ -103,6 +108,11 @@ const MeetingSchedule = () => {
                         <Plus size={18} />
                         Schedule Meeting
                     </button>
+                ) : (
+                    <div className="meeting-header-pill">
+                        <span className="meeting-live-dot" aria-hidden="true" />
+                        <span>{meetings.length} {meetings.length === 1 ? 'Meeting' : 'Meetings'} Scheduled</span>
+                    </div>
                 )}
             </div>
 
@@ -111,7 +121,7 @@ const MeetingSchedule = () => {
                     <div className="loading-spinner" />
                 </div>
             ) : meetings.length === 0 ? (
-                <div className="card" style={{ padding: '48px', textAlign: 'center', borderRadius: '12px', border: '1px dashed var(--border-light)' }}>
+                <div className="card" style={{ padding: '48px', textAlign: 'center', borderRadius: '12px', border: '1px dashed var(--border)' }}>
                     <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', margin: '0 auto 16px' }}>
                         <CalendarPlus size={32} />
                     </div>
@@ -120,7 +130,7 @@ const MeetingSchedule = () => {
                 </div>
             ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '20px' }}>
-                    {meetings.map((meeting) => {
+                    {meetings.map((meeting, idx) => {
                         const mDate = new Date(meeting.meeting_date);
                         const displayDate = mDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric', weekday: 'short' });
                         
@@ -136,15 +146,15 @@ const MeetingSchedule = () => {
                         return (
                             <div
                                 key={meeting.id}
-                                className="card card-hover"
+                                className="card card-hover meeting-schedule-card"
                                 style={{
-                                    borderRadius: '12px',
+                                    borderRadius: '14px',
                                     padding: '20px',
                                     display: 'flex',
                                     flexDirection: 'column',
                                     justifyContent: 'space-between',
                                     position: 'relative',
-                                    border: '1px solid var(--border-light)'
+                                    animationDelay: `${idx * 75}ms, ${idx * 150 + 500}ms`
                                 }}
                             >
                                 <div>
@@ -215,7 +225,7 @@ const MeetingSchedule = () => {
                                     )}
                                 </div>
 
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-light)', paddingTop: '16px', marginTop: 'auto' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border)', paddingTop: '16px', marginTop: 'auto' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                                         <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--bg-light)', display: 'flex', alignItems: 'center', justifySelf: 'center', color: 'var(--text-secondary)', fontSize: '12px', fontWeight: 600, justifyContent: 'center', flexShrink: 0 }}>
                                             <User size={14} />
@@ -336,7 +346,7 @@ const MeetingSchedule = () => {
 
                     <div className="form-group">
                         <label className="form-label" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>Invite Employees</label>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '8px', maxHeight: '150px', overflowY: 'auto', border: '1px solid var(--border-light)', borderRadius: '6px', padding: '10px', background: 'var(--bg-light)' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '8px', maxHeight: '150px', overflowY: 'auto', border: '1px solid var(--border)', borderRadius: '6px', padding: '10px', background: 'var(--bg-light)' }}>
                             {employees.filter(emp => emp.id !== user?.id).map(emp => {
                                 const isChecked = form.attendees?.includes(emp.id);
                                 return (
@@ -344,6 +354,7 @@ const MeetingSchedule = () => {
                                         <input
                                             type="checkbox"
                                             checked={isChecked}
+                                            style={{ accentColor: 'var(--primary)', width: 15, height: 15, cursor: 'pointer' }}
                                             onChange={() => {
                                                 const nextAttendees = isChecked
                                                     ? form.attendees.filter(id => id !== emp.id)
@@ -358,9 +369,10 @@ const MeetingSchedule = () => {
                         </div>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '16px' }}>
+                    <div className="form-actions" style={{ marginTop: '8px' }}>
                         <button type="button" className="btn btn-secondary" onClick={() => setModalOpen(false)} disabled={saving}>Cancel</button>
                         <button type="submit" className="btn btn-primary" disabled={saving}>
+                            {!saving && <CalendarPlus size={15} />}
                             {saving ? 'Scheduling...' : 'Schedule Meeting'}
                         </button>
                     </div>

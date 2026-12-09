@@ -37,21 +37,32 @@ const SocialFeed = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>Company Feed</h1>
-                <p>Stay updated with company news, events, and celebrations</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Newspaper size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Company Feed
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Stay updated with company news, events, and celebrations
+                        </p>
+                    </div>
+                </div>
             </div>
 
             {/* Type filter pills */}
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
+            <div className="leave-filter-bar">
                 <button
-                    className="btn btn-sm"
+                    className={`btn btn-sm leave-filter-btn ${filterType === '' ? 'active' : ''}`}
                     onClick={() => setFilterType('')}
                     style={{
-                        background: filterType === '' ? 'var(--primary)' : 'var(--bg-card)',
+                        background: filterType === '' ? 'var(--primary)' : 'transparent',
                         color: filterType === '' ? '#fff' : 'var(--text-secondary)',
-                        border: `1.5px solid ${filterType === '' ? 'var(--primary)' : 'var(--border)'}`,
-                        fontWeight: filterType === '' ? 700 : 500,
+                        border: `1.5px solid ${filterType === '' ? 'var(--primary)' : 'transparent'}`,
+                        fontWeight: filterType === '' ? 700 : 600,
                         transition: 'all 0.2s',
                     }}
                 >All</button>
@@ -60,13 +71,13 @@ const SocialFeed = () => {
                     return (
                         <button
                             key={k}
-                            className="btn btn-sm"
+                            className={`btn btn-sm leave-filter-btn ${isActive ? 'active' : ''}`}
                             onClick={() => setFilterType(filterType === k ? '' : k)}
                             style={{
-                                background: isActive ? v.color : 'var(--bg-card)',
+                                background: isActive ? v.color : 'transparent',
                                 color: isActive ? '#fff' : 'var(--text-secondary)',
-                                border: `1.5px solid ${isActive ? v.color : 'var(--border)'}`,
-                                fontWeight: isActive ? 700 : 500,
+                                border: `1.5px solid ${isActive ? v.color : 'transparent'}`,
+                                fontWeight: isActive ? 700 : 600,
                                 transition: 'all 0.2s',
                             }}
                         >
@@ -94,7 +105,7 @@ const SocialFeed = () => {
                 </div>
             ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    {all.map(item => {
+                    {all.map((item, idx) => {
                         const meta = TYPE_META[item.type] || TYPE_META.announcement;
                         return (
                             <div
@@ -103,7 +114,9 @@ const SocialFeed = () => {
                                 style={{
                                     padding: '20px 22px',
                                     borderLeft: `4px solid ${meta.color}`,
-                                    background: item.pinned ? meta.rgba : undefined,
+                                    background: item.pinned ? `linear-gradient(135deg, ${meta.rgba}, var(--bg-card) 55%)` : undefined,
+                                    animation: 'fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both',
+                                    animationDelay: `${idx * 65}ms`,
                                 }}
                             >
                                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>

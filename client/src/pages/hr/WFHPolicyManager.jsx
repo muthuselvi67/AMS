@@ -61,26 +61,25 @@ const WFHPolicyManager = () => {
 
     return (
         <div className="fade-in">
-            {/* Page Header */}
-            <div className="page-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{
-                        width: 44, height: 44, borderRadius: 12,
-                        background: 'linear-gradient(135deg, #9B7CFD, #7C5CFC)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center'
-                    }}>
-                        <Home size={22} color="white" />
-                    </div>
-                    <div>
-                        <h1 style={{ margin: 0 }}>WFH Policy Manager</h1>
-                        <p style={{ margin: 0 }}>Monitor employee Work From Home compliance</p>
+            {/* Unified Page Header & Filter Card */}
+            <div className="profile-header-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <Home size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                WFH Policy Manager
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Monitor employee Work From Home compliance
+                            </p>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Date Filter & Search */}
-            <div className="card" style={{ marginBottom: 20, padding: '16px 22px' }}>
-                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+                <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 14, display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <Calendar size={16} color="var(--text-muted)" />
                         <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Date:</label>
@@ -102,27 +101,31 @@ const WFHPolicyManager = () => {
                             style={{ paddingLeft: 36 }}
                         />
                     </div>
-                    <button className="btn btn-secondary btn-sm" onClick={fetchRecords} disabled={loading}>
-                        <RefreshCw size={14} className={loading ? 'spin' : ''} /> Refresh
-                    </button>
                 </div>
             </div>
 
             {/* Summary Stats */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 16, marginBottom: 24 }}>
+            <div className="emp-stat-cards-row" style={{ marginBottom: 20 }}>
                 {[
-                    { label: 'WFH Today', value: totalWFH, color: '#9B7CFD', bg: '#F5F3FF', icon: Home },
+                    { label: 'WFH Today', value: totalWFH, color: '#8B5CF6', bg: '#F5F3FF', icon: Home },
                     { label: 'EOD Submitted', value: withEOD, color: '#10B981', bg: '#E6FDF4', icon: CheckCircle2 },
                     { label: 'No Updates', value: noUpdate, color: '#EF4444', bg: '#FEF2F2', icon: AlertCircle },
                     { label: 'In Progress', value: totalWFH - withEOD - noUpdate, color: '#F59E0B', bg: '#FFFBEB', icon: Clock },
                 ].map(({ label, value, color, bg, icon: Icon }) => (
-                    <div key={label} className="card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
-                        <div style={{ width: 40, height: 40, borderRadius: 10, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                            <Icon size={18} color={color} />
+                    <div
+                        key={label}
+                        className="emp-stat-card"
+                        style={{
+                            border: `2px solid ${color}`,
+                            boxShadow: `0 6px 18px ${color}1F`,
+                        }}
+                    >
+                        <div className="emp-stat-icon-wrapper" style={{ background: bg, color, border: `1.5px solid ${color}40` }}>
+                            <Icon size={22} />
                         </div>
-                        <div>
-                            <div style={{ fontSize: 24, fontWeight: 800, color }}>{value}</div>
-                            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</div>
+                        <div className="emp-stat-content">
+                            <div className="emp-stat-title" style={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: 11.5 }}>{label}</div>
+                            <div className="emp-stat-value" style={{ color }}>{value}</div>
                         </div>
                     </div>
                 ))}

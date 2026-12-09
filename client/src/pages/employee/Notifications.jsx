@@ -64,9 +64,13 @@ const Notifications = () => {
     };
 
     const markAll = async () => {
-        await api.put('/notifications/read-all');
-        setNotifs(n => n.map(x => ({ ...x, isRead: true })));
-        toast.success('All marked as read');
+        try {
+            await api.put('/notifications/read-all');
+            setNotifs(n => n.map(x => ({ ...x, isRead: true })));
+            toast.success('All marked as read');
+        } catch {
+            toast.error('Failed to mark notifications as read');
+        }
     };
 
     const handleNotifClick = (n) => {
@@ -133,12 +137,48 @@ const Notifications = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-                <div>
-                    <h1>Notifications {unread > 0 && <span style={{ fontSize: '1rem', background: 'var(--danger)', color: 'white', padding: '2px 10px', borderRadius: 20, marginLeft: 8, verticalAlign: 'middle' }}>{unread}</span>}</h1>
-                    <p>Stay updated with your leave activities</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Bell size={21} />
+                    </div>
+                    <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                Notifications
+                            </h1>
+                            {unread > 0 && (
+                                <span
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        minWidth: 28,
+                                        height: 24,
+                                        padding: '0 9px',
+                                        borderRadius: 999,
+                                        background: 'var(--danger)',
+                                        color: '#ffffff',
+                                        WebkitTextFillColor: '#ffffff',
+                                        fontSize: 12.5,
+                                        fontWeight: 800,
+                                        lineHeight: 1,
+                                        boxShadow: '0 4px 10px rgba(239, 68, 68, 0.28)'
+                                    }}
+                                >
+                                    {unread}
+                                </span>
+                            )}
+                        </div>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>Stay updated with your leave activities</p>
+                    </div>
                 </div>
-                {unread > 0 && <button className="btn btn-secondary btn-sm" onClick={markAll}><CheckCheck size={14} /> Mark all read</button>}
+                {unread > 0 && (
+                    <button type="button" className="btn btn-primary" onClick={markAll}>
+                        <CheckCheck size={16} />
+                        <span>Mark all read</span>
+                    </button>
+                )}
             </div>
 
             {loading ? (

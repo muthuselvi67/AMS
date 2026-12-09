@@ -44,10 +44,19 @@ const MySalarySlips = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <div>
-                    <h1>My Pay Slips</h1>
-                    <p>View and download your monthly salary statements</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Wallet size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            My Pay Slips
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            View and download your monthly salary statements
+                        </p>
+                    </div>
                 </div>
             </div>
 

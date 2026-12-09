@@ -33,9 +33,20 @@ const HolidayCalendar = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header" style={{ marginBottom: '24px' }}>
-                <h1>Holiday Calendar</h1>
-                <p>View upcoming and official company holidays</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <CalendarDays size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Holiday Calendar
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            View upcoming and official company holidays
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '24px', alignItems: 'start', boxSizing: 'border-box', paddingRight: '20px' }}>

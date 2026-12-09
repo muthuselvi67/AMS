@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import { Send, X, FileSpreadsheet, Image, CheckCircle2, Circle } from 'lucide-react';
+import { Send, X, FileSpreadsheet, Image, CheckCircle2, Circle, Wallet } from 'lucide-react';
 
 const ApplyAllowance = () => {
     const navigate = useNavigate();
@@ -125,10 +125,21 @@ const ApplyAllowance = () => {
     });
 
     return (
-        <div className="fade-in" style={{ maxWidth: 700, margin: '0 auto' }}>
-            <div className="page-header">
-                <h1>Apply for Allowance</h1>
-                <p>Submit expenses for reimbursement approval</p>
+        <div className="fade-in">
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Wallet size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Apply for Allowance
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Submit expenses for reimbursement approval
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <div className="card">
@@ -149,7 +160,7 @@ const ApplyAllowance = () => {
                                 <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>No allowance categories available. Please contact HR.</p>
                             </div>
                         ) : (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
                                 {categories.map(cat => {
                                     const isSelected = !!selectedItems[cat.id];
                                     return (

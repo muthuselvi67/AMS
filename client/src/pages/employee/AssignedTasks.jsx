@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
-import { CheckCircle, XCircle, Clock, Info } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, Info, ClipboardCheck } from 'lucide-react';
 import Modal from '../../components/ui/Modal';
 
 const AssignedTasks = () => {
@@ -49,12 +49,23 @@ const AssignedTasks = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>Assigned Task Status</h1>
-                <p>Manage task handovers assigned to you by colleagues on leave</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <ClipboardCheck size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Assigned Task Status
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Manage task handovers assigned to you by colleagues on leave
+                        </p>
+                    </div>
+                </div>
             </div>
 
-            <div className="card" style={{ padding: 0 }}>
+            <div className="card" style={{ padding: 0, animation: 'fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both', boxShadow: '0 10px 30px -6px rgba(15, 23, 42, 0.10), 0 4px 14px rgba(124, 92, 252, 0.08)' }}>
                 <div className="table-container">
                     <table>
                         <thead>

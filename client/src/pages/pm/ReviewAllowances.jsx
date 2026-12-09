@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import Modal from '../../components/ui/Modal';
 import { Check, X, Eye, ChevronRight, Clock, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -212,10 +213,19 @@ const ReviewAllowances = () => {
                     </div>
                 </div>
             )}
-            <div className="page-header">
-                <div>
-                    <h1>Review Allowance Requests</h1>
-                    <p>Manage pending allowance applications for your team or department</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Clock size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Review Allowance Requests
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Manage pending allowance applications for your team or department
+                        </p>
+                    </div>
                 </div>
                 <div style={{
                     background: 'var(--primary-light, #EEF2FF)', color: 'var(--primary)',
@@ -227,14 +237,8 @@ const ReviewAllowances = () => {
                 </div>
             </div>
 
-            <div style={{
-                display: 'grid',
-                gridTemplateColumns: selectedRequest ? '1fr 400px' : '1fr',
-                gap: 24, transition: 'all 0.3s'
-            }}>
-                {/* Table */}
-                <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-                    {allowances.length === 0 ? (
+            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                {allowances.length === 0 ? (
                         <div className="empty-state" style={{ padding: 64 }}>
                             <Check size={56} style={{ color: '#10B981', marginBottom: 16, opacity: 0.6 }} />
                             <h3>All clear!</h3>
@@ -250,7 +254,7 @@ const ReviewAllowances = () => {
                                         <th>Amount</th>
                                         <th>Date</th>
                                         <th>Status</th>
-                                        <th style={{ textAlign: 'right' }}>Actions</th>
+                                        <th style={{ textAlign: 'center' }}>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -291,49 +295,41 @@ const ReviewAllowances = () => {
                                                 <td>
                                                     <Badge status={row.status} />
                                                 </td>
-                                                <td>
-                                                    <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end', alignItems: 'center' }}>
+                                                <td style={{ textAlign: 'center' }}>
+                                                    <div className="rev-action-group">
                                                         {/* View Detail */}
                                                         <button
-                                                            className="btn btn-outline btn-sm"
+                                                            type="button"
+                                                            className="rev-action-pill rev-action-view"
                                                             title="View Details"
                                                             onClick={e => openDetail(row, e)}
-                                                            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}
                                                         >
                                                             <Eye size={13} /> View
                                                         </button>
 
                                                         {/* Quick Reject */}
                                                         <button
-                                                            className="btn btn-sm"
+                                                            type="button"
+                                                            className="rev-action-pill rev-action-reject"
                                                             title="Reject"
                                                             disabled={isActing}
                                                             onClick={e => { e.stopPropagation(); openDetail(row, e); }}
-                                                            style={{
-                                                                background: '#FEE2E2', color: '#EF4444',
-                                                                border: '1px solid #FECACA',
-                                                                display: 'flex', alignItems: 'center', gap: 4, fontSize: 12
-                                                            }}
                                                         >
-                                                            <X size={13} /> Reject
+                                                            <X size={13} strokeWidth={2.5} /> Reject
                                                         </button>
 
                                                         {/* Quick Approve / Forward */}
                                                         <button
-                                                            className="btn btn-sm"
+                                                            type="button"
+                                                            className="rev-action-pill rev-action-approve"
                                                             title={isPM ? 'Forward to HR' : 'Approve'}
                                                             disabled={isActing}
                                                             onClick={e => {
                                                                 e.stopPropagation();
                                                                 handleReview(row.id, 'approved', '');
                                                             }}
-                                                            style={{
-                                                                background: '#D1FAE5', color: '#10B981',
-                                                                border: '1px solid #A7F3D0',
-                                                                display: 'flex', alignItems: 'center', gap: 4, fontSize: 12
-                                                            }}
                                                         >
-                                                            {isActing ? '...' : <><Check size={13} /> {isPM ? 'Forward' : 'Approve'}</>}
+                                                            {isActing ? '...' : <><Check size={13} strokeWidth={2.5} /> {isPM ? 'Forward' : 'Approve'}</>}
                                                         </button>
                                                     </div>
                                                 </td>
@@ -344,87 +340,81 @@ const ReviewAllowances = () => {
                             </table>
                         </div>
                     )}
-                </div>
+            </div>
 
-                {/* Detail Panel */}
+            {/* Detail Modal */}
+            <Modal
+                isOpen={!!selectedRequest}
+                onClose={() => setSelectedRequest(null)}
+                title="Request Details"
+                size="md"
+            >
                 {selectedRequest && (
-                    <div className="card fade-in" style={{ height: 'fit-content', position: 'sticky', top: 24 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                            <h3 style={{ margin: 0, fontSize: 15 }}>Request Details</h3>
-                            <button
-                                onClick={() => setSelectedRequest(null)}
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4 }}
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-
+                    <div>
                         {/* Employee Info */}
                         <div style={{
-                            display: 'flex', alignItems: 'center', gap: 12,
-                            background: 'var(--bg-light)', borderRadius: 8, padding: '10px 14px', marginBottom: 16
+                            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+                            background: 'var(--bg-light)', borderRadius: 12, padding: '12px 14px', marginBottom: 16,
+                            border: '1px solid var(--border-subtle)'
                         }}>
-                            <div style={{
-                                width: 40, height: 40, borderRadius: '50%',
-                                background: 'linear-gradient(135deg, var(--primary), var(--secondary, #7c3aed))',
-                                color: '#fff', display: 'flex', alignItems: 'center',
-                                justifyContent: 'center', fontWeight: 700, fontSize: 16, flexShrink: 0
-                            }}>
-                                {selectedRequest.employee?.name?.[0]?.toUpperCase()}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                <div style={{
+                                    width: 42, height: 42, borderRadius: '50%',
+                                    background: 'linear-gradient(135deg, var(--primary), var(--secondary, #7c3aed))',
+                                    color: '#fff', display: 'flex', alignItems: 'center',
+                                    justifyContent: 'center', fontWeight: 700, fontSize: 16, flexShrink: 0
+                                }}>
+                                    {selectedRequest.employee?.name?.[0]?.toUpperCase()}
+                                </div>
+                                <div>
+                                    <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)' }}>{selectedRequest.employee?.name}</div>
+                                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{selectedRequest.employee?.email}</div>
+                                </div>
                             </div>
-                            <div>
-                                <div style={{ fontWeight: 700, fontSize: 14 }}>{selectedRequest.employee?.name}</div>
-                                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{selectedRequest.employee?.email}</div>
-                            </div>
+                            <Badge status={selectedRequest.status} />
                         </div>
 
                         {/* Info Grid */}
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
-                            <div>
-                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>Category</div>
-                                <div style={{ fontWeight: 600, fontSize: 13 }}>{selectedRequest.category?.name}</div>
+                            <div style={{ background: 'var(--bg-light)', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2, fontWeight: 600, textTransform: 'uppercase' }}>Category</div>
+                                <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-primary)' }}>{selectedRequest.category?.name}</div>
                             </div>
-                            <div>
-                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>Amount</div>
-                                <div style={{ fontWeight: 700, color: 'var(--primary)', fontSize: 15 }}>
+                            <div style={{ background: 'var(--bg-light)', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2, fontWeight: 600, textTransform: 'uppercase' }}>Amount</div>
+                                <div style={{ fontWeight: 800, color: 'var(--primary)', fontSize: 16 }}>
                                     ₹{Number(selectedRequest.amount).toLocaleString('en-IN')}
                                 </div>
                             </div>
-                            <div>
-                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>Date</div>
-                                <div style={{ fontWeight: 600, fontSize: 13 }}>{new Date(selectedRequest.date).toLocaleDateString('en-IN')}</div>
+                            <div style={{ background: 'var(--bg-light)', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2, fontWeight: 600, textTransform: 'uppercase' }}>Date</div>
+                                <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-primary)' }}>{new Date(selectedRequest.date).toLocaleDateString('en-IN')}</div>
                             </div>
-                            <div>
-                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2 }}>Max Limit</div>
-                                <div style={{ fontWeight: 600, fontSize: 13 }}>₹{selectedRequest.category?.maxAmount?.toLocaleString('en-IN') || '—'}</div>
+                            <div style={{ background: 'var(--bg-light)', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 2, fontWeight: 600, textTransform: 'uppercase' }}>Max Limit</div>
+                                <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-primary)' }}>₹{selectedRequest.category?.maxAmount?.toLocaleString('en-IN') || '—'}</div>
                             </div>
                         </div>
 
                         {/* Purpose */}
                         <div style={{ marginBottom: 16 }}>
-                            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Purpose</div>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4, fontWeight: 600, textTransform: 'uppercase' }}>Purpose</div>
                             <div style={{
-                                background: 'var(--bg-light)', padding: '10px 12px',
-                                borderRadius: 8, fontSize: 13, lineHeight: 1.5
+                                background: 'var(--bg-light)', padding: '10px 12px', border: '1px solid var(--border-subtle)',
+                                borderRadius: 10, fontSize: 13, lineHeight: 1.55, color: 'var(--text-primary)'
                             }}>{selectedRequest.purpose || '—'}</div>
-                        </div>
-
-                        {/* Status */}
-                        <div style={{ marginBottom: 16 }}>
-                            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Status</div>
-                            <Badge status={selectedRequest.status} />
                         </div>
 
                         {/* Attachments */}
                         {selectedRequest.attachments?.length > 0 && (
                             <div style={{ marginBottom: 16 }}>
-                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>
+                                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600, textTransform: 'uppercase' }}>
                                     Attachments ({selectedRequest.attachments.length})
                                 </div>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                                     {selectedRequest.attachments.map((at, i) => (
                                         <a key={i} href={at} target="_blank" rel="noreferrer"
-                                            style={{ width: 56, height: 56, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--border)', display: 'block' }}>
+                                            style={{ width: 56, height: 56, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border)', display: 'block' }}>
                                             <img src={at} alt="attachment" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                         </a>
                                     ))}
@@ -447,18 +437,20 @@ const ReviewAllowances = () => {
                         </div>
 
                         {/* Action Buttons */}
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 16 }}>
+                        <div className="form-actions" style={{ marginTop: 18 }}>
                             <button
+                                type="button"
                                 className="btn btn-danger"
-                                style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                                style={{ flex: 1, justifyContent: 'center' }}
                                 onClick={() => handleReview(selectedRequest.id, 'rejected')}
                                 disabled={submitting}
                             >
                                 <X size={15} /> Reject
                             </button>
                             <button
+                                type="button"
                                 className="btn btn-success"
-                                style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                                style={{ flex: 1, justifyContent: 'center' }}
                                 onClick={() => handleReview(selectedRequest.id, 'approved')}
                                 disabled={submitting}
                             >
@@ -467,7 +459,7 @@ const ReviewAllowances = () => {
                         </div>
                     </div>
                 )}
-            </div>
+            </Modal>
         </div>
     );
 };

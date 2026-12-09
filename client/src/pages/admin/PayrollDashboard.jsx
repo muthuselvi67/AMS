@@ -3,11 +3,13 @@ import api from '../../api/axios';
 import toast from 'react-hot-toast';
 import { Banknote, Download, Filter, RefreshCw, CheckCircle2, AlertCircle, Pencil, X, Save } from 'lucide-react';
 import { generatePayslip } from '../../utils/pdfExport';
+import ConfirmModal from '../../components/ui/ConfirmModal';
 
 const PayrollDashboard = () => {
     const [payrolls, setPayrolls] = useState([]);
     const [loading, setLoading] = useState(true);
     const [generating, setGenerating] = useState(false);
+    const [confirmGenerateOpen, setConfirmGenerateOpen] = useState(false);
     const [month, setMonth] = useState(new Date().getMonth() + 1);
     const [year, setYear] = useState(new Date().getFullYear());
 
@@ -34,13 +36,16 @@ const PayrollDashboard = () => {
         fetchPayrolls();
     }, [month, year]);
 
-    const handleGenerate = async () => {
-        if (!window.confirm(`Generate payroll for ${new Date(year, month - 1).toLocaleString('default', { month: 'long' })} ${year}?`)) return;
+    const handleGenerate = () => {
+        setConfirmGenerateOpen(true);
+    };
 
+    const confirmGenerate = async () => {
         setGenerating(true);
         try {
             const res = await api.post('/payroll/generate', { month, year });
             toast.success(res.data.message);
+            setConfirmGenerateOpen(false);
             fetchPayrolls();
         } catch (error) {
             toast.error(error.response?.data?.message || 'Generation failed');
@@ -135,22 +140,32 @@ const PayrollDashboard = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <div>
-                    <h1>Payroll Management</h1>
-                    <p>Generate and manage employee monthly salary payments</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Banknote size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Payroll Management
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Generate and manage employee monthly salary payments
+                        </p>
+                    </div>
                 </div>
-                <div style={{ display: 'flex', gap: 12 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', background: 'white', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '0 12px' }}>
-                        <Filter size={16} color="var(--text-muted)" style={{ marginRight: 8 }} />
-                        <select value={month} onChange={(e) => setMonth(parseInt(e.target.value))} style={{ border: 'none', padding: '8px 4px', fontSize: 14 }}>
+                <div className="payroll-header-controls">
+                    <div className="payroll-period-picker">
+                        <Filter size={16} className="payroll-period-icon" />
+                        <select value={month} onChange={(e) => setMonth(parseInt(e.target.value))}>
                             {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
                         </select>
-                        <select value={year} onChange={(e) => setYear(parseInt(e.target.value))} style={{ border: 'none', padding: '8px 4px', fontSize: 14 }}>
+                        <span className="payroll-period-sep" aria-hidden="true" />
+                        <select value={year} onChange={(e) => setYear(parseInt(e.target.value))}>
                             {[2023, 2024, 2025, 2026].map(y => <option key={y} value={y}>{y}</option>)}
                         </select>
                     </div>
-                    <button className="btn btn-primary" onClick={handleGenerate} disabled={generating}>
+                    <button className="btn btn-primary payroll-generate-btn" onClick={handleGenerate} disabled={generating}>
                         {generating ? <RefreshCw size={18} className="spin" /> : <Banknote size={18} />}
                         Generate Payroll
                     </button>
@@ -222,21 +237,35 @@ const PayrollDashboard = () => {
                                             </span>
                                         </td>
                                         <td style={{ textAlign: 'right' }}>
-                                            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                                            <div className="payroll-action-group">
                                                 <button
+                                                    type="button"
                                                     onClick={() => editId === p.id ? cancelEdit() : startEdit(p)}
                                                     className={`icon-btn ${editId === p.id ? 'danger' : 'warning'}`}
-                                                    title={editId === p.id ? 'Cancel Edit' : 'Manual Entry'}
+                                                    title={editId === p.id ? 'Cancel Edit' : 'Edit Salary'}
+                                                    aria-label={editId === p.id ? 'Cancel Edit' : 'Edit Salary'}
                                                 >
-                                                    {editId === p.id ? <X size={16} /> : <Pencil size={16} />}
+                                                    {editId === p.id ? <X size={15} strokeWidth={2.3} /> : <Pencil size={15} strokeWidth={2.2} />}
                                                 </button>
                                                 {p.status !== 'Paid' && (
-                                                    <button onClick={() => updateStatus(p.id, 'Paid')} className="icon-btn success" title="Mark as Paid">
-                                                        <CheckCircle2 size={16} />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => updateStatus(p.id, 'Paid')}
+                                                        className="icon-btn success"
+                                                        title="Mark as Paid"
+                                                        aria-label="Mark as Paid"
+                                                    >
+                                                        <CheckCircle2 size={15} strokeWidth={2.2} />
                                                     </button>
                                                 )}
-                                                <button onClick={() => generatePayslip(p)} className="icon-btn info" title="Download Slip">
-                                                    <Download size={16} />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => generatePayslip(p)}
+                                                    className="icon-btn info"
+                                                    title="Download Payslip"
+                                                    aria-label="Download Payslip"
+                                                >
+                                                    <Download size={15} strokeWidth={2.2} />
                                                 </button>
                                             </div>
                                         </td>
@@ -312,6 +341,21 @@ const PayrollDashboard = () => {
                     </table>
                 </div>
             </div>
+
+            <ConfirmModal
+                isOpen={confirmGenerateOpen}
+                onClose={() => setConfirmGenerateOpen(false)}
+                onConfirm={confirmGenerate}
+                variant="primary"
+                icon={Banknote}
+                title="Generate Payroll"
+                subjectName={`${months[month - 1]} ${year}`}
+                subjectDetail="Monthly salary, allowances, and LOP deductions"
+                message="Generate payroll records for all active employees for this period?"
+                confirmText="Generate Payroll"
+                loadingText="Generating..."
+                loading={generating}
+            />
         </div>
     );
 };

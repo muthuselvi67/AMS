@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Calendar, Palmtree, Edit } from 'lucide-react';
+import { Plus, Trash2, Calendar, Palmtree, Edit, Save } from 'lucide-react';
 import api from '../../api/axios';
 import Modal from '../../components/ui/Modal';
 import toast from 'react-hot-toast';
@@ -59,8 +59,20 @@ const Holidays = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header"><h1>Company Holidays</h1><p>Manage official holidays for {new Date().getFullYear()}</p></div>
-            <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'flex-end' }}>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Palmtree size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Company Holidays
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Manage official holidays for {new Date().getFullYear()}
+                        </p>
+                    </div>
+                </div>
                 <button className="btn btn-primary" onClick={openCreate}><Plus size={16} /> Add Holiday</button>
             </div>
             <div className="card" style={{ padding: 0 }}>
@@ -107,7 +119,10 @@ const Holidays = () => {
                     <div className="form-group"><label className="form-label">Description</label><textarea name="description" className="form-control" rows={2} value={form.description} onChange={handleChange} /></div>
                     <div className="form-actions">
                         <button type="button" className="btn btn-secondary" onClick={close}>Cancel</button>
-                        <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+                        <button type="submit" className="btn btn-primary" disabled={saving}>
+                            {!saving && <Save size={15} />}
+                            {saving ? 'Saving...' : 'Save'}
+                        </button>
                     </div>
                 </form>
             </Modal>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import { FileText, Clock, CheckCircle, XCircle, Trash2, Eye } from 'lucide-react';
+import { FileText, Clock, CheckCircle, XCircle, Trash2, Eye, Receipt } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const AllowanceHistory = () => {
@@ -52,9 +52,20 @@ const AllowanceHistory = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>Allowance History</h1>
-                <p>Track your submitted allowance requests and their statuses</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Receipt size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Allowance History
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Track your submitted allowance requests and their statuses
+                        </p>
+                    </div>
+                </div>
             </div>
 
             {/* Stats Cards */}

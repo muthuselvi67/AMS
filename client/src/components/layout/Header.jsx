@@ -26,9 +26,7 @@ const pageTitles = {
     '/admin/meetings/schedule': { title: 'Meeting Schedule', sub: 'Manage your meetings and appointments' },
     '/hr/meetings/schedule': { title: 'Meeting Schedule', sub: 'Manage your meetings and appointments' },
     '/hr/appraisals': { title: 'Appraisals', sub: 'Manage employee performance appraisals' },
-    '/hr/pm-appraisals': { title: 'PM Appraisals', sub: 'Manage project manager appraisals' },
     '/admin/appraisals': { title: 'Appraisals', sub: 'Manage employee performance appraisals' },
-    '/admin/pm-appraisals': { title: 'PM Appraisals', sub: 'Manage project manager appraisals' },
     '/employee/dashboard': { title: 'My Dashboard', sub: 'Your leave and attendance overview' },
     '/employee/profile': { title: 'My Profile', sub: 'View and update your information' },
     '/admin/profile': { title: 'My Profile', sub: 'View and update your information' },
@@ -173,7 +171,6 @@ const Header = ({ onMenuClick }) => {
         setTheme(newTheme);
         localStorage.setItem('theme', newTheme);
         document.documentElement.setAttribute('data-theme', newTheme);
-        toast.success(`${newTheme.charAt(0).toUpperCase() + newTheme.slice(1)} theme applied!`);
     };
 
     // Apply saved theme on mount
@@ -300,7 +297,7 @@ const Header = ({ onMenuClick }) => {
                                     justifyContent: 'center',
                                     padding: '0 4px',
                                     boxShadow: '0 2px 8px rgba(239,68,68,0.5)',
-                                    border: '2px solid var(--bg-card)',
+                                    border: '2px solid var(--bg-white)',
                                     lineHeight: 1,
                                     animation: 'pulse 2s infinite'
                                 }}>
@@ -312,7 +309,7 @@ const Header = ({ onMenuClick }) => {
                     <button
                         className="header-btn"
                         onClick={() => handleThemeChange(theme === 'dark' ? 'light' : 'dark')}
-                        title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                        aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                         style={{
                             position: 'relative',
                             color: theme === 'dark' ? '#F59E0B' : '#6366F1',
@@ -486,11 +483,11 @@ const Header = ({ onMenuClick }) => {
                             <div className="settings-section">
                                 <h5>Appearance</h5>
                                 <div className="theme-toggle-group">
-                                    <button className={`theme-btn ${theme === 'light' ? 'active' : ''}`} onClick={() => handleThemeChange('light')}>
-                                        ☀️ Light Theme
+                                    <button type="button" className={`theme-btn ${theme === 'light' ? 'active' : ''}`} onClick={() => handleThemeChange('light')}>
+                                        <Sun size={15} /> Light Theme
                                     </button>
-                                    <button className={`theme-btn ${theme === 'dark' ? 'active' : ''}`} onClick={() => handleThemeChange('dark')}>
-                                        🌙 Dark Theme
+                                    <button type="button" className={`theme-btn ${theme === 'dark' ? 'active' : ''}`} onClick={() => handleThemeChange('dark')}>
+                                        <Moon size={15} /> Dark Theme
                                     </button>
                                 </div>
                             </div>

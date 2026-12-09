@@ -6,134 +6,6 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import toast from 'react-hot-toast';
 import './Chat.css';
 
-/* ═══════════════════════════════════════════════════════════
-   FEATURE CARDS DATA
-═══════════════════════════════════════════════════════════ */
-const FEATURES = [
-    {
-        icon: <MessageSquare size={24} />,
-        emoji: '💬',
-        title: 'Real-time Messaging',
-        desc: 'Instant messaging with your colleagues anytime, anywhere.',
-        color: '#6366f1', // Indigo
-        gradient: 'linear-gradient(135deg,#6366f1 0%,#818cf8 100%)',
-    },
-    {
-        icon: <Users size={24} />,
-        emoji: '👥',
-        title: 'Team Collaboration',
-        desc: 'Work together, share ideas, and improve productivity.',
-        color: '#22c55e', // Green
-        gradient: 'linear-gradient(135deg,#22c55e 0%,#4ade80 100%)',
-    },
-    {
-        icon: <Bell size={24} />,
-        emoji: '🔔',
-        title: 'Instant Notifications',
-        desc: 'Receive notifications for new messages and updates.',
-        color: '#f97316', // Orange
-        gradient: 'linear-gradient(135deg,#f97316 0%,#fb923c 100%)',
-    },
-    {
-        icon: <Shield size={24} />,
-        emoji: '🔒',
-        title: 'Secure & Private',
-        desc: 'All conversations are encrypted and protected.',
-        color: '#3b82f6', // Blue
-        gradient: 'linear-gradient(135deg,#3b82f6 0%,#60a5fa 100%)',
-    },
-];
-
-/* ═══════════════════════════════════════════════════════════
-   PREMIUM 3-D CHAT ILLUSTRATION (pure SVG)
-═══════════════════════════════════════════════════════════ */
-const Illustration3D = () => (
-    <svg viewBox="0 -30 320 260" fill="none" xmlns="http://www.w3.org/2000/svg"
-        style={{ width: '100%', height: '100%' }}>
-        <defs>
-            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#8b5cf6" />
-                <stop offset="100%" stopColor="#a78bfa" />
-            </linearGradient>
-            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#f3e8ff" />
-                <stop offset="100%" stopColor="#ffffff" />
-            </linearGradient>
-            <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#ddd6fe" />
-                <stop offset="100%" stopColor="#ede9fe" />
-            </linearGradient>
-            <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.12" />
-                <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
-            </linearGradient>
-            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="8" stdDeviation="12" floodColor="#8b5cf6" floodOpacity="0.35" />
-            </filter>
-            <filter id="shadow2" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#8b5cf6" floodOpacity="0.12" />
-            </filter>
-        </defs>
-
-        {/* ── Ground shadow / glow ── */}
-        <ellipse cx="160" cy="210" rx="110" ry="16" fill="url(#gS)" />
-
-        {/* ── Plant Base ── */}
-        <g transform="translate(10, 100)">
-            <path d="M40 90 Q30 50 10 30 Q30 50 40 70 Z" fill="#c4b5fd" opacity="0.8" />
-            <path d="M40 90 Q50 40 60 20 Q45 45 40 70 Z" fill="#a78bfa" opacity="0.9" />
-            <path d="M40 90 Q35 60 20 40 Q35 55 40 75 Z" fill="#8b5cf6" opacity="0.85" />
-            <path d="M40 90 Q45 50 50 30 Q45 55 40 80 Z" fill="#7c3aed" opacity="0.8" />
-            <path d="M26 90 L54 90 L48 115 L32 115 Z" fill="#a78bfa" />
-            <path d="M26 90 L54 90 L51 98 L29 98 Z" fill="#8b5cf6" />
-        </g>
-
-        {/* ── Back bubble (white) ── */}
-        <g filter="url(#shadow2)">
-            <rect x="180" y="80" width="100" height="60" rx="30" fill="url(#g2)" />
-            <polygon points="260,135 270,155 240,138" fill="#ffffff" />
-            {/* Inner lines */}
-            <rect x="200" y="100" width="60" height="6" rx="3" fill="#a78bfa" />
-            <rect x="200" y="114" width="40" height="6" rx="3" fill="#a78bfa" />
-        </g>
-
-        {/* ── Front bubble (purple) ── */}
-        <g filter="url(#shadow)">
-            <rect x="100" y="30" width="140" height="90" rx="45" fill="url(#g1)" />
-            <polygon points="120,110 100,140 145,115" fill="#8b5cf6" />
-            {/* Dots inside */}
-            <circle cx="140" cy="75" r="8" fill="#ffffff" />
-            <circle cx="170" cy="75" r="8" fill="#ffffff" />
-            <circle cx="200" cy="75" r="8" fill="#ffffff" />
-        </g>
-
-        {/* ── Decorative circles & icons ── */}
-        <circle cx="50" cy="40" r="14" fill="#ddd6fe" opacity="0.8" />
-        <circle cx="270" cy="45" r="22" fill="#ffffff" filter="url(#shadow2)" />
-        <path d="M266 40 L274 40 C276 40 277 41 277 43 L277 48 C277 50 276 51 274 51 L266 51 C264 51 263 50 263 48 L263 43 C263 41 264 40 266 40 Z" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" />
-        <path d="M270 38 L270 40 M265 51 L262 54 M275 51 L278 54 M270 51 L270 53" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" />
-
-        <circle cx="280" cy="110" r="18" fill="#a78bfa" opacity="0.6" />
-        <circle cx="270" cy="180" r="16" fill="#8b5cf6" opacity="0.5" />
-        <path d="M265 175 L275 175 M270 170 L270 180" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
-
-        {/* ── Paper plane ── */}
-        <g transform="translate(230, 20) rotate(15)">
-            <polygon points="10,0 40,10 10,20 15,10" fill="#a78bfa" />
-            <path d="M15 10 L40 10" stroke="#ffffff" strokeWidth="1" />
-            {/* Flight trail */}
-            <path d="M-50 40 C-30 40 -10 20 5 15" stroke="#ddd6fe" strokeWidth="1.5" strokeDasharray="4 4" fill="none" />
-        </g>
-
-        {/* ── Floating stars/crosses ── */}
-        <path d="M140 10 L140 20 M135 15 L145 15" stroke="#c4b5fd" strokeWidth="2" strokeLinecap="round" />
-        <path d="M220 5 L220 15 M215 10 L225 10" stroke="#c4b5fd" strokeWidth="2" strokeLinecap="round" />
-        <path d="M80 140 L80 150 M75 145 L85 145" stroke="#ddd6fe" strokeWidth="2" strokeLinecap="round" />
-        <path d="M280 80 L280 86 M277 83 L283 83" stroke="#c4b5fd" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M310 120 L310 128 M306 124 L314 124" stroke="#ddd6fe" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-);
-
 // Simple Emoji List
 const EMOJIS = ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋", "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🤩", "🥳", "😏", "😒", "😞", "😔", "😟", "😕", "🙁", "☹️", "😣", "😖", "😫", "😩", "🥺", "😢", "😭", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥵", "🥶", "😱", "😨", "😰", "😥", "😓", "🤗", "🤔", "🤭", "🤫", "🤥", "😶", "😐", "😑", "😬", "🙄", "😯", "😦", "😧", "😮", "😲", "🥱", "😴", "🤤", "😪", "😵", "🤐", "🥴", "🤢", "🤮", "🤧", "😷", "🤒", "🤕"];
 
@@ -205,6 +77,9 @@ const Chat = () => {
     };
     
     const [selectedUser, setSelectedUser] = useState(null);
+    const [pendingFeature, setPendingFeature] = useState(null);
+    const [emptyPanel, setEmptyPanel] = useState(null); // null | 'search' | 'profile'
+    const [quickSearch, setQuickSearch] = useState('');
     const [messages, setMessages] = useState([]);
     const [messageText, setMessageText] = useState('');
     const [loadingUsers, setLoadingUsers] = useState(true);
@@ -240,6 +115,8 @@ const Chat = () => {
     const messagesContainerRef = useRef(null);
     const autoScrollRef = useRef(true);
     const prevUserRef = useRef(null);
+    const searchInputRef = useRef(null);
+    const quickSearchRef = useRef(null);
     const inputRef = useRef(null);
     const fileInputRef = useRef(null);
     const photoInputRef = useRef(null);
@@ -871,6 +748,32 @@ const Chat = () => {
         return out;
     };
 
+    const handleSelectUser = (targetUser) => {
+        setEmptyPanel(null);
+        setQuickSearch('');
+        setSelectedUser(targetUser);
+        if (!pendingFeature) return;
+        const feature = pendingFeature;
+        setPendingFeature(null);
+        setTimeout(() => {
+            if (feature === 'files') {
+                setShowAttachMenu(true);
+                setShowEmojiPicker(false);
+            } else if (feature === 'poll') {
+                setShowPollModal(true);
+                setShowAttachMenu(false);
+                setShowEmojiPicker(false);
+            } else if (feature === 'emoji') {
+                setShowEmojiPicker(true);
+                setShowAttachMenu(false);
+                inputRef.current?.focus();
+            } else if (feature === 'voice') {
+                inputRef.current?.focus();
+                toast('Click the microphone icon below to record a voice note', { icon: '🎤' });
+            }
+        }, 60);
+    };
+
     const getInitials = (name) => {
         if (!name) return 'U';
         const parts = name.split(' ');
@@ -886,46 +789,54 @@ const Chat = () => {
                     CHAT SIDEBAR (User List)
                 ════════════════════════════════════════════════════════════ */}
                 <div className="chat-sidebar">
-                    <div className="wa-sidebar-header" style={{ background: '#ffffff', borderBottom: 'none', padding: '20px 20px 10px 20px' }}>
-                        <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#1e293b' }}>
-                            Chats
-                        </div>
-                        <div className="wa-header-avatar" onClick={() => setSidebarView('profile')} style={{ cursor: 'pointer', border: '2px solid transparent', transition: 'border 0.2s', borderRadius: '50%' }} title="Edit Chat Profile">
-                            {(user?.chatAvatar || user?.avatar) ? (
-                                <img
-                                    src={(() => {
-                                        const src = user.chatAvatar || user.avatar;
-                                        return src.startsWith('data:') ? src : getServerUrl(src);
-                                    })()}
-                                    alt={user.chatName || user.name}
-                                    onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
-                                />
-                            ) : null}
-                            <div className="chat-user-avatar chat-user-avatar-default" style={{ display: (user?.chatAvatar || user?.avatar) ? 'none' : 'flex', width: 40, height: 40, fontSize: '15px' }}>
-                                {getInitials(user?.chatName || user?.name)}
-                            </div>
-                        </div>
-                    </div>
-
                     {sidebarView === 'default' ? (
                         <>
-                            <div className="wa-search-container" style={{ borderBottom: '1px solid transparent', padding: '10px 20px 20px 20px' }}>
-                                <div className="chat-search-wrapper" style={{ borderRadius: '10px', padding: '10px 14px' }}>
-                                    <Search className="chat-search-icon" size={18} />
-                                    <input
-                                        type="text"
-                                        className="chat-search-input"
-                                        placeholder="Search colleagues..."
-                                        spellCheck="false"
-                                        style={{ padding: '0 0 0 34px', fontSize: '15px' }}
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                    />
-                                    {searchQuery && (
-                                        <button onClick={() => setSearchQuery('')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex' }}>
-                                            <X size={16} color="#94a3b8" />
-                                        </button>
-                                    )}
+                            <div className="chat-sidebar-top-card">
+                                <div className="wa-sidebar-header chat-sidebar-card-header">
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                        <span className="chat-sidebar-title-badge" aria-hidden="true">
+                                            <MessageSquare size={17} />
+                                        </span>
+                                        <span className="meeting-header-title" style={{ fontSize: '21px', fontWeight: 800, letterSpacing: '-0.3px' }}>
+                                            Chats
+                                        </span>
+                                    </div>
+                                    <div className="wa-header-avatar" onClick={() => setSidebarView('profile')} title="Edit Chat Profile">
+                                        {(user?.chatAvatar || user?.avatar) ? (
+                                            <img
+                                                src={(() => {
+                                                    const src = user.chatAvatar || user.avatar;
+                                                    return src.startsWith('data:') ? src : getServerUrl(src);
+                                                })()}
+                                                alt={user.chatName || user.name}
+                                                onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
+                                            />
+                                        ) : null}
+                                        <div className="chat-user-avatar chat-user-avatar-default" style={{ display: (user?.chatAvatar || user?.avatar) ? 'none' : 'flex', width: '100%', height: '100%', fontSize: '13px' }}>
+                                            {getInitials(user?.chatName || user?.name)}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="wa-search-container chat-sidebar-card-search">
+                                    <div className="chat-search-wrapper" style={{ borderRadius: '10px', padding: '9px 12px' }}>
+                                        <Search className="chat-search-icon" size={17} />
+                                        <input
+                                            ref={searchInputRef}
+                                            type="text"
+                                            className="chat-search-input"
+                                            placeholder="Search colleagues..."
+                                            spellCheck="false"
+                                            style={{ padding: '0 0 0 32px', fontSize: '14px' }}
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                        />
+                                        {searchQuery && (
+                                            <button onClick={() => setSearchQuery('')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex' }}>
+                                                <X size={16} color="#94a3b8" />
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 
@@ -945,7 +856,7 @@ const Chat = () => {
                                     <div
                                         key={u.id}
                                         className={`chat-user-item ${isSelected ? 'active' : ''}`}
-                                        onClick={() => setSelectedUser(u)}
+                                        onClick={() => handleSelectUser(u)}
                                     >
                                         <div className="chat-avatar-container">
                                             {u.avatar ? (
@@ -988,7 +899,7 @@ const Chat = () => {
                     ) : (
                         <div className="wa-sidebar-secondary-view fade-in" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                             <div className="wa-sidebar-secondary-header" style={{ background: 'var(--primary-dark, #7c3aed)', color: 'white', display: 'flex', alignItems: 'center', gap: '20px', padding: '20px 15px', height: 'auto', flexShrink: 0 }}>
-                                <button className="wa-icon-btn" style={{ color: 'white' }} onClick={() => setSidebarView('default')}><ArrowLeft size={20} color="white" /></button>
+                                <button className="wa-icon-btn" style={{ color: 'white' }} onClick={() => { setSidebarView('default'); setEmptyPanel(p => (p === 'profile' ? null : p)); }}><ArrowLeft size={20} color="white" /></button>
                                 <span style={{ fontSize: '18px', fontWeight: '500' }}>
                                     {sidebarView === 'profile' && 'Profile'}
                                     {sidebarView === 'archived' && 'Archived'}
@@ -1214,9 +1125,52 @@ const Chat = () => {
                                         <LoadingSpinner />
                                     </div>
                                 ) : messages.length === 0 ? (
-                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#94a3b8' }}>
-                                        <MessageSquare size={36} style={{ marginBottom: 10, opacity: 0.6 }} />
-                                        <div style={{ fontSize: '14px' }}>No messages yet. Say hello!</div>
+                                    <div className="chat-thread-empty">
+                                        <div className="chat-thread-empty-card">
+                                            <div className="chat-empty-anim chat-thread-anim" aria-hidden="true">
+                                                <span className="chat-empty-ring chat-empty-ring-1" />
+                                                <span className="chat-empty-ring chat-empty-ring-2" />
+                                                <span className="chat-empty-orbit">
+                                                    <span className="chat-empty-dot" />
+                                                </span>
+                                                <div className="chat-empty-bubble chat-empty-bubble-back">
+                                                    <span className="chat-empty-line long" />
+                                                    <span className="chat-empty-line short" />
+                                                </div>
+                                                <div className="chat-empty-bubble chat-empty-bubble-front">
+                                                    <span className="typing-dot" />
+                                                    <span className="typing-dot" />
+                                                    <span className="typing-dot" />
+                                                </div>
+                                            </div>
+                                            <h4 className="chat-thread-empty-title">
+                                                <span className="chat-thread-wave" aria-hidden="true">👋</span>
+                                                No messages yet — say hello!
+                                            </h4>
+                                            <p className="chat-thread-empty-sub">
+                                                Start a conversation with <strong>{selectedUser?.name}</strong>
+                                            </p>
+                                            <div className="chat-thread-starters">
+                                                {[
+                                                    `Hi ${selectedUser?.name?.split(' ')[0] || 'there'}! 👋`,
+                                                    'Good morning! ☀️',
+                                                    'Quick question? 💬',
+                                                    'Got a minute to sync? 📅',
+                                                ].map((starter) => (
+                                                    <button
+                                                        key={starter}
+                                                        type="button"
+                                                        className="chat-starter-pill"
+                                                        onClick={() => {
+                                                            setMessageText(starter);
+                                                            setTimeout(() => inputRef.current?.focus(), 0);
+                                                        }}
+                                                    >
+                                                        {starter}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
                                     </div>
                                 ) : (
                                     groupMessagesByDate(messages).map((item, idx) => {
@@ -1461,48 +1415,273 @@ const Chat = () => {
                             </div>
                         </>
                     ) : (
+                        <div className="chat-empty-state">
+                            <div className="chat-empty-inner">
+                            <div className="chat-empty-anim" aria-hidden="true">
+                                <span className="chat-empty-ring chat-empty-ring-1" />
+                                <span className="chat-empty-ring chat-empty-ring-2" />
+                                <span className="chat-empty-orbit">
+                                    <span className="chat-empty-dot" />
+                                </span>
+                                <div className="chat-empty-bubble chat-empty-bubble-back">
+                                    <span className="chat-empty-line long" />
+                                    <span className="chat-empty-line short" />
+                                </div>
+                                <div className="chat-empty-bubble chat-empty-bubble-front">
+                                    <span className="typing-dot" />
+                                    <span className="typing-dot" />
+                                    <span className="typing-dot" />
+                                </div>
+                            </div>
+                            <h3 className="chat-empty-title">Select a colleague to start chatting</h3>
+                            <p className="chat-empty-subtitle">Choose a conversation from the list on the left to send messages or share files.</p>
 
-                        /* ════════════════════════════════════════════════════════════
-                            PREMIUM WELCOME SCREEN
-                        ════════════════════════════════════════════════════════════ */
-                        <div className="fp-wlc">
-                            {/* Animated background */}
-                            <div className="fp-wlc-bg" aria-hidden="true">
-                                <div className="fp-wlc-pattern"></div>
+                            {users.length > 0 && (
+                                <div className="chat-empty-section">
+                                    <span className="chat-empty-section-label">Quick Start Conversation</span>
+                                    <div className="chat-empty-colleagues">
+                                        {users.slice(0, 4).map(u => (
+                                            <button
+                                                key={u.id}
+                                                type="button"
+                                                className="chat-empty-colleague-chip"
+                                                onClick={() => handleSelectUser(u)}
+                                            >
+                                                <span className="chat-empty-chip-avatar">
+                                                    {u.avatar ? (
+                                                        <img
+                                                            src={u.avatar.startsWith('data:') ? u.avatar : getServerUrl(u.avatar)}
+                                                            alt={u.name}
+                                                            onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
+                                                        />
+                                                    ) : null}
+                                                    <span
+                                                        className="chat-empty-chip-initials"
+                                                        style={{ display: u.avatar ? 'none' : 'flex' }}
+                                                    >
+                                                        {getInitials(u.name)}
+                                                    </span>
+                                                </span>
+                                                <span className="chat-empty-chip-info">
+                                                    <span className="chat-empty-chip-name">{u.name}</span>
+                                                    <span className="chat-empty-chip-role">{u.position || u.department || u.role}</span>
+                                                </span>
+                                                {u.unread_count > 0 && (
+                                                    <span className="chat-empty-chip-unread">{u.unread_count}</span>
+                                                )}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="chat-empty-actions">
+                                <button
+                                    type="button"
+                                    className={`chat-empty-action-btn ${emptyPanel === 'search' ? 'active' : ''}`}
+                                    onClick={() => {
+                                        setSidebarView('default');
+                                        setPendingFeature(null);
+                                        setEmptyPanel(prev => {
+                                            const next = prev === 'search' ? null : 'search';
+                                            if (next === 'search') {
+                                                setTimeout(() => quickSearchRef.current?.focus(), 40);
+                                            }
+                                            return next;
+                                        });
+                                    }}
+                                >
+                                    <Search size={14} />
+                                    Find Colleague
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`chat-empty-action-btn ${emptyPanel === 'profile' || sidebarView === 'profile' ? 'active' : ''}`}
+                                    onClick={() => {
+                                        setPendingFeature(null);
+                                        const opening = emptyPanel !== 'profile';
+                                        setEmptyPanel(opening ? 'profile' : null);
+                                        setSidebarView(opening ? 'profile' : 'default');
+                                    }}
+                                >
+                                    <UserIcon size={14} />
+                                    Chat Profile
+                                </button>
                             </div>
 
-                            {/* Main content */}
-                            <div className="fp-wlc-body">
-
-                                {/* Illustration */}
-                                <div className="fp-wlc-illus-container">
-                                    <Illustration3D />
+                            {emptyPanel === 'search' && (
+                                <div className="chat-empty-inline-panel">
+                                    <div className="chat-empty-inline-search">
+                                        <Search size={15} color="#64748b" />
+                                        <input
+                                            ref={quickSearchRef}
+                                            type="text"
+                                            placeholder="Type a colleague's name, role, or department..."
+                                            value={quickSearch}
+                                            onChange={(e) => {
+                                                setQuickSearch(e.target.value);
+                                                setSearchQuery(e.target.value);
+                                            }}
+                                        />
+                                        {quickSearch && (
+                                            <button
+                                                type="button"
+                                                onClick={() => { setQuickSearch(''); setSearchQuery(''); }}
+                                                style={{ background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', color: '#94a3b8' }}
+                                                aria-label="Clear search"
+                                            >
+                                                <X size={14} />
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="chat-empty-inline-results">
+                                        {(() => {
+                                            const q = quickSearch.trim().toLowerCase();
+                                            const matches = users.filter(u =>
+                                                !q ||
+                                                (u.name || '').toLowerCase().includes(q) ||
+                                                (u.department || '').toLowerCase().includes(q) ||
+                                                (u.position || u.role || '').toLowerCase().includes(q)
+                                            ).slice(0, 6);
+                                            if (matches.length === 0) {
+                                                return <div className="chat-empty-inline-empty">No matching colleagues found</div>;
+                                            }
+                                            return matches.map(u => (
+                                                <button
+                                                    key={u.id}
+                                                    type="button"
+                                                    className="chat-empty-inline-user"
+                                                    onClick={() => handleSelectUser(u)}
+                                                >
+                                                    <span className="chat-empty-chip-avatar" style={{ width: 30, height: 30 }}>
+                                                        {u.avatar ? (
+                                                            <img
+                                                                src={u.avatar.startsWith('data:') ? u.avatar : getServerUrl(u.avatar)}
+                                                                alt={u.name}
+                                                                onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
+                                                            />
+                                                        ) : null}
+                                                        <span className="chat-empty-chip-initials" style={{ display: u.avatar ? 'none' : 'flex', fontSize: 11 }}>
+                                                            {getInitials(u.name)}
+                                                        </span>
+                                                    </span>
+                                                    <span className="chat-empty-chip-info">
+                                                        <span className="chat-empty-chip-name">{u.name}</span>
+                                                        <span className="chat-empty-chip-role">{u.position || u.role}{u.department ? ` • ${u.department}` : ''}</span>
+                                                    </span>
+                                                </button>
+                                            ));
+                                        })()}
+                                    </div>
                                 </div>
+                            )}
 
-                                {/* Text content */}
-                                <h2 className="fp-wlc-heading">
-                                    Welcome to Employee Chat <span className="wave-emoji">👋</span>
-                                </h2>
-                                <p className="fp-wlc-subtitle">
-                                    Connect, collaborate, and communicate<br />with your colleagues in real time.
-                                </p>
-
-                                {/* Feature Cards */}
-                                <div className="fp-wlc-features">
-                                    {FEATURES.map((f, i) => (
-                                        <div key={i} className="fp-wlc-card">
-                                            <div className="fp-wlc-card-icon" style={{ color: f.color }}>
-                                                {f.icon}
+                            {emptyPanel === 'profile' && (
+                                <div className="chat-empty-inline-panel chat-empty-profile-panel">
+                                    <div className="chat-empty-profile-top">
+                                        <span
+                                            className="chat-empty-chip-avatar"
+                                            style={{ width: 46, height: 46, cursor: 'pointer' }}
+                                            onClick={() => profilePhotoInputRef.current?.click()}
+                                            title="Click to update chat photo"
+                                        >
+                                            {(user?.chatAvatar || user?.avatar) ? (
+                                                <img
+                                                    src={(() => {
+                                                        const src = user.chatAvatar || user.avatar;
+                                                        return src.startsWith('data:') ? src : getServerUrl(src);
+                                                    })()}
+                                                    alt={user.chatName || user.name}
+                                                />
+                                            ) : (
+                                                <span className="chat-empty-chip-initials" style={{ display: 'flex' }}>
+                                                    {getInitials(user?.chatName || user?.name)}
+                                                </span>
+                                            )}
+                                        </span>
+                                        <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                                            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary, #1e293b)' }}>
+                                                {user?.chatName || user?.name}
                                             </div>
-                                            <h4 className="fp-wlc-card-title">{f.title}</h4>
-                                            <p className="fp-wlc-card-desc">{f.desc}</p>
-                                            <div className="fp-wlc-card-indicator" style={{ background: f.color }}></div>
+                                            <div style={{ fontSize: 12, color: 'var(--text-muted, #64748b)' }}>
+                                                {user?.chatAbout || user?.about || 'Available'}
+                                            </div>
                                         </div>
-                                    ))}
+                                        <button
+                                            type="button"
+                                            className="chat-empty-hint-btn"
+                                            onClick={() => setIsEditingName(true)}
+                                        >
+                                            Edit Name
+                                        </button>
+                                    </div>
+                                    {isEditingName && (
+                                        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                                            <input
+                                                type="text"
+                                                className="chat-empty-inline-input"
+                                                value={editName}
+                                                onChange={(e) => setEditName(e.target.value)}
+                                                placeholder="Display name"
+                                            />
+                                            <button type="button" className="chat-empty-hint-btn" onClick={() => handleSaveProfile('name')}>
+                                                Save
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="chat-empty-action-btn"
+                                                style={{ padding: '4px 10px', fontSize: 12 }}
+                                                onClick={() => setIsEditingName(false)}
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
+                            )}
 
+                            <div className="chat-empty-capabilities">
+                                {[
+                                    { key: 'files', label: 'Files & Photos', Icon: Paperclip },
+                                    { key: 'voice', label: 'Voice Notes', Icon: Mic },
+                                    { key: 'poll', label: 'Team Polls', Icon: BarChart2 },
+                                    { key: 'emoji', label: 'Emoji Reactions', Icon: Smile },
+                                ].map(({ key, label, Icon }) => (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        className={`chat-empty-cap-btn ${pendingFeature === key ? 'active' : ''}`}
+                                        onClick={() => {
+                                            if (users.length === 0) {
+                                                toast('No colleagues available to message yet.');
+                                                return;
+                                            }
+                                            setPendingFeature(prev => (prev === key ? null : key));
+                                            searchInputRef.current?.focus();
+                                        }}
+                                    >
+                                        <Icon size={13} /> {label}
+                                    </button>
+                                ))}
+                            </div>
 
-
+                            {pendingFeature && users.length > 0 && (
+                                <div className="chat-empty-feature-hint">
+                                    <span>Select any colleague to open <strong>{
+                                        pendingFeature === 'files' ? 'Files & Photos'
+                                        : pendingFeature === 'voice' ? 'Voice Notes'
+                                        : pendingFeature === 'poll' ? 'Team Polls'
+                                        : 'Emoji Reactions'
+                                    }</strong>, or</span>
+                                    <button
+                                        type="button"
+                                        className="chat-empty-hint-btn"
+                                        onClick={() => handleSelectUser(users[0])}
+                                    >
+                                        Open with {users[0].name} →
+                                    </button>
+                                </div>
+                            )}
                             </div>
                         </div>
                     )}

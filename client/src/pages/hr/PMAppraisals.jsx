@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ClipboardList, CheckCircle, XCircle, X, Search, Clock, Award, TrendingUp } from 'lucide-react';
+import { ClipboardList, CheckCircle, XCircle, Search, Clock, Award, TrendingUp } from 'lucide-react';
 import api from '../../api/axios';
+import Modal from '../../components/ui/Modal';
 import toast from 'react-hot-toast';
 
 const LEVEL_MAP = {
@@ -17,6 +18,7 @@ const HRPMAppraisals = () => {
     const [loading, setLoading] = useState(true);
     const [selected, setSelected] = useState(null);
     const [filterStatus, setFilterStatus] = useState('');
+    const [search, setSearch] = useState('');
     const [hrForm, setHrForm] = useState({ finalCategoryLevel: null, hrRemarks: '' });
     const [processing, setProcessing] = useState(false);
 
@@ -65,36 +67,125 @@ const HRPMAppraisals = () => {
 
     const levelCounts = [1, 2, 3, 4].map(l => appraisals.filter(a => (a.hrReview?.finalCategoryLevel || a.managerReview?.categoryLevel) === l).length);
 
+    const filteredAppraisals = appraisals.filter(a => {
+        if (!search.trim()) return true;
+        const q = search.trim().toLowerCase();
+        return (
+            a.appraisalId?.toLowerCase().includes(q) ||
+            a.employee?.name?.toLowerCase().includes(q) ||
+            a.employee?.department?.toLowerCase().includes(q) ||
+            a.projectName?.toLowerCase().includes(q) ||
+            a.appraisalPeriod?.toLowerCase().includes(q)
+        );
+    });
+
     return (
         <div className="fade-in">
-            <div className="page-header"><h1>PM Appraisal Records</h1><p>Final review and approval of all performance appraisals</p></div>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <ClipboardList size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            PM Appraisal Records
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Final review and approval of all performance appraisals
+                        </p>
+                    </div>
+                </div>
+            </div>
 
             {/* Stats */}
-            <div className="stats-grid" style={{ marginBottom: 24 }}>
+            <div className="stats-grid pm-stats-grid" style={{ marginBottom: 16 }}>
                 {[
-                    { label: 'Total', value: stats?.total ?? '', color: '#4F9CF9' },
-                    { label: 'Pending HR Review', value: stats?.hr_review ?? '', color: '#8B5CF6' },
-                    { label: 'Approved', value: stats?.approved ?? '', color: '#10B981' },
-                    { label: 'Rejected', value: stats?.rejected ?? '', color: '#EF4444' },
-                ].map((s, i) => (
-                    <div key={i} className="card stat-card"><div className="stat-value" style={{ color: s.color }}>{loading ? '...' : s.value}</div><div className="stat-label">{s.label}</div></div>
-                ))}
+                    { key: '', label: 'Total', value: stats?.total ?? '', color: '#4F9CF9', icon: ClipboardList },
+                    { key: 'hr-review', label: 'Pending HR Review', value: stats?.hr_review ?? '', color: '#8B5CF6', icon: Clock },
+                    { key: 'approved', label: 'Approved', value: stats?.approved ?? '', color: '#10B981', icon: CheckCircle },
+                    { key: 'rejected', label: 'Rejected', value: stats?.rejected ?? '', color: '#EF4444', icon: XCircle },
+                ].map((s, i) => {
+                    const Icon = s.icon;
+                    return (
+                        <div
+                            key={s.label}
+                            className="card pm-stat-card"
+                            onClick={() => setFilterStatus(s.key === '' ? '' : (filterStatus === s.key ? '' : s.key))}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    setFilterStatus(s.key === '' ? '' : (filterStatus === s.key ? '' : s.key));
+                                }
+                            }}
+                            style={{
+                                '--pm-accent': s.color,
+                                border: `2px solid ${s.color}`,
+                                boxShadow: `0 6px 18px ${s.color}1F`,
+                                animationDelay: `${i * 0.05}s`,
+                                cursor: 'pointer',
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                                <div>
+                                    <div className="pm-card-val" style={{ fontSize: 28, fontWeight: 900, color: s.color, lineHeight: 1.1 }}>
+                                        {loading ? '...' : s.value}
+                                    </div>
+                                    <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)', marginTop: 6 }}>{s.label}</div>
+                                </div>
+                                <div
+                                    className="pm-card-icon"
+                                    style={{
+                                        width: 42, height: 42, borderRadius: 12,
+                                        background: `${s.color}18`, border: `1.5px solid ${s.color}40`,
+                                        color: s.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                                    }}
+                                >
+                                    <Icon size={20} />
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
             {/* Category distribution */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 24 }}>
-                {[1, 2, 3, 4].map(l => (
-                    <div key={l} className="card" style={{ textAlign: 'center', padding: '16px 12px', border: `1.5px solid ${LEVEL_MAP[l].color}30` }}>
-                        <div style={{ fontSize: 26, fontWeight: 900, color: LEVEL_MAP[l].color }}>{loading ? '...' : levelCounts[l - 1]}</div>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: LEVEL_MAP[l].color }}>Level {l}</div>
-                        <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{LEVEL_MAP[l].label}</div>
+            <div className="pm-level-grid" style={{ marginBottom: 24 }}>
+                {[1, 2, 3, 4].map((l, idx) => (
+                    <div
+                        key={l}
+                        className="card pm-level-card"
+                        style={{
+                            '--pm-accent': LEVEL_MAP[l].color,
+                            textAlign: 'center',
+                            padding: '16px 12px',
+                            border: `2px solid ${LEVEL_MAP[l].color}`,
+                            boxShadow: `0 6px 18px ${LEVEL_MAP[l].color}1F`,
+                            animationDelay: `${(idx + 4) * 0.05}s`,
+                        }}
+                    >
+                        <div className="pm-card-val" style={{ fontSize: 28, fontWeight: 900, color: LEVEL_MAP[l].color, lineHeight: 1.1 }}>
+                            {loading ? '...' : levelCounts[l - 1]}
+                        </div>
+                        <div style={{ fontSize: 12, fontWeight: 800, color: LEVEL_MAP[l].color, marginTop: 4 }}>Level {l}</div>
+                        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginTop: 2 }}>{LEVEL_MAP[l].label}</div>
                     </div>
                 ))}
             </div>
 
-            {/* Filter */}
-            <div className="filter-bar" style={{ marginBottom: 16 }}>
-                <select className="form-control" style={{ width: 200 }} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+            {/* Filter & Search Toolbar */}
+            <div className="directory-toolbar" style={{ marginBottom: 16 }}>
+                <div className="directory-search-wrap">
+                    <Search size={15} className="directory-search-icon" />
+                    <input
+                        className="form-control directory-input"
+                        placeholder="Search by employee, project, period, or ID..."
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                    />
+                </div>
+                <select className="form-control directory-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
                     <option value="">All Status</option>
                     {Object.entries(STATUS_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                 </select>
@@ -107,8 +198,8 @@ const HRPMAppraisals = () => {
                         <thead><tr><th>ID</th><th>Employee</th><th>Period</th><th>Project</th><th>Status</th><th>Mgr Level</th><th>Final Level</th><th>Promotion</th><th>Action</th></tr></thead>
                         <tbody>
                             {loading ? Array(5).fill(0).map((_, i) => <tr key={i}>{Array(9).fill(0).map((_, j) => <td key={j}><div className="skeleton skeleton-text" /></td>)}</tr>) :
-                                appraisals.length === 0 ? <tr><td colSpan={9}><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><ClipboardList size={48} /></div><h3>No appraisals</h3></div></td></tr> :
-                                    appraisals.map(a => {
+                                filteredAppraisals.length === 0 ? <tr><td colSpan={9}><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><ClipboardList size={48} /></div><h3>No appraisals</h3></div></td></tr> :
+                                    filteredAppraisals.map(a => {
                                         const sm = STATUS_META[a.status];
                                         const mgrL = a.managerReview?.categoryLevel;
                                         const finalL = a.hrReview?.finalCategoryLevel;
@@ -141,53 +232,87 @@ const HRPMAppraisals = () => {
             </div>
 
             {/* HR Review modal */}
-            {selected && (
-                <div className="modal-overlay" onClick={() => setSelected(null)}>
-                    <div className="modal-box" style={{ maxWidth: 600, width: '94vw', maxHeight: '90vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
-                        <div className="modal-header"><h2>HR Final Review — {selected.employee?.name}</h2><button onClick={() => setSelected(null)} className="modal-close"><X size={20} /></button></div>
-                        <div style={{ padding: '0 4px' }}>
-                            {/* Manager review summary */}
-                            <div style={{ background: 'var(--bg-light)', borderRadius: 10, padding: 14, marginBottom: 16 }}>
-                                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>Manager Review Summary</div>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-                                    {Object.entries(selected.managerReview?.criteriaRatings || {}).filter(([, v]) => v).map(([k, v]) => (
-                                        <div key={k} style={{ fontSize: 11 }}><span style={{ color: 'var(--text-muted)' }}>{k.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase())}: </span><b>L{v}</b></div>
-                                    ))}
-                                </div>
-                                {selected.managerReview?.strengths && <div style={{ marginTop: 8, fontSize: 12 }}><b>Strengths:</b> {selected.managerReview.strengths}</div>}
-                                {selected.managerReview?.areasForImprovement && <div style={{ fontSize: 12 }}><b>Improvement:</b> {selected.managerReview.areasForImprovement}</div>}
+            <Modal
+                isOpen={!!selected}
+                onClose={() => setSelected(null)}
+                title={`HR Final Review — ${selected?.employee?.name || ''}`}
+                size="md"
+            >
+                {selected && (
+                    <div>
+                        {/* Manager review summary */}
+                        <div style={{ background: 'var(--bg-light)', borderRadius: 12, padding: 14, marginBottom: 16, border: '1px solid var(--border-subtle)' }}>
+                            <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 8, color: 'var(--text-primary)' }}>Manager Review Summary</div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
+                                {Object.entries(selected.managerReview?.criteriaRatings || {}).filter(([, v]) => v).map(([k, v]) => (
+                                    <div key={k} style={{ fontSize: 12 }}>
+                                        <span style={{ color: 'var(--text-muted)' }}>{k.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase())}: </span>
+                                        <b style={{ color: 'var(--text-primary)' }}>L{v}</b>
+                                    </div>
+                                ))}
                             </div>
+                            {Object.entries(selected.managerReview?.criteriaRatings || {}).filter(([, v]) => v).length === 0 && !selected.managerReview?.strengths && !selected.managerReview?.areasForImprovement && (
+                                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No manager evaluation recorded yet.</div>
+                            )}
+                            {selected.managerReview?.strengths && <div style={{ marginTop: 8, fontSize: 12.5 }}><b>Strengths:</b> {selected.managerReview.strengths}</div>}
+                            {selected.managerReview?.areasForImprovement && <div style={{ marginTop: 4, fontSize: 12.5 }}><b>Improvement:</b> {selected.managerReview.areasForImprovement}</div>}
+                        </div>
 
-                            {/* HR inputs */}
-                            <div className="form-group">
-                                <label className="form-label">Final Category Level</label>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
-                                    {[1, 2, 3, 4].map(l => (
-                                        <div key={l} onClick={() => setHrForm(f => ({ ...f, finalCategoryLevel: l }))}
-                                            style={{ border: `2px solid ${hrForm.finalCategoryLevel === l ? LEVEL_MAP[l].color : 'var(--border)'}`, borderRadius: 8, padding: '10px', cursor: 'pointer', background: hrForm.finalCategoryLevel === l ? LEVEL_MAP[l].bg : 'transparent', transition: 'all 0.2s' }}>
-                                            <span style={{ fontWeight: 700, color: LEVEL_MAP[l].color, fontSize: 13 }}>L{l}  {LEVEL_MAP[l].label}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                            <div className="form-group">
-                                <label className="form-label">HR Remarks</label>
-                                <textarea className="form-control" rows={3} placeholder="Add final HR comments or remarks..." value={hrForm.hrRemarks} onChange={e => setHrForm(f => ({ ...f, hrRemarks: e.target.value }))} />
+                        {/* HR inputs */}
+                        <div className="form-group">
+                            <label className="form-label">Final Category Level</label>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                                {[1, 2, 3, 4].map(l => {
+                                    const active = hrForm.finalCategoryLevel === l;
+                                    return (
+                                        <button
+                                            key={l}
+                                            type="button"
+                                            onClick={() => setHrForm(f => ({ ...f, finalCategoryLevel: l }))}
+                                            style={{
+                                                textAlign: 'left',
+                                                border: `2px solid ${active ? LEVEL_MAP[l].color : 'var(--border)'}`,
+                                                borderRadius: 10,
+                                                padding: '10px 12px',
+                                                cursor: 'pointer',
+                                                background: active ? `${LEVEL_MAP[l].color}18` : 'var(--bg-light)',
+                                                transition: 'all 0.2s ease',
+                                                fontFamily: 'inherit',
+                                            }}
+                                        >
+                                            <span style={{ fontWeight: 700, color: LEVEL_MAP[l].color, fontSize: 13 }}>
+                                                L{l} • {LEVEL_MAP[l].label}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
+
+                        <div className="form-group">
+                            <label className="form-label">HR Remarks</label>
+                            <textarea
+                                className="form-control"
+                                rows={3}
+                                placeholder="Add final HR comments or remarks..."
+                                value={hrForm.hrRemarks}
+                                onChange={e => setHrForm(f => ({ ...f, hrRemarks: e.target.value }))}
+                            />
+                        </div>
+
                         {!['approved', 'rejected'].includes(selected.status) && (
-                            <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 16 }}>
-                                <button className="btn btn-danger" onClick={handleReject} disabled={processing} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                    <XCircle size={18} /> Reject
+                            <div className="form-actions">
+                                <button type="button" className="btn btn-danger" onClick={handleReject} disabled={processing}>
+                                    <XCircle size={16} /> Reject
                                 </button>
-                                <button className="btn btn-primary" onClick={handleApprove} disabled={processing} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                                    <CheckCircle size={18} /> {processing ? 'Processing...' : 'Approve'}
+                                <button type="button" className="btn btn-primary" onClick={handleApprove} disabled={processing}>
+                                    <CheckCircle size={16} /> {processing ? 'Processing...' : 'Approve'}
                                 </button>
                             </div>
                         )}
                     </div>
-                </div>
-            )}
+                )}
+            </Modal>
         </div>
     );
 };

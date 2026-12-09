@@ -18,6 +18,7 @@ const EmployeeDashboard = () => {
     const [showCheckInModal, setShowCheckInModal] = useState(false);
     const [showSelfieModal, setShowSelfieModal] = useState(false);
     const [pendingCheckInCoords, setPendingCheckInCoords] = useState(null);
+    const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
 
     useEffect(() => {
         const fetchAttendance = async () => {
@@ -181,12 +182,25 @@ const EmployeeDashboard = () => {
     // Formatting today's date for header
     const todayFormatted = currentTime.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+    const clickableProps = (onActivate, title) => ({
+        role: 'button',
+        tabIndex: 0,
+        title,
+        onClick: onActivate,
+        onKeyDown: (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onActivate();
+            }
+        }
+    });
+
     return (
         <div className="emp-dashboard-container fade-in">
             {/* Header section */}
             <div className="emp-dash-header">
                 <div>
-                    <h1 className="emp-dash-title">Welcome, {user?.name?.split(' ')[0]}! <span role="img" aria-label="wave">👋</span></h1>
+                    <h1 className="emp-dash-title"><span className="meeting-header-title">Welcome, {user?.name?.split(' ')[0]}!</span> <span className="emp-dash-wave" role="img" aria-label="wave">👋</span></h1>
                     <p className="emp-dash-subtitle">Here's your attendance summary for today.</p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
@@ -207,121 +221,136 @@ const EmployeeDashboard = () => {
                     )}
                     <button
                         onClick={() => navigate(user?.role?.toLowerCase() === 'employee' ? '/employee/attendance' : `/${user?.role?.toLowerCase() || 'employee'}/my-attendance`)}
-                        style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px', fontSize: '13px', fontWeight: 600, border: '1px solid var(--primary)', borderRadius: '8px', background: 'var(--bg-white)', color: 'var(--primary)', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px', fontSize: '13px', fontWeight: 600, border: '1px solid var(--primary)', borderRadius: '8px', background: 'transparent', color: 'var(--primary)', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}
                         onMouseOver={e => { e.currentTarget.style.background = 'var(--bg-light)'; }}
-                        onMouseOut={e => { e.currentTarget.style.background = 'var(--bg-white)'; }}
+                        onMouseOut={e => { e.currentTarget.style.background = 'transparent'; }}
                     >
                         <Clock size={16} />
                         {user?.role?.toLowerCase() === 'employee' ? 'Add Attendance' : 'View Attendance'}
                     </button>
-                    <div className="emp-dash-date-badge">
+                    <div className="emp-dash-date-badge emp-clickable-box" {...clickableProps(() => navigate('/employee/holidays'), 'View Holiday Calendar')}>
                         <Calendar size={15} />
                         <span>{todayFormatted}</span>
                     </div>
                 </div>
             </div>
 
-            {/* Metrics Cards */}
-            <div className="emp-metrics-grid">
-
-                {/* 1. Check-In */}
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-blue">
-                        <LogIn size={20} color="#3B82F6" />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Check-In Time</span>
-                        <div className="emp-metric-value">{checkInText}</div>
-                        <span className="emp-metric-subtext color-blue">Today</span>
-                    </div>
+            {/* Unified Today's Summary Card (6 metrics + Work Progress) */}
+            <div className="emp-summary-card">
+                <div className="emp-summary-metrics">
+                    {[
+                        {
+                            key: 'checkin',
+                            label: 'Check-In Time',
+                            value: checkInText,
+                            subtext: 'Today',
+                            iconBg: 'bg-blue',
+                            colorClass: 'color-blue',
+                            icon: <LogIn size={20} color="#3B82F6" />,
+                            route: '/employee/attendance',
+                            title: 'Go to Attendance',
+                        },
+                        {
+                            key: 'clock',
+                            label: 'Current Time',
+                            value: formatClock(currentTime),
+                            subtext: currentTime.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+                            iconBg: 'bg-green',
+                            colorClass: 'color-green',
+                            icon: <Clock size={20} color="#10B981" />,
+                            route: '/employee/attendance',
+                            title: 'Go to Attendance',
+                        },
+                        {
+                            key: 'worked',
+                            label: 'Hours Worked',
+                            value: `${String(hoursWorked).padStart(2, '0')}:${String(minsWorked).padStart(2, '0')}`,
+                            subtext: `${hoursWorked} Hour ${minsWorked} Minutes`,
+                            iconBg: 'bg-purple',
+                            colorClass: 'color-purple',
+                            icon: <Hourglass size={20} color="#8B5CF6" />,
+                            route: '/employee/timesheets',
+                            title: 'Go to Timesheets',
+                        },
+                        {
+                            key: 'remaining',
+                            label: 'Hours Remaining',
+                            value: `${String(remHrs).padStart(2, '0')}:${String(remMins).padStart(2, '0')}`,
+                            subtext: `${remHrs} Hours ${remMins} Minutes`,
+                            iconBg: 'bg-orange',
+                            colorClass: 'color-orange',
+                            icon: <Hourglass size={20} color="#F59E0B" style={{ transform: 'rotate(180deg)' }} />,
+                            route: '/employee/timesheets',
+                            title: 'Go to Timesheets',
+                        },
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            value: statusText,
+                            subtext: isLate ? 'Late Arrival' : (todayRecord ? 'On Time' : 'Not Checked In'),
+                            iconBg: 'bg-emerald',
+                            colorClass: 'color-emerald',
+                            icon: <UserCheck size={20} color="#059669" />,
+                            route: isLate || !todayRecord ? '/employee/regularization' : '/employee/attendance',
+                            title: isLate || !todayRecord ? 'Go to Regularization' : 'Go to Attendance',
+                            compactValue: true,
+                        },
+                        {
+                            key: 'location',
+                            label: 'Work Location',
+                            value: locationText,
+                            subtext: todayRecord?.is_wfh ? 'Remote Work' : 'Onsite',
+                            iconBg: 'bg-pink',
+                            colorClass: 'color-pink',
+                            icon: <MapPin size={20} color="#EC4899" />,
+                            route: '/employee/wfh-policy',
+                            title: 'View WFH Policy',
+                            compactValue: true,
+                        },
+                    ].map(m => (
+                        <div
+                            key={m.key}
+                            className="emp-summary-item"
+                            {...clickableProps(() => navigate(m.route), m.title)}
+                        >
+                            <div className={`emp-metric-icon ${m.iconBg}`}>
+                                {m.icon}
+                            </div>
+                            <div className="emp-metric-info">
+                                <span className="emp-metric-label">{m.label}</span>
+                                <div className="emp-metric-value" style={m.compactValue ? { fontSize: '18px' } : undefined}>{m.value}</div>
+                                <span className={`emp-metric-subtext ${m.colorClass}`}>{m.subtext}</span>
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
-                {/* 2. Current Time */}
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-green">
-                        <Clock size={20} color="#10B981" />
+                {/* Integrated Work Progress Bar */}
+                <div className="emp-summary-progress" {...clickableProps(() => navigate('/employee/timesheets'), 'View Timesheets')}>
+                    <span className="emp-progress-title">Work Progress</span>
+                    <div className="emp-progress-track">
+                        <div className="emp-progress-fill" style={{ width: `${workPercent}%` }}>
+                            <div className="emp-progress-tooltip">{workPercent}%</div>
+                        </div>
                     </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Current Time</span>
-                        <div className="emp-metric-value">{formatClock(currentTime)}</div>
-                        <span className="emp-metric-subtext color-green">{currentTime.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-                    </div>
+                    <span className="emp-progress-text">{Math.floor(totalFractionalHours)} of 9 Hours Completed</span>
                 </div>
-
-                {/* 3. Hours Worked */}
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-purple">
-                        <Hourglass size={20} color="#8B5CF6" />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Hours Worked</span>
-                        <div className="emp-metric-value">{String(hoursWorked).padStart(2, '0')}:{String(minsWorked).padStart(2, '0')}</div>
-                        <span className="emp-metric-subtext color-purple">{hoursWorked} Hour {minsWorked} Minutes</span>
-                    </div>
-                </div>
-
-                {/* 4. Hours Remaining */}
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-orange">
-                        <Hourglass size={20} color="#F59E0B" style={{ transform: 'rotate(180deg)' }} />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Hours Remaining</span>
-                        <div className="emp-metric-value">{String(remHrs).padStart(2, '0')}:{String(remMins).padStart(2, '0')}</div>
-                        <span className="emp-metric-subtext color-orange">{remHrs} Hours {remMins} Minutes</span>
-                    </div>
-                </div>
-
-                {/* 5. Status */}
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-emerald">
-                        <UserCheck size={20} color="#059669" />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Status</span>
-                        <div className="emp-metric-value" style={{ fontSize: '18px' }}>{statusText}</div>
-                        <span className="emp-metric-subtext color-emerald">{isLate ? 'Late Arrival' : (todayRecord ? 'On Time' : 'Not Checked In')}</span>
-                    </div>
-                </div>
-
-                {/* 6. Work Location */}
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-pink">
-                        <MapPin size={20} color="#EC4899" />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Work Location</span>
-                        <div className="emp-metric-value" style={{ fontSize: '18px' }}>{locationText}</div>
-                        <span className="emp-metric-subtext color-pink">{todayRecord?.is_wfh ? 'Remote Work' : 'Onsite'}</span>
-                    </div>
-                </div>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="emp-progress-container">
-                <span className="emp-progress-title">Work Progress</span>
-                <div className="emp-progress-track">
-                    <div className="emp-progress-fill" style={{ width: `${workPercent}%` }}>
-                        <div className="emp-progress-tooltip">{workPercent}%</div>
-                    </div>
-                </div>
-                <span className="emp-progress-text">{Math.floor(totalFractionalHours)} of 9 Hours Completed</span>
             </div>
 
             {/* Bottom 2-Column Layout */}
             <div className="emp-bottom-grid">
 
                 {/* Left Column: Announcements and Birthdays */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', height: '100%', justifyContent: 'space-between' }}>
-                    <div className="emp-overview-panel" style={{ display: 'flex', flexDirection: 'column', height: 'fit-content' }}>
-                        <div className="emp-panel-header">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', height: '100%' }}>
+                    <div className="emp-overview-panel" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                        <div className="emp-panel-header emp-clickable-box" {...clickableProps(() => navigate('/employee/feed'), 'View Company Feed')}>
                             <h3>Announcements 📢</h3>
                         </div>
 
                         <div className="emp-overview-list" style={{ flex: 1, overflowY: 'auto' }}>
                             {announcements.filter(a => ['announcement', 'event'].includes(a.type)).slice(0, 5).length > 0 ? (
                                 announcements.filter(a => ['announcement', 'event'].includes(a.type)).slice(0, 5).map(item => (
-                                    <div key={item.id} className="emp-list-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+                                    <div key={item.id} className="emp-list-item emp-clickable-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }} {...clickableProps(() => setSelectedAnnouncement(item), 'View announcement details')}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
                                             <Newspaper size={16} color="#3B82F6" />
                                             <div className="emp-list-label" style={{ fontWeight: 600, color: 'var(--text-primary)', flex: 1, textTransform: 'capitalize' }}>{item.title}</div>
@@ -342,15 +371,15 @@ const EmployeeDashboard = () => {
                         </div>
                     </div>
 
-                    <div className="emp-overview-panel" style={{ display: 'flex', flexDirection: 'column', height: 'fit-content' }}>
-                        <div className="emp-panel-header">
+                    <div className="emp-overview-panel" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                        <div className="emp-panel-header emp-clickable-box" {...clickableProps(() => navigate('/employee/feed'), 'View Company Feed')}>
                             <h3>🎈 This Month's Birthday Stars</h3>
                         </div>
 
                         <div className="emp-overview-list" style={{ flex: 1, overflowY: 'auto' }}>
                             {announcements.filter(a => a.type === 'birthday').slice(0, 5).length > 0 ? (
                                 announcements.filter(a => a.type === 'birthday').slice(0, 5).map(item => (
-                                    <div key={item.id} className="emp-list-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+                                    <div key={item.id} className="emp-list-item emp-clickable-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }} {...clickableProps(() => setSelectedAnnouncement(item), 'View birthday details')}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
                                             <Gift size={16} color="#EC4899" />
                                             <div className="emp-list-label" style={{ fontWeight: 600, color: 'var(--text-primary)', flex: 1, textTransform: 'capitalize' }}>{item.title}</div>
@@ -370,14 +399,14 @@ const EmployeeDashboard = () => {
                             )}
                         </div>
 
-                        <div className="emp-success-banner" style={{ background: '#FDF2F8', color: '#BE185D', border: '1px solid #FCE7F3', marginTop: '16px' }}>
+                        <div className="emp-success-banner emp-clickable-box" style={{ background: '#FDF2F8', color: '#BE185D', border: '1px solid #FCE7F3', marginTop: 'auto' }} {...clickableProps(() => navigate('/employee/feed'), 'Go to Company Feed')}>
                             <Gift size={16} color="#EC4899" />
                             <span>Stay updated with team celebrations!</span>
                         </div>
                     </div>
                 </div>
 
-                {/* Right: Calendar Component */}
+                {/* Right: Calendar Component (single clean card, no double border) */}
                 <div className="emp-calendar-panel">
                     <DashboardCalendar />
                 </div>
@@ -515,6 +544,52 @@ const EmployeeDashboard = () => {
                     onConfirm={handleSelfieConfirm} 
                     onCancel={() => { setShowSelfieModal(false); setPendingCheckInCoords(null); }} 
                 />
+            )}
+
+            {selectedAnnouncement && createPortal(
+                <div
+                    onClick={() => setSelectedAnnouncement(null)}
+                    style={{
+                        position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex',
+                        alignItems: 'center', justifyContent: 'center', zIndex: 1000,
+                        backdropFilter: 'blur(3px)', animation: 'fadeIn 0.15s ease'
+                    }}
+                >
+                    <div
+                        onClick={e => e.stopPropagation()}
+                        style={{
+                            background: 'var(--bg-white)', borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
+                            width: 'calc(100% - 32px)', maxWidth: 460, padding: 24, border: '1px solid var(--border)'
+                        }}
+                    >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 12 }}>
+                            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'capitalize' }}>
+                                {selectedAnnouncement.title}
+                            </h3>
+                            <span style={{ fontSize: '12px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                                {new Date(selectedAnnouncement.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            </span>
+                        </div>
+                        <p style={{ margin: '0 0 20px', fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                            {selectedAnnouncement.content}
+                        </p>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                            <button
+                                onClick={() => setSelectedAnnouncement(null)}
+                                className="btn btn-secondary btn-sm"
+                            >
+                                Close
+                            </button>
+                            <button
+                                onClick={() => { setSelectedAnnouncement(null); navigate('/employee/feed'); }}
+                                className="btn btn-primary btn-sm"
+                            >
+                                Open Company Feed
+                            </button>
+                        </div>
+                    </div>
+                </div>,
+                document.body
             )}
         </div>
     );

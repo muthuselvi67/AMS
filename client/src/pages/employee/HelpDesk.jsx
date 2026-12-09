@@ -74,12 +74,20 @@ const EmployeeHelpDesk = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>HR HelpDesk</h1>
-                <p>Submit your HR queries and track responses</p>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 20 }}>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <LifeBuoy size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            HR HelpDesk
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Submit your HR queries and track responses
+                        </p>
+                    </div>
+                </div>
                 <button className="btn btn-primary" onClick={() => { setForm(defaultForm); setModal({ open: true }); }}>
                     <Plus size={14} /> Raise a Ticket
                 </button>

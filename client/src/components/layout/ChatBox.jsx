@@ -507,12 +507,36 @@ const ChatBox = () => {
             )}
 
             {/* ── FAB ── */}
-            <button className="chat-fab" onClick={() => navigate(`/${user?.role || 'employee'}/chat`)} title="Team Chat">
-                <MessageSquare size={22} />
-                {totalUnread > 0 && (
-                    <span className="chat-fab-badge">{totalUnread > 99 ? '99+' : totalUnread}</span>
-                )}
-            </button>
+            <div className="chat-fab-group">
+                <button
+                    type="button"
+                    className="chat-fab-callout"
+                    onClick={() => navigate(`/${user?.role || 'employee'}/chat`)}
+                    title="Open Team Chat"
+                >
+                    <span className="chat-fab-wave" aria-hidden="true">👋</span>
+                    <span className="chat-fab-callout-text">Chat with Team</span>
+                </button>
+                <button className="chat-fab" onClick={() => navigate(`/${user?.role || 'employee'}/chat`)} title="Open Team Chat">
+                    <svg className="chat-fab-mascot" width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <path
+                            d="M18 5C10.82 5 5 10.15 5 16.5C5 19.72 6.5 22.63 8.92 24.7L7.6 30.2L13.15 27.64C14.68 28.14 16.31 28.4 18 28.4C25.18 28.4 31 23.25 31 16.9C31 10.55 25.18 5 18 5Z"
+                            fill="white"
+                        />
+                        <circle cx="13.5" cy="15.8" r="1.7" fill="#6366f1" />
+                        <circle cx="22.5" cy="15.8" r="1.7" fill="#6366f1" />
+                        <path
+                            d="M14.2 19.8C15.1 21.1 16.45 21.8 18 21.8C19.55 21.8 20.9 21.1 21.8 19.8"
+                            stroke="#7c3aed"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                        />
+                    </svg>
+                    {totalUnread > 0 && (
+                        <span className="chat-fab-badge">{totalUnread > 99 ? '99+' : totalUnread}</span>
+                    )}
+                </button>
+            </div>
         </div>
     );
 };

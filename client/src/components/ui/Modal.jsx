@@ -1,13 +1,23 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { X, Sparkles } from 'lucide-react';
 
 const Modal = ({ isOpen, onClose, title, children, size = 'md' }) => {
     useEffect(() => {
-        if (isOpen) document.body.style.overflow = 'hidden';
-        else document.body.style.overflow = '';
-        return () => { document.body.style.overflow = ''; };
-    }, [isOpen]);
+        if (!isOpen) {
+            document.body.style.overflow = '';
+            return undefined;
+        }
+        document.body.style.overflow = 'hidden';
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') onClose?.();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
@@ -19,9 +29,14 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }) => {
         >
             <div className={`modal modal-${size}`} role="dialog" aria-modal="true">
                 <div className="modal-header">
-                    <h3 className="modal-title">{title}</h3>
+                    <div className="modal-header-left">
+                        <span className="modal-title-badge" aria-hidden="true">
+                            <Sparkles size={15} />
+                        </span>
+                        <h3 className="modal-title">{title}</h3>
+                    </div>
                     <button className="modal-close" onClick={onClose} aria-label="Close">
-                        <X size={18} />
+                        <X size={17} strokeWidth={2.4} />
                     </button>
                 </div>
                 <div className="modal-body">{children}</div>

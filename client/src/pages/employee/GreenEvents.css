@@ -228,7 +228,7 @@
 
 .capacity-bar {
   height: 6px;
-  background: var(--border-color, #E2E8F0);
+  background: #E2E8F0;
   border-radius: 999px;
   overflow: hidden;
   margin-top: 0.3rem;

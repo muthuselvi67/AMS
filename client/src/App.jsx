@@ -96,7 +96,6 @@ const PMAppraisalReview = lazy(() => import('./pages/pm/AppraisalReview'));
 
 // Appraisal pages
 const EmployeePMAppraisal = lazy(() => import('./pages/employee/PMAppraisal'));
-const HRPMAppraisals = lazy(() => import('./pages/hr/PMAppraisals'));
 
 const Loading = () => (
     <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -110,10 +109,34 @@ function App() {
             <AuthProvider>
                 <AnimatedBackground />
                 <Toaster
-                    position="top-right"
+                    position="bottom-center"
+                    containerStyle={{ bottom: 24, zIndex: 9999 }}
                     toastOptions={{
-                        duration: 500,
-                        style: { background: 'white', color: '#1E293B', borderRadius: '12px', boxShadow: '0 8px 32px rgba(0,0,0,0.1)', border: '1px solid #E2E8F0', fontSize: '14px', fontWeight: 500 }
+                        duration: 2400,
+                        style: {
+                            background: 'var(--bg-white)',
+                            color: 'var(--text-primary)',
+                            backdropFilter: 'blur(14px)',
+                            borderRadius: '12px',
+                            padding: '10px 16px',
+                            boxShadow: '0 14px 36px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(139, 92, 246, 0.16)',
+                            border: '1px solid var(--border)',
+                            fontSize: '13.5px',
+                            fontWeight: 600,
+                            maxWidth: '420px',
+                        },
+                        success: {
+                            iconTheme: { primary: '#10B981', secondary: '#FFFFFF' },
+                            style: {
+                                borderColor: 'rgba(16, 185, 129, 0.35)',
+                            },
+                        },
+                        error: {
+                            iconTheme: { primary: '#EF4444', secondary: '#FFFFFF' },
+                            style: {
+                                borderColor: 'rgba(239, 68, 68, 0.35)',
+                            },
+                        },
                     }}
                 />
                 <Suspense fallback={<Loading />}>
@@ -147,7 +170,6 @@ function App() {
                                 <Route path="/admin/allowance-reports" element={<AllowanceReports />} />
                                 <Route path="/admin/allowance-review" element={<ReviewAllowances />} />
                                 <Route path="/admin/appraisals" element={<HRAppraisal />} />
-                                <Route path="/admin/pm-appraisals" element={<HRPMAppraisals />} />
                                 <Route path="/admin/wfh-policy" element={<WFHPolicyManager />} />
                                 <Route path="/admin/helpdesk" element={<HRHelpDesk />} />
                                 <Route path="/admin/green-events" element={<ManageGreenEvents />} />
@@ -174,7 +196,6 @@ function App() {
                                 <Route path="/hr/payroll" element={<HRPayroll />} />
                                 <Route path="/hr/notifications" element={<HRNotifications />} />
                                 <Route path="/hr/appraisals" element={<HRAppraisal />} />
-                                <Route path="/hr/pm-appraisals" element={<HRPMAppraisals />} />
                                 <Route path="/hr/assets" element={<HRAssets />} />
                                 <Route path="/hr/documents" element={<HRDocuments />} />
                                 <Route path="/hr/announcements" element={<HRAnnouncements />} />

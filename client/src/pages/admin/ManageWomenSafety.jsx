@@ -44,6 +44,15 @@ export default function ManageWomenSafety() {
   const CONCERN_CATEGORIES = ['All', ...GRIEVANCE_CATEGORY_LIST];
 
   const STATUS_LIST = ['Submitted', 'Under Review', 'Assigned', 'Action in Progress', 'Resolved', 'Closed'];
+  const STATUS_COLORS = {
+    All: '#7C3AED',
+    Submitted: '#3B82F6',
+    'Under Review': '#F59E0B',
+    Assigned: '#6366F1',
+    'Action in Progress': '#8B5CF6',
+    Resolved: '#10B981',
+    Closed: '#64748B',
+  };
 
   const fetchAdminData = async () => {
     setLoading(true);
@@ -160,97 +169,91 @@ export default function ManageWomenSafety() {
   });
 
   return (
-    <div className="fade-in" style={{ padding: '1.5rem', maxWidth: 1400, margin: '0 auto' }}>
+    <div className="fade-in">
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#E11D48', fontWeight: 700, fontSize: '0.85rem' }}>
-            <Lock size={16} /> Confidential HR / Higher Authority Grievances Console
+      <div className="profile-header-card">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div className="profile-header-badge" aria-hidden="true">
+            <ShieldAlert size={21} />
           </div>
-          <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)' }}>Grievances Tracking Console</h1>
+          <div>
+            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+              Grievances Tracking Console
+            </h1>
+            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+              Confidential HR / Higher Authority Grievances Console
+            </p>
+          </div>
         </div>
       </div>
 
       {/* DASHBOARD STATS CARDS */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1.2rem', marginBottom: '1.8rem' }}>
-        <div className="card" style={{ padding: '1.2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(59, 130, 246, 0.15)', color: '#3B82F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <ShieldCheck size={22} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1.1rem', marginBottom: '1.5rem' }}>
+        {[
+          { label: 'Total Safety Reports', value: stats.total_reports, color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.14)', icon: ShieldCheck },
+          { label: 'Open / New Concerns', value: stats.open_reports, color: '#EF4444', bg: 'rgba(239, 68, 68, 0.14)', icon: AlertTriangle },
+          { label: 'Action In Progress', value: stats.in_progress, color: '#8B5CF6', bg: 'rgba(139, 92, 246, 0.14)', icon: Clock },
+          { label: 'Resolved & Closed', value: stats.resolved, color: '#10B981', bg: 'rgba(16, 185, 129, 0.14)', icon: CheckCircle2 },
+          { label: 'Emergency SOS', value: stats.emergency_requests, color: '#E11D48', bg: 'rgba(225, 29, 72, 0.14)', icon: ShieldAlert },
+        ].map(({ label, value, color, bg, icon: Icon }) => (
+          <div
+            key={label}
+            className="emp-stat-card"
+            style={{
+              padding: '1.15rem',
+              border: `2px solid ${color}`,
+              boxShadow: `0 6px 18px ${color}1F`,
+            }}
+          >
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: bg, color, border: `1.5px solid ${color}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Icon size={22} />
+            </div>
+            <div>
+              <div style={{ fontSize: '1.4rem', fontWeight: 800, color }}>{value}</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>{label}</div>
+            </div>
           </div>
-          <div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{stats.total_reports}</div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total Safety Reports</div>
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '1.2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <AlertTriangle size={22} />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#EF4444' }}>{stats.open_reports}</div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Open / New Concerns</div>
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '1.2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(139, 92, 246, 0.15)', color: '#8B5CF6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Clock size={22} />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800 }}>{stats.in_progress}</div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Action In Progress</div>
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '1.2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <CheckCircle2 size={22} />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#10B981' }}>{stats.resolved}</div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Resolved & Closed</div>
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '1.2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 10, background: 'rgba(225, 29, 72, 0.15)', color: '#E11D48', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <ShieldAlert size={22} />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#E11D48' }}>{stats.emergency_requests}</div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>Emergency SOS</div>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Main Tabs */}
-      <div style={{ display: 'flex', gap: '0.8rem', marginBottom: '1.5rem' }}>
-        <button
-          className={`btn ${activeTab === 'reports' ? 'btn-primary' : 'btn-secondary'}`}
-          onClick={() => setActiveTab('reports')}
+      {/* Unified Tabs + Filter + Table Card */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, 1fr)',
+            gap: 8,
+            padding: '10px 14px',
+            borderBottom: '1px solid var(--border-subtle)',
+            background: 'var(--bg-white)',
+          }}
         >
-          <Lock size={16} /> Confidential Workplace Concerns ({filteredReports.length})
-        </button>
-        <button
-          className={`btn ${activeTab === 'emergency' ? 'btn-primary' : 'btn-secondary'}`}
-          style={{ background: activeTab === 'emergency' ? '#E11D48' : '', borderColor: activeTab === 'emergency' ? '#E11D48' : '' }}
-          onClick={() => setActiveTab('emergency')}
-        >
-          <ShieldAlert size={16} /> Emergency SOS Requests ({emergencyRequests.length})
-        </button>
-      </div>
+          <button
+            type="button"
+            className={`btn leave-filter-btn ${activeTab === 'reports' ? 'btn-primary active' : 'btn-ghost'}`}
+            onClick={() => setActiveTab('reports')}
+          >
+            <Lock size={16} /> Confidential Workplace Concerns ({filteredReports.length})
+          </button>
+          <button
+            type="button"
+            className={`btn leave-filter-btn ${activeTab === 'emergency' ? 'btn-primary active' : 'btn-ghost'}`}
+            style={activeTab === 'emergency' ? { background: 'linear-gradient(135deg, #E11D48 0%, #BE123C 100%)', boxShadow: '0 4px 12px rgba(225, 29, 72, 0.28)' } : undefined}
+            onClick={() => setActiveTab('emergency')}
+          >
+            <ShieldAlert size={16} /> Emergency SOS Requests ({emergencyRequests.length})
+          </button>
+        </div>
 
-      {/* TAB 1: SAFETY CONCERN REPORTS */}
-      {activeTab === 'reports' && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ padding: '1rem', background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-color)', display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>CATEGORY:</span>
+        {/* TAB 1: SAFETY CONCERN REPORTS */}
+        {activeTab === 'reports' && (
+          <>
+            <div style={{ padding: '14px 18px', background: 'var(--bg-light)', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: '14px 20px', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>CATEGORY:</span>
                 <select
                   className="form-control"
-                  style={{ fontSize: '0.82rem', padding: '0.3rem 0.6rem' }}
+                  style={{ fontSize: '0.84rem', padding: '6px 12px', minWidth: 165, borderRadius: 10 }}
                   value={categoryFilter}
                   onChange={e => setCategoryFilter(e.target.value)}
                 >
@@ -258,21 +261,38 @@ export default function ManageWomenSafety() {
                 </select>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>STATUS:</span>
-                {['All', ...STATUS_LIST].map(st => (
-                  <button
-                    key={st}
-                    className={`btn btn-sm ${statusFilter === st ? 'btn-primary' : 'btn-secondary'}`}
-                    style={{ fontSize: '0.78rem' }}
-                    onClick={() => setStatusFilter(st)}
-                  >
-                    {st}
-                  </button>
-                ))}
+              <div className="ws-status-filter-row">
+                <span style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.04em', marginRight: 2 }}>STATUS:</span>
+                {['All', ...STATUS_LIST].map(st => {
+                  const stColor = STATUS_COLORS[st] || '#7C3AED';
+                  const isActive = statusFilter === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      className={`ws-status-pill ${isActive ? 'active' : ''}`}
+                      style={{
+                        '--ws-pill-color': stColor,
+                        ...(isActive ? {
+                          background: stColor,
+                          borderColor: stColor,
+                          color: '#FFFFFF',
+                          boxShadow: `0 6px 14px ${stColor}40`,
+                        } : {}),
+                      }}
+                      onClick={() => setStatusFilter(st)}
+                    >
+                      <span
+                        className="ws-pill-dot"
+                        style={{ background: isActive ? '#FFFFFF' : stColor }}
+                        aria-hidden="true"
+                      />
+                      <span>{st}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </div>
 
           <table className="table" style={{ width: '100%' }}>
             <thead>
@@ -322,12 +342,11 @@ export default function ManageWomenSafety() {
               ))}
             </tbody>
           </table>
-        </div>
-      )}
+          </>
+        )}
 
-      {/* TAB 2: EMERGENCY SOS REQUESTS */}
-      {activeTab === 'emergency' && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        {/* TAB 2: EMERGENCY SOS REQUESTS */}
+        {activeTab === 'emergency' && (
           <table className="table" style={{ width: '100%' }}>
             <thead>
               <tr style={{ background: 'var(--bg-tertiary)', textAlign: 'left' }}>
@@ -372,8 +391,8 @@ export default function ManageWomenSafety() {
               ))}
             </tbody>
           </table>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* REVIEW & UPDATE REPORT MODAL */}
       {selectedReport && createPortal(

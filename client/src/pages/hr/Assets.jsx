@@ -103,28 +103,46 @@ const Assets = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>Asset Management</h1>
-                <p>Track and manage company assets assigned to employees</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Package size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Asset Management
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Track and manage company assets assigned to employees
+                        </p>
+                    </div>
+                </div>
             </div>
 
-            <div className="filter-bar">
-                <div style={{ position: 'relative', flex: 1, maxWidth: 280 }}>
-                    <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                    <input className="form-control" style={{ paddingLeft: 32 }} placeholder="Search assets..." value={search} onChange={e => setSearch(e.target.value)} />
+            <div className="directory-toolbar" style={{ marginBottom: 20 }}>
+                <div className="directory-search-wrap">
+                    <Search size={16} className="directory-search-icon" />
+                    <input
+                        className="form-control directory-input"
+                        placeholder="Search assets..."
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                    />
                 </div>
-                <select className="form-control" style={{ width: 150 }} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+                <select className="form-control directory-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
                     <option value="">All Status</option>
                     <option value="available">Available</option>
                     <option value="assigned">Assigned</option>
                     <option value="returned">Returned</option>
                     <option value="damaged">Damaged</option>
                 </select>
-                <select className="form-control" style={{ width: 150 }} value={filterType} onChange={e => setFilterType(e.target.value)}>
+                <select className="form-control directory-select" value={filterType} onChange={e => setFilterType(e.target.value)}>
                     <option value="">All Types</option>
                     {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
-                <button className="btn btn-primary btn-sm" onClick={openCreate}><Plus size={14} /> Add Asset</button>
+                <button type="button" className="btn btn-primary directory-search-btn" onClick={openCreate}>
+                    <Plus size={15} /> Add Asset
+                </button>
             </div>
 
             <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
@@ -224,7 +242,7 @@ const Assets = () => {
                             <input className="form-control" placeholder="Serial / IMEI" value={form.serialNumber} onChange={e => setForm(f => ({ ...f, serialNumber: e.target.value }))} />
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Purchase Value ()</label>
+                            <label className="form-label">Purchase Value</label>
                             <input className="form-control" type="number" min="0" placeholder="0" value={form.purchaseValue} onChange={e => setForm(f => ({ ...f, purchaseValue: e.target.value }))} />
                         </div>
                     </div>

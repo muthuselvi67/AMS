@@ -38,24 +38,47 @@ const Directory = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>Employee Directory</h1>
-                <p>Find and connect with your colleagues</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Users size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Employee Directory
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Find and connect with your colleagues
+                        </p>
+                    </div>
+                </div>
+                <span style={{ background: 'var(--primary-light)', color: 'var(--primary-dark)', padding: '6px 14px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, border: '1px solid rgba(139, 92, 246, 0.2)' }}>
+                    {employees.length} {employees.length === 1 ? 'Colleague' : 'Colleagues'}
+                </span>
             </div>
 
-            <div className="filter-bar">
-                <form onSubmit={handleSearch} style={{ display: 'flex', gap: 10, flex: 1, flexWrap: 'wrap' }}>
-                    <div style={{ position: 'relative', flex: 1, maxWidth: 320 }}>
-                        <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                        <input className="form-control" style={{ paddingLeft: 32 }} placeholder="Search by name or email..." value={search} onChange={e => setSearch(e.target.value)} />
-                    </div>
-                    <select className="form-control" style={{ width: 180 }} value={filterDept} onChange={e => setFilterDept(e.target.value)}>
-                        <option value="">All Departments</option>
-                        {departments.map(d => <option key={d} value={d}>{d}</option>)}
-                    </select>
-                    <button type="submit" className="btn btn-primary btn-sm"><Search size={14} /> Search</button>
-                </form>
-            </div>
+            <form onSubmit={handleSearch} className="directory-toolbar">
+                <div className="directory-search-wrap">
+                    <Search size={16} className="directory-search-icon" />
+                    <input
+                        className="form-control directory-input"
+                        placeholder="Search by name or email..."
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                    />
+                </div>
+                <select
+                    className="form-control directory-select"
+                    value={filterDept}
+                    onChange={e => setFilterDept(e.target.value)}
+                >
+                    <option value="">All Departments</option>
+                    {departments.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+                <button type="submit" className="btn btn-primary directory-search-btn">
+                    <Search size={15} /> Search
+                </button>
+            </form>
 
             {loading ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
@@ -65,8 +88,8 @@ const Directory = () => {
                 <div className="card"><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><Users size={48} /></div><h3>No employees found</h3><p>Try a different search</p></div></div>
             ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
-                    {employees.map(emp => (
-                        <div key={emp.id} className="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: 12, transition: 'transform 0.2s, box-shadow 0.2s' }}
+                    {employees.map((emp, idx) => (
+                        <div key={emp.id} className="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: 12, transition: 'transform 0.2s, box-shadow 0.2s', animation: 'fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both', animationDelay: `${idx * 35}ms` }}
                             onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-lg)'; }}
                             onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

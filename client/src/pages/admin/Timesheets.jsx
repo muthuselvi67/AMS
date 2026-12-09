@@ -99,9 +99,20 @@ const AdminTimesheets = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>Team Timesheets</h1>
-                <p>Review and approve employee daily timesheets</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Clock size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Team Timesheets
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Review and approve employee daily timesheets
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '24px' }}>
@@ -115,12 +126,12 @@ const AdminTimesheets = () => {
                             <div style={{ fontSize: '13px', color: 'var(--text-muted)', fontStyle: 'italic' }}>No submissions yet today.</div>
                         ) : (
                             submittedList.map(emp => (
-                                <div key={emp.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: '#F8F9FB', borderRadius: '8px' }}>
+                                <div key={emp.id} className="ts-status-item submitted">
                                     <div>
-                                        <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                                        <div className="ts-status-name">
                                             {emp.name} <span style={{ color: 'var(--text-muted)', fontWeight: 'normal', fontSize: '12px', marginLeft: '4px' }}>({getEmployeeTotalHours(emp.id)})</span>
                                         </div>
-                                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{emp.department || 'Employee'}</div>
+                                        <div className="ts-status-dept">{emp.department || 'Employee'}</div>
                                     </div>
                                     <CheckCircle size={16} color="#10B981" />
                                 </div>
@@ -139,10 +150,10 @@ const AdminTimesheets = () => {
                             <div style={{ fontSize: '13px', color: 'var(--text-muted)', fontStyle: 'italic' }}>Everyone has submitted today!</div>
                         ) : (
                             notSubmittedList.map(emp => (
-                                <div key={emp.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: '#FFFBEB', borderRadius: '8px', border: '1px solid #FEF3C7' }}>
+                                <div key={emp.id} className="ts-status-item pending">
                                     <div>
-                                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#92400E' }}>{emp.name}</div>
-                                        <div style={{ fontSize: '11px', color: '#B45309' }}>{emp.department || 'Employee'}</div>
+                                        <div className="ts-status-name">{emp.name}</div>
+                                        <div className="ts-status-dept">{emp.department || 'Employee'}</div>
                                     </div>
                                     <Clock size={16} color="#F59E0B" />
                                 </div>
@@ -152,21 +163,30 @@ const AdminTimesheets = () => {
                 </div>
             </div>
 
-            <div className="filter-bar" style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
-                <div className="search-input" style={{ flex: 1, maxWidth: 300, position: 'relative' }}>
-                    <Search size={16} style={{ position: 'absolute', left: 12, top: 10, color: 'var(--text-muted)' }} />
-                    <input 
-                        type="text" 
-                        className="form-control" 
-                        placeholder="Search by employee or task..." 
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                        style={{ paddingLeft: 36 }}
-                    />
-                </div>
-            </div>
-
             <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                <div style={{
+                    padding: '16px 20px',
+                    borderBottom: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 14,
+                    flexWrap: 'wrap',
+                }}>
+                    <div className="directory-search-wrap" style={{ flex: 1, minWidth: 240 }}>
+                        <Search size={15} className="directory-search-icon" />
+                        <input
+                            type="text"
+                            className="form-control directory-input"
+                            placeholder="Search by employee or task..."
+                            value={searchTerm}
+                            onChange={e => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                    <span className="meeting-header-pill">
+                        {filtered.length} {filtered.length === 1 ? 'Entry' : 'Entries'}
+                    </span>
+                </div>
                 <div className="table-container">
                     <table>
                         <thead>

@@ -10,14 +10,6 @@ const LEVEL_MAP = {
     3: { label: 'Level 3 — Meets Expectations',      color: '#F59E0B', rgba: 'rgba(245, 158, 11, 0.12)'  },
     4: { label: 'Level 4 — Needs Improvement',       color: '#EF4444', rgba: 'rgba(239, 68, 68, 0.12)'   },
 };
-const STATUS_META = {
-    draft:          { label: 'Draft',         color: '#94A3B8', rgba: 'rgba(148, 163, 184, 0.12)' },
-    submitted:      { label: 'Submitted',     color: '#F59E0B', rgba: 'rgba(245, 158, 11, 0.12)'  },
-    'under-review': { label: 'Under Review',  color: '#4F9CF9', rgba: 'rgba(79, 156, 249, 0.12)'  },
-    'hr-review':    { label: 'HR Review',     color: '#8B5CF6', rgba: 'rgba(139, 92, 246, 0.12)'  },
-    approved:       { label: 'Approved ✅',   color: '#10B981', rgba: 'rgba(16, 185, 129, 0.12)'  },
-    rejected:       { label: 'Rejected',      color: '#EF4444', rgba: 'rgba(239, 68, 68, 0.12)'   },
-};
 
 const RatingSelect = ({ value, onChange, disabled }) => (
     <select className="form-control" value={value || ''} onChange={e => onChange(Number(e.target.value) || null)} disabled={disabled} style={{ width: 120 }}>
@@ -93,13 +85,25 @@ const PMAppraisalEmployee = () => {
     const sr = (field, val) => setForm(f => ({ ...f, selfAppraisal: { ...f.selfAppraisal, selfRating: { ...f.selfAppraisal.selfRating, [field]: val } } }));
 
     const isDraft = appraisal?.status === 'draft';
-    const sm = STATUS_META[appraisal?.status] || STATUS_META.draft;
-    const finalLevel = appraisal?.hrReview?.finalCategoryLevel;
     const mgrLevel = appraisal?.managerReview?.categoryLevel;
 
     return (
         <div className="fade-in">
-            <div className="page-header"><h1>My Performance Appraisal</h1><p>Fill and submit your self-appraisal for review</p></div>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <ClipboardList size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            My Performance Appraisal
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Fill and submit your self-appraisal for review
+                        </p>
+                    </div>
+                </div>
+            </div>
 
             {loading ? <div className="card skeleton" style={{ height: 200 }} /> :
 
@@ -112,15 +116,6 @@ const PMAppraisalEmployee = () => {
                     </div>
                 ) : (
                     <>
-                        {/* Status Banner */}
-                        <div className="card" style={{ padding: '14px 20px', marginBottom: 20, background: sm.rgba, border: `1.5px solid ${sm.color}55`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <div>
-                                <span style={{ fontWeight: 700, color: sm.color, fontSize: 14 }}>Status: {sm.label}</span>
-                                <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 16 }}>ID: {appraisal.appraisalId}</span>
-                            </div>
-                            {finalLevel && <div style={{ textAlign: 'right' }}><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Final Result</div><div style={{ fontWeight: 800, color: LEVEL_MAP[finalLevel]?.color, fontSize: 15, background: LEVEL_MAP[finalLevel]?.rgba, padding: '2px 10px', borderRadius: 6, display: 'inline-block' }}>{LEVEL_MAP[finalLevel]?.label}</div></div>}
-                        </div>
-
                         {/* HR Remarks (on approval) */}
                         {appraisal.status === 'approved' && appraisal.hrReview?.hrRemarks && (
                             <div className="card" style={{ background: 'rgba(16, 185, 129, 0.12)', border: '1.5px solid rgba(16, 185, 129, 0.35)', marginBottom: 20, padding: '14px 20px' }}>

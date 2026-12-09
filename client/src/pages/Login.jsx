@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Sun, Moon } from 'lucide-react';
 import logoLight from '../assets/logo.png';
 import logoDark from '../assets/logo-dark.svg';
 
@@ -12,6 +12,16 @@ const Login = () => {
     const [form, setForm] = useState({ email: '', password: '' });
     const [show, setShow] = useState(false);
     const [err, setErr] = useState('');
+    const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
+
+    useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+    }, [theme]);
+
+    const toggleTheme = () => {
+        setTheme(t => (t === 'dark' ? 'light' : 'dark'));
+    };
 
     const handleChange = (e) => {
         setForm(f => ({ ...f, [e.target.name]: e.target.value }));
@@ -33,6 +43,15 @@ const Login = () => {
 
     return (
         <div className="login-page">
+            <button
+                type="button"
+                className="login-theme-toggle"
+                onClick={toggleTheme}
+                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                aria-label="Toggle theme"
+            >
+                {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
             <div className="login-card">
                 <div className="login-logo animate-soft-slide stagger-1">
                     <img src={logoLight} alt="Learnlike Logo" style={{ height: '70px', width: 'auto', maxWidth: '100%', marginBottom: '8px' }} className="logo-light-img animate-soft-reveal stagger-1" />

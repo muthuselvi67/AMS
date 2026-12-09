@@ -69,28 +69,38 @@ const RegularizationRequests = () => {
     };
 
     return (
-        <div className="emp-dashboard-container fade-in">
-            <div className="emp-dash-header">
-                <div>
-                    <h1 className="emp-dash-title">Attendance Regularization Requests</h1>
-                    <p className="emp-dash-subtitle">Review and manage employee regularization requests.</p>
+        <div className="fade-in">
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Calendar size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            Attendance Regularization Requests
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            Review and manage employee regularization requests.
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <div className="filter-chips" style={{ marginBottom: '20px' }}>
+            <div className="leave-filter-bar">
                 {filters.map(f => {
                     const meta = STATUS_META[f];
                     const isActive = filterStatus === f;
                     return (
                         <button
                             key={f}
+                            type="button"
                             onClick={() => setFilterStatus(f)}
-                            className="btn btn-sm"
+                            className={`btn btn-sm leave-filter-btn ${isActive ? 'active' : ''}`}
                             style={{
-                                background: isActive ? meta.color : 'var(--bg-card)',
+                                background: isActive ? meta.color : 'transparent',
                                 color: isActive ? '#fff' : 'var(--text-secondary)',
-                                border: `1.5px solid ${isActive ? meta.color : 'var(--border)'}`,
-                                fontWeight: isActive ? 700 : 500,
+                                border: `1.5px solid ${isActive ? meta.color : 'transparent'}`,
+                                fontWeight: isActive ? 700 : 600,
                                 transition: 'all 0.2s',
                             }}
                         >
@@ -168,20 +178,24 @@ const RegularizationRequests = () => {
                                         </td>
                                         <td>
                                             {request.status === 'pending' && (
-                                                <div style={{ display: 'flex', gap: '8px' }}>
-                                                    <button 
+                                                <div className="reg-action-group">
+                                                    <button
+                                                        type="button"
+                                                        className="reg-action-btn reg-action-approve"
                                                         onClick={() => handleAction(request.id, 'approved')}
-                                                        style={{ color: 'var(--success)', background: 'var(--success-light)', padding: '6px', borderRadius: '6px', border: 'none', cursor: 'pointer', display: 'flex' }}
                                                         title="Approve"
+                                                        aria-label="Approve request"
                                                     >
-                                                        <Check size={18} />
+                                                        <Check size={17} strokeWidth={2.5} />
                                                     </button>
-                                                    <button 
+                                                    <button
+                                                        type="button"
+                                                        className="reg-action-btn reg-action-reject"
                                                         onClick={() => handleAction(request.id, 'rejected')}
-                                                        style={{ color: 'var(--danger)', background: 'var(--danger-light)', padding: '6px', borderRadius: '6px', border: 'none', cursor: 'pointer', display: 'flex' }}
                                                         title="Reject"
+                                                        aria-label="Reject request"
                                                     >
-                                                        <X size={18} />
+                                                        <X size={17} strokeWidth={2.5} />
                                                     </button>
                                                 </div>
                                             )}

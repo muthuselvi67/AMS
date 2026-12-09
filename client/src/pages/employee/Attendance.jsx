@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import api, { getServerUrl } from '../../api/axios';
+import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import SelfieCapture from '../../components/ui/SelfieCapture';
 import {
@@ -113,6 +114,7 @@ const getAddress = async (lat, lng) => {
    Component
 ───────────────────────────────────────── */
 const Attendance = () => {
+    const { user } = useAuth();
     const [attendance, setAttendance] = useState(null);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
@@ -162,13 +164,18 @@ const Attendance = () => {
     /* ── Fetch today + history + WFH updates ── */
     const fetchData = useCallback(async () => {
         try {
+            const historyParams = user?.id ? { employeeId: user.id } : {};
             const [todayRes, histRes] = await Promise.all([
                 api.get('/attendance/today'),
-                api.get('/attendance')
+                api.get('/attendance', { params: historyParams })
             ]);
             const att = todayRes.data.data?.attendance || null;
             setAttendance(att);
-            setHistory(histRes.data.data || []);
+            const rawHistory = Array.isArray(histRes.data.data) ? histRes.data.data : [];
+            const myHistory = user?.id
+                ? rawHistory.filter(r => String(r.employee_id ?? r.employee?.id) === String(user.id))
+                : [];
+            setHistory(myHistory);
 
             // If already WFH today, fetch updates
             if (att?.workFromHome) {
@@ -176,7 +183,7 @@ const Attendance = () => {
             }
         } catch (err) { console.error(err); }
         finally { setLoading(false); }
-    }, []); // eslint-disable-line
+    }, [user?.id]); // eslint-disable-line
 
     const fetchWFHUpdates = async () => {
         try {
@@ -333,37 +340,72 @@ const Attendance = () => {
     return (
         <div className="fade-in">
             {/* Header */}
-            <div className="page-header">
-                <h1>My Attendance</h1>
-                <p>{today}</p>
+            <div className="profile-header-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div className="profile-header-badge" aria-hidden="true">
+                        <Clock size={21} />
+                    </div>
+                    <div>
+                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                            My Attendance
+                        </h1>
+                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                            {today}
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <div className="grid-2" style={{ gap: 24, marginBottom: 24 }}>
 
                 {/* ── Check-In Card ── */}
-                <div className="card" style={{ padding: 32, textAlign: 'center' }}>
+                <div className="card att-checkin-card" style={{ padding: 32, textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+                    <span className="att-card-orb att-card-orb-1" aria-hidden="true" />
+                    <span className="att-card-orb att-card-orb-2" aria-hidden="true" />
 
-                    {/* Status circle */}
-                    <div style={{
-                        position: 'relative', width: 220, height: 220, margin: '0 auto 24px',
-                        borderRadius: '50%', overflow: 'hidden', border: '6px solid white',
-                        boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
-                        background: isCheckedOut ? '#1E293B' : isCheckedIn ? '#0D1F12' : isWFHToday ? '#1A0E3A' : '#1E293B',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column'
-                    }}>
+                    {/* Status circle stage with side ambient animations */}
+                    <div className="att-dial-stage">
+                        {!isCheckedOut && (
+                            <>
+                                <span className={`att-orbit-outer ${isCheckedIn ? (isWFHToday ? 'is-wfh' : 'is-active') : 'is-ready'}`} aria-hidden="true" />
+                                <span className={`att-orbit-pulse ${isCheckedIn ? (isWFHToday ? 'is-wfh' : 'is-active') : 'is-ready'}`} aria-hidden="true" />
+                            </>
+                        )}
+
+                        <div className="att-side-chip left" aria-hidden="true">
+                            <span className="att-chip-dot" style={{ background: currentCoords ? '#10B981' : '#8B5CF6' }} />
+                            <Navigation size={12} />
+                            <span>{wfhMode || (isCheckedIn && isWFHToday) ? 'Remote Ready' : currentCoords ? 'GPS Verified' : 'Locating'}</span>
+                        </div>
+
+                        <div className="att-side-chip right" aria-hidden="true">
+                            <span className="att-chip-dot" style={{ background: isCheckedOut ? '#94A3B8' : isCheckedIn ? '#10B981' : '#8B5CF6' }} />
+                            <Clock size={12} />
+                            <span>{isCheckedOut ? 'Completed' : isCheckedIn ? 'Live Shift' : 'Shift Ready'}</span>
+                        </div>
+
+                        <div
+                            className={`att-dial ${isCheckedOut ? 'is-done' : isCheckedIn && isWFHToday ? 'is-wfh' : isCheckedIn ? 'is-active' : 'is-ready'}`}
+                            style={{
+                                margin: 0,
+                                background: isCheckedOut ? '#1E293B' : isCheckedIn ? '#0D1F12' : isWFHToday ? '#1A0E3A' : '#1E293B',
+                            }}
+                        >
+                        {!isCheckedOut && <span className="att-dial-ring" aria-hidden="true" />}
+                        {!isCheckedOut && <span className="att-dial-sweep" aria-hidden="true" />}
                         {isCheckedOut ? (
-                            <><LogOut size={56} color="rgba(255,255,255,0.25)" /><p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 14, marginTop: 8, fontWeight: 600 }}>Day Done</p></>
+                            <><LogOut size={56} color="rgba(255,255,255,0.25)" className="att-dial-icon" /><p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 14, marginTop: 8, fontWeight: 600 }}>Day Done</p></>
                         ) : isCheckedIn && isWFHToday ? (
-                            <><Home size={56} color="#9B7CFD" /><p style={{ color: '#9B7CFD', fontSize: 14, marginTop: 8, fontWeight: 700 }}>WFH Active</p></>
+                            <><Home size={56} color="#9B7CFD" className="att-dial-icon" /><p style={{ color: '#9B7CFD', fontSize: 14, marginTop: 8, fontWeight: 700 }}>WFH Active</p></>
                         ) : isCheckedIn ? (
-                            <><CheckCircle2 size={56} color="#10B981" /><p style={{ color: '#10B981', fontSize: 14, marginTop: 8, fontWeight: 600 }}>Checked In</p></>
+                            <><CheckCircle2 size={56} color="#10B981" className="att-dial-icon" /><p style={{ color: '#10B981', fontSize: 14, marginTop: 8, fontWeight: 600 }}>Checked In</p></>
                         ) : (
                             <>
-                                <MapPin size={56} color="rgba(255,255,255,0.7)" />
-                                <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, marginTop: 8, textAlign: 'center', paddingInline: 16 }}>
+                                <MapPin size={56} color="rgba(255,255,255,0.85)" className="att-dial-icon" />
+                                <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: 13, marginTop: 8, textAlign: 'center', paddingInline: 16, position: 'relative', zIndex: 2 }}>
                                     Location Ready
                                     {currentCoords && (
-                                        <span style={{ display: 'block', fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.4)' }}>
+                                        <span style={{ display: 'block', fontSize: 11, marginTop: 4, color: 'rgba(255,255,255,0.45)' }}>
                                             ({currentCoords.latitude.toFixed(6)}, {currentCoords.longitude.toFixed(6)})
                                             {(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && (
                                                 <span style={{ display: 'block', fontSize: 10, marginTop: 4, color: '#F59E0B', fontWeight: 'bold' }}>
@@ -375,17 +417,25 @@ const Attendance = () => {
                                 </p>
                             </>
                         )}
+                        </div>
                     </div>
 
                     {/* Status label */}
                     <div style={{ marginBottom: 20 }}>
-                        <span style={{
+                        <span className="att-status-label" style={{
                             fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em',
                             color: isCheckedOut ? 'var(--text-muted)' : isWFHToday ? '#9B7CFD' : isCheckedIn ? '#10B981' : 'var(--text-muted)'
                         }}>
+                            {!isCheckedOut && (
+                                <span
+                                    className="att-status-dot"
+                                    style={{ background: isWFHToday ? '#9B7CFD' : isCheckedIn ? '#10B981' : '#8B5CF6' }}
+                                    aria-hidden="true"
+                                />
+                            )}
                             {isCheckedOut ? 'Work Completed' : isWFHToday && isCheckedIn ? 'Working From Home' : isCheckedIn ? 'Active Session' : 'Ready to Check In'}
                         </span>
-                        <h2 style={{ fontSize: 34, margin: '4px 0 0', fontWeight: 800 }}>
+                        <h2 className="att-clock-display" style={{ fontSize: 34, margin: '4px 0 0', fontWeight: 800 }}>
                             {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </h2>
                     </div>
@@ -398,11 +448,11 @@ const Attendance = () => {
 
                     {/* WFH toggle — only before first check-in */}
                     {!isCheckedIn && !isCheckedOut && (
-                        <label style={{
+                        <label className="att-wfh-toggle" style={{
                             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
                             cursor: 'pointer', marginBottom: 14, padding: '10px 16px',
                             borderRadius: 12, border: `1.5px solid ${wfhMode ? '#9B7CFD' : 'var(--border-light)'}`,
-                            background: wfhMode ? '#F5F3FF' : 'var(--bg-light)', transition: 'all 0.2s ease'
+                            background: wfhMode ? '#F5F3FF' : 'var(--bg-light)'
                         }}>
                             <input
                                 type="checkbox"
@@ -419,11 +469,11 @@ const Attendance = () => {
 
                     {/* CTA button */}
                     {!isCheckedIn ? (
-                        <button className="btn btn-primary btn-lg" onClick={() => handleAction('in')} disabled={actionLoading} style={{ width: '100%', height: 52, background: wfhMode ? 'linear-gradient(135deg,#9B7CFD,#7C5CFC)' : undefined }}>
+                        <button className="btn btn-primary btn-lg att-cta-btn" onClick={() => handleAction('in')} disabled={actionLoading} style={{ width: '100%', height: 52, background: wfhMode ? 'linear-gradient(135deg,#9B7CFD,#7C5CFC)' : undefined }}>
                             {actionLoading ? <RefreshCw className="spin" size={20} /> : <><LogIn size={18} /> {wfhMode ? 'Check In (WFH)' : 'Check In with Location'}</>}
                         </button>
                     ) : !isCheckedOut ? (
-                        <button className="btn btn-danger btn-lg" onClick={() => handleAction('out')} disabled={actionLoading} style={{ width: '100%', height: 52 }}>
+                        <button className="btn btn-danger btn-lg att-cta-btn" onClick={() => handleAction('out')} disabled={actionLoading} style={{ width: '100%', height: 52 }}>
                             {actionLoading ? <RefreshCw className="spin" size={20} /> : <><LogOut size={18} /> Check Out</>}
                         </button>
                     ) : (
@@ -451,31 +501,31 @@ const Attendance = () => {
                 {/* ── Stats + History ── */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 16 }}>
-                        <div className="card" style={{ padding: 20, textAlign: 'center', background: 'var(--secondary-light)', border: 'none' }}>
+                        <div className="card att-stat-card" style={{ padding: 20, textAlign: 'center', background: 'var(--secondary-light)', border: 'none', animationDelay: '0.06s' }}>
                             <div style={{ fontSize: 30, fontWeight: 800, color: 'var(--secondary-dark)' }}>{history.filter(h => h.status === 'present').length}</div>
                             <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--secondary-dark)', opacity: 0.8 }}>Present Days</div>
                         </div>
-                        <div className="card" style={{ padding: 20, textAlign: 'center', background: 'var(--primary-light)', border: 'none' }}>
+                        <div className="card att-stat-card" style={{ padding: 20, textAlign: 'center', background: 'var(--primary-light)', border: 'none', animationDelay: '0.12s' }}>
                             <div style={{ fontSize: 30, fontWeight: 800, color: 'var(--primary-dark)' }}>{attendance?.totalHours || 0}h</div>
                             <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--primary-dark)', opacity: 0.8 }}>Today's Hours</div>
                         </div>
                     </div>
 
                     {/* Recent Logs */}
-                    <div className="card" style={{ padding: 0, flex: 1 }}>
+                    <div className="card att-logs-card" style={{ padding: 0, flex: 1 }}>
                         <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--border-light)' }}>
                             <h3 style={{ margin: 0, fontSize: 15 }}>Recent Attendance Logs</h3>
                         </div>
                         <div className="table-container" style={{ maxHeight: 280, overflowY: 'auto' }}>
                             <table style={{ border: 'none' }}>
-                                <thead style={{ position: 'sticky', top: 0, background: 'white', zIndex: 1 }}>
+                                <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-white)', zIndex: 1 }}>
                                     <tr><th>Date</th><th>In / Out</th><th>Type</th><th>Location</th><th>Selfie</th></tr>
                                 </thead>
                                 <tbody>
                                     {history.length === 0 ? (
                                         <tr><td colSpan={5} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}>No records yet</td></tr>
-                                    ) : history.slice(0, 12).map(h => (
-                                        <tr key={h.id}>
+                                    ) : history.slice(0, 12).map((h, idx) => (
+                                        <tr key={h.id} className="att-log-row" style={{ animationDelay: `${0.08 + idx * 0.035}s` }}>
                                             <td style={{ fontSize: 13, fontWeight: 600 }}>{fmtShort(h.date)}</td>
                                             <td>
                                                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--secondary)' }}>{fmtTime(h.check_in_time)}</div>
@@ -540,6 +590,7 @@ const Attendance = () => {
                                                                     workFromHome: h.work_from_home
                                                                 })}
                                                                 title="View Check-In Selfie"
+                                                                className="att-selfie-thumb"
                                                                 style={{
                                                                     border: '2px solid #10B981', borderRadius: 8, padding: 0,
                                                                     cursor: 'pointer', background: 'none', overflow: 'hidden',
@@ -571,6 +622,7 @@ const Attendance = () => {
                                                                     workFromHome: h.work_from_home
                                                                 })}
                                                                 title="View Check-Out Selfie"
+                                                                className="att-selfie-thumb"
                                                                 style={{
                                                                     border: '2px solid #EF4444', borderRadius: 8, padding: 0,
                                                                     cursor: 'pointer', background: 'none', overflow: 'hidden',
@@ -763,18 +815,32 @@ const Attendance = () => {
             )}
 
             {/* ── Geolocation Banner ── */}
-            <div className="card" style={{ background: 'linear-gradient(135deg,#1E40AF 0%,#1E293B 100%)', color: 'white', border: 'none', padding: '26px 30px' }}>
-                <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
-                    <div style={{ width: 56, height: 56, background: 'rgba(255,255,255,0.15)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <Navigation size={28} />
+            <div
+                className="card"
+                style={{
+                    background: 'linear-gradient(135deg, var(--bg-white, #ffffff) 0%, rgba(237, 233, 254, 0.72) 100%)',
+                    color: 'var(--text-primary)',
+                    border: '2px solid rgba(139, 92, 246, 0.35)',
+                    boxShadow: '0 8px 24px rgba(139, 92, 246, 0.12)',
+                    padding: '22px 28px'
+                }}
+            >
+                <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
+                    <div
+                        className="profile-header-badge"
+                        style={{ width: 52, height: 52, borderRadius: 15, flexShrink: 0 }}
+                        aria-hidden="true"
+                    >
+                        <Navigation size={24} />
                     </div>
                     <div>
-                        <h4 style={{ margin: '0 0 5px', fontSize: 18, fontWeight: 800 }}>Secure Geolocation Verification</h4>
-                        <p style={{ margin: 0, fontSize: 13.5, opacity: 0.82, lineHeight: 1.6 }}>
+                        <h4 className="meeting-header-title" style={{ margin: '0 0 4px', fontSize: 18, fontWeight: 800 }}>
+                            Secure Geolocation Verification
+                        </h4>
+                        <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', fontWeight: 500, lineHeight: 1.6 }}>
                             Your attendance is verified using GPS. Data is processed securely and used only for check-in verification.
                         </p>
                     </div>
-                    <ChevronRight size={20} style={{ marginLeft: 'auto', opacity: 0.4, flexShrink: 0 }} />
                 </div>
             </div>
 

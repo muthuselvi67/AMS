@@ -221,7 +221,7 @@ export default function DashboardCalendar() {
         gap: 12,
         padding: '16px 20px',
         borderBottom: '1px solid var(--border)',
-        background: 'var(--bg-white)',
+        background: 'transparent',
         borderRadius: '12px 12px 0 0',
     };
 
@@ -234,13 +234,13 @@ export default function DashboardCalendar() {
         color: idx === 0 ? 'var(--danger)' : 'var(--text-secondary)',
         padding: '10px 0',
         borderRight: idx < 6 ? '1px solid var(--border)' : 'none',
-        background: 'var(--bg-white)',
+        background: 'transparent',
     });
 
     const cellStyle = (cell) => ({
         minHeight: '110px',
         padding: '6px 8px',
-        background: cell.current ? 'var(--bg-white)' : 'var(--bg-light)',
+        background: cell.current ? 'transparent' : 'rgba(248, 250, 252, 0.7)',
         borderRight: '1px solid var(--border)',
         borderBottom: '1px solid var(--border)',
         display: 'flex',
@@ -471,10 +471,10 @@ export default function DashboardCalendar() {
                     }
                 }
             `}</style>
-            <div className="calendar-container" style={{ background: 'var(--bg-white)', borderRadius: 12, border: '1px solid var(--border)', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+            <div className="calendar-container" style={{ background: 'var(--bg-card)', borderRadius: 12, border: '1px solid var(--border)', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', height: '100%', display: 'flex', flexDirection: 'column' }}>
 
                 {/* ── Header ── */}
-                <div className="calendar-header" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 24, padding: '20px 24px', borderBottom: '1px solid var(--border)', background: 'var(--bg-white)', borderRadius: '12px 12px 0 0' }}>
+                <div className="calendar-header" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 24, padding: '20px 24px', borderBottom: '1px solid var(--border)', background: 'transparent', borderRadius: '12px 12px 0 0' }}>
                     {/* Left: Icon + month title + nav */}
                     <div className="calendar-header-left" style={{ display: 'flex', alignItems: 'center', gap: 20, flex: 1 }}>
                         <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#A78BFA', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 4px 14px rgba(167, 139, 250, 0.4)' }}>
@@ -491,17 +491,17 @@ export default function DashboardCalendar() {
                             <div style={{ display: 'flex', gap: 8 }}>
                                 <button
                                     onClick={goPrev}
-                                    style={{ padding: '8px 12px', border: '1px solid var(--border)', background: 'var(--bg-white)', cursor: 'pointer', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', transition: 'all 0.15s' }}
+                                    style={{ padding: '8px 12px', border: '1px solid var(--border)', background: 'transparent', cursor: 'pointer', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', transition: 'all 0.15s' }}
                                     onMouseOver={e => { e.currentTarget.style.borderColor = 'var(--primary)'; e.currentTarget.style.background = 'var(--bg-light)'; }}
-                                    onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg-white)'; }}
+                                    onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'transparent'; }}
                                 >
                                     <ChevronLeft size={16} strokeWidth={2.5} />
                                 </button>
                                 <button
                                     onClick={goNext}
-                                    style={{ padding: '8px 12px', border: '1px solid var(--border)', background: 'var(--bg-white)', cursor: 'pointer', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', transition: 'all 0.15s' }}
+                                    style={{ padding: '8px 12px', border: '1px solid var(--border)', background: 'transparent', cursor: 'pointer', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', transition: 'all 0.15s' }}
                                     onMouseOver={e => { e.currentTarget.style.borderColor = 'var(--primary)'; e.currentTarget.style.background = 'var(--bg-light)'; }}
-                                    onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg-white)'; }}
+                                    onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'transparent'; }}
                                 >
                                     <ChevronRight size={16} strokeWidth={2.5} />
                                 </button>
@@ -527,7 +527,7 @@ export default function DashboardCalendar() {
                 </div>
 
                 {/* ── Day-name column headers ── */}
-                <div className="calendar-grid-wrapper">
+                <div className="calendar-grid-wrapper" style={{ flex: 1 }}>
                     <div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', borderBottom: '1px solid var(--border)' }}>
                             {DAY_FULL.map((d, idx) => (
@@ -548,7 +548,7 @@ export default function DashboardCalendar() {
                             }}
                             onClick={() => cell.current && openDayModal(cell)}
                             onMouseOver={e => { if (cell.current) e.currentTarget.style.background = 'var(--primary-light)'; }}
-                            onMouseOut={e => { if (cell.current) e.currentTarget.style.background = 'var(--bg-white)'; }}
+                            onMouseOut={e => { if (cell.current) e.currentTarget.style.background = 'transparent'; }}
                         >
                             <div style={dayNumStyle(cell)}>{cell.day}</div>
 
@@ -670,6 +670,7 @@ export default function DashboardCalendar() {
                     alignItems: 'center',
                     gap: '6px 16px',
                     padding: '12px 16px',
+                    marginTop: 'auto',
                     borderTop: '1px solid var(--border-light)',
                     background: 'var(--bg-card)',
                     borderRadius: '0 0 12px 12px',

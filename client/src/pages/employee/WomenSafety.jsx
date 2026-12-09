@@ -205,45 +205,75 @@ export default function WomenSafety() {
   return (
     <div className="women-safety-container fade-in">
       {/* Hero Header */}
-      <div className="ws-hero-banner">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#9333EA', fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.4rem' }}>
-          <ShieldAlert size={16} /> Confidential Workplace Grievances Portal
+      <div className="profile-header-card">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div className="profile-header-badge" aria-hidden="true">
+            <ShieldAlert size={21} />
+          </div>
+          <div>
+            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+              Grievances Tracking & Workplace Concerns
+            </h1>
+            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+              Your safety and well-being at the workplace matter. If you experience or witness a workplace concern, you can confidentially report it to the appropriate authority.
+            </p>
+          </div>
         </div>
-        <h1 className="ws-hero-title">Grievances Tracking & Workplace Concerns</h1>
-        <p className="ws-hero-subtitle">
-          Your safety and well-being at the workplace matter. If you experience or witness a workplace concern, you can confidentially report it to the appropriate authority.
-        </p>
       </div>
 
       {/* Sub-Navigation Tabs */}
-      <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '1.8rem', background: 'var(--card-bg, #FFF)', padding: '0.8rem', borderRadius: '12px', border: '1px solid var(--border-color, #E2E8F0)' }}>
+      <div className="leave-filter-bar" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', marginBottom: 24 }}>
         <button
-          className={`btn ${activeTab === 'report' ? 'btn-primary' : 'btn-secondary'}`}
-          style={{ background: activeTab === 'report' ? '#9333EA' : '', borderColor: activeTab === 'report' ? '#9333EA' : '' }}
+          type="button"
+          className={`btn btn-sm leave-filter-btn ${activeTab === 'report' ? 'active' : ''}`}
+          style={{
+            background: activeTab === 'report' ? '#9333EA' : 'transparent',
+            color: activeTab === 'report' ? '#fff' : 'var(--text-secondary)',
+            border: `1.5px solid ${activeTab === 'report' ? '#9333EA' : 'transparent'}`,
+            fontWeight: activeTab === 'report' ? 700 : 600,
+          }}
           onClick={() => setActiveTab('report')}
         >
           <FileText size={16} /> Report a Concern
         </button>
 
         <button
-          className={`btn ${activeTab === 'sos' ? 'btn-primary' : 'btn-secondary'}`}
-          style={{ background: activeTab === 'sos' ? '#E11D48' : '', borderColor: activeTab === 'sos' ? '#E11D48' : '' }}
+          type="button"
+          className={`btn btn-sm leave-filter-btn ${activeTab === 'sos' ? 'active' : ''}`}
+          style={{
+            background: activeTab === 'sos' ? '#E11D48' : 'transparent',
+            color: activeTab === 'sos' ? '#fff' : 'var(--text-secondary)',
+            border: `1.5px solid ${activeTab === 'sos' ? '#E11D48' : 'transparent'}`,
+            fontWeight: activeTab === 'sos' ? 700 : 600,
+          }}
           onClick={() => setActiveTab('sos')}
         >
           <ShieldAlert size={16} /> Emergency Help
         </button>
 
         <button
-          className={`btn ${activeTab === 'my-reports' ? 'btn-primary' : 'btn-secondary'}`}
-          style={{ background: activeTab === 'my-reports' ? '#4F46E5' : '', borderColor: activeTab === 'my-reports' ? '#4F46E5' : '' }}
+          type="button"
+          className={`btn btn-sm leave-filter-btn ${activeTab === 'my-reports' ? 'active' : ''}`}
+          style={{
+            background: activeTab === 'my-reports' ? '#4F46E5' : 'transparent',
+            color: activeTab === 'my-reports' ? '#fff' : 'var(--text-secondary)',
+            border: `1.5px solid ${activeTab === 'my-reports' ? '#4F46E5' : 'transparent'}`,
+            fontWeight: activeTab === 'my-reports' ? 700 : 600,
+          }}
           onClick={() => setActiveTab('my-reports')}
         >
           <Clock size={16} /> My Reports & Track Status ({myReports.length})
         </button>
 
         <button
-          className={`btn ${activeTab === 'contacts' ? 'btn-primary' : 'btn-secondary'}`}
-          style={{ background: activeTab === 'contacts' ? '#0EA5E9' : '', borderColor: activeTab === 'contacts' ? '#0EA5E9' : '' }}
+          type="button"
+          className={`btn btn-sm leave-filter-btn ${activeTab === 'contacts' ? 'active' : ''}`}
+          style={{
+            background: activeTab === 'contacts' ? '#0EA5E9' : 'transparent',
+            color: activeTab === 'contacts' ? '#fff' : 'var(--text-secondary)',
+            border: `1.5px solid ${activeTab === 'contacts' ? '#0EA5E9' : 'transparent'}`,
+            fontWeight: activeTab === 'contacts' ? 700 : 600,
+          }}
           onClick={() => setActiveTab('contacts')}
         >
           <PhoneCall size={16} /> Important Contacts
