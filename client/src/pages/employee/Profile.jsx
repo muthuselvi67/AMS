@@ -146,8 +146,29 @@ const Profile = () => {
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) { toast.error('Image must be less than 2MB'); return; }
     const reader = new FileReader();
-    reader.onloadend = () => setForm(f => ({ ...f, avatar: reader.result }));
+    reader.onloadend = async () => {
+      const result = reader.result;
+      setForm(f => ({ ...f, avatar: result }));
+      setEmployee(prev => ({ ...prev, avatar: result }));
+      try {
+        const res = await api.put(`/users/${id}/profile`, { ...form, avatar: result });
+        const updated = res.data?.data?.user || res.data?.user;
+        if (updated) updateUser(updated);
+        toast.success('Profile photo updated!');
+      } catch { toast.error('Failed to save profile photo'); }
+    };
     reader.readAsDataURL(file);
+  };
+
+  const openEditModal = () => {
+    if (employee) setForm(buildForm(employee));
+    setIsEditing(true);
+  };
+
+  const closeEditModal = () => {
+    if (saving) return;
+    if (employee) setForm(buildForm(employee));
+    setIsEditing(false);
   };
 
   const handleIdCardPhotoChange = async (e) => {
@@ -231,8 +252,8 @@ const Profile = () => {
 
 
   const initials = (name) => name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '?';
-  const displayAvatar = isEditing ? form.avatar : employee.avatar;
-  const displayName = isEditing ? form.name : employee.name;
+  const displayAvatar = employee.avatar;
+  const displayName = employee.name;
 
   const uniqueMonths = Array.from(new Set(attendance.map(r => {
     if (!r.date) return null;
@@ -338,20 +359,13 @@ const Profile = () => {
         </div>
 
         <div className="profile-header-actions">
-          {isEditing ? (
-            <span className="meeting-header-pill">
-              <span className="meeting-live-dot" aria-hidden="true" />
-              Editing Profile
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="btn btn-primary"
-            >
-              <Edit size={15} strokeWidth={2.1} /> Edit Profile
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={openEditModal}
+            className="btn btn-primary"
+          >
+            <Edit size={15} strokeWidth={2.1} /> Edit Profile
+          </button>
         </div>
       </div>
 
@@ -363,229 +377,118 @@ const Profile = () => {
 
           {/* Name / Info Panel */}
           <Panel>
-            {isEditing ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div>
-                  <label className="form-label">Full Name</label>
-                  <input name="name" className="form-control" value={form.name} onChange={handleChange}
-                    style={{ fontSize: 17, fontWeight: 700 }} />
-                </div>
-                <div className="profile-form-grid-2">
-                  <div>
-                    <label className="form-label">Department</label>
-                    <input name="department" className="form-control" value={form.department} onChange={handleChange} placeholder="e.g. Engineering" />
-                  </div>
-                  <div>
-                    <label className="form-label">Position</label>
-                    <input name="position" className="form-control" value={form.position} onChange={handleChange} placeholder="e.g. Senior Developer" />
-                  </div>
-                </div>
-                <div className="profile-form-grid-2">
-                  <div>
-                    <label className="form-label">Primary Phone</label>
-                    <input name="phone" className="form-control" value={form.phone} onChange={handleChange} />
-                  </div>
-                  <div>
-                    <label className="form-label">Secondary Phone</label>
-                    <input name="phoneSecondary" className="form-control" value={form.phoneSecondary} onChange={handleChange} />
-                  </div>
-                </div>
-                <div className="profile-form-grid-2">
-                  <div>
-                    <label className="form-label">Date of Birth</label>
-                    <input name="dateOfBirth" type="date" className="form-control" value={form.dateOfBirth} onChange={handleChange} />
-                  </div>
-                  <div>
-                    <label className="form-label">Blood Group</label>
-                    <select name="bloodGroup" className="form-control" value={form.bloodGroup} onChange={handleChange}>
-                      <option value="">Select Blood Group</option>
-                      {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(bg => (
-                        <option key={bg} value={bg}>{bg}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <div className="profile-form-grid-2">
-                  <div>
-                    <label className="form-label">Employee ID</label>
-                    <input name="employeeId" className="form-control" value={form.employeeId} onChange={handleChange} placeholder="e.g. LL-100000" />
-                  </div>
-                  <div>
-                    <label className="form-label">Date of Joining</label>
-                    <input name="joiningDate" type="date" className="form-control" value={form.joiningDate} onChange={handleChange} />
-                  </div>
-                </div>
+            <div>
+              <h2 style={{ fontSize: 30, fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 10px 0', letterSpacing: '-0.6px' }}>
+                {employee.name}
+              </h2>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 20 }}>
+                <span style={{ background: 'var(--primary-light)', color: 'var(--primary-dark)', padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 800 }}>
+                  {employee.department || 'No Department'}
+                </span>
+                <span style={{ background: 'transparent', color: 'var(--text-primary)', padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 800, border: '1px solid var(--border)' }}>
+                  {employee.position || 'No Position'}
+                </span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-primary)', fontSize: 12, fontWeight: 800 }}>
+                  <Briefcase size={13} /> ID: {employee.employeeId || employee.employee_id || 'N/A'}
+                </span>
               </div>
-            ) : (
-              <div>
-                <h2 style={{ fontSize: 30, fontWeight: 900, color: 'var(--text-primary)', margin: '0 0 10px 0', letterSpacing: '-0.6px' }}>
-                  {employee.name}
-                </h2>
-                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 20 }}>
-                  <span style={{ background: 'var(--primary-light)', color: 'var(--primary-dark)', padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 800 }}>
-                    {employee.department || 'No Department'}
-                  </span>
-                  <span style={{ background: 'transparent', color: 'var(--text-primary)', padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 800, border: '1px solid var(--border)' }}>
-                    {employee.position || 'No Position'}
-                  </span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--text-primary)', fontSize: 12, fontWeight: 800 }}>
-                    <Briefcase size={13} /> ID: {employee.employeeId || employee.employee_id || 'N/A'}
-                  </span>
-                </div>
-                <div className="profile-info-grid">
-                  <InfoRow label="Email" value={employee.email} />
-                  <InfoRow label="Primary Phone" value={employee.phone} />
-                  <InfoRow label="Secondary Phone" value={employee.phoneSecondary || employee.phone_secondary} />
-                  <InfoRow label="Date of Birth" value={(employee.dateOfBirth || employee.date_of_birth) ? new Date(employee.dateOfBirth || employee.date_of_birth).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : null} />
-                  <InfoRow label="Blood Group" value={employee.bloodGroup || employee.blood_group} />
-                  <InfoRow label="Joining Date" value={(employee.joiningDate || employee.joining_date) ? new Date(employee.joiningDate || employee.joining_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : null} />
+              <div className="profile-info-grid">
+                <InfoRow label="Email" value={employee.email} />
+                <InfoRow label="Primary Phone" value={employee.phone} />
+                <InfoRow label="Secondary Phone" value={employee.phoneSecondary || employee.phone_secondary} />
+                <InfoRow label="Date of Birth" value={(employee.dateOfBirth || employee.date_of_birth) ? new Date(employee.dateOfBirth || employee.date_of_birth).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : null} />
+                <InfoRow label="Blood Group" value={employee.bloodGroup || employee.blood_group} />
+                <InfoRow label="Joining Date" value={(employee.joiningDate || employee.joining_date) ? new Date(employee.joiningDate || employee.joining_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : null} />
 
-                  <InfoRow label="Role" value={employee.role?.toUpperCase()} color="var(--primary-dark)" />
-                  <div>
-                    <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 4 }}>Status</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 800, fontSize: 14, color: (employee.isActive !== undefined ? employee.isActive : employee.is_active) ? '#10B981' : '#EF4444' }}>
-                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: (employee.isActive !== undefined ? employee.isActive : employee.is_active) ? '#10B981' : '#EF4444', display: 'inline-block' }} />
-                      {(employee.isActive !== undefined ? employee.isActive : employee.is_active) ? 'Active' : 'Inactive'}
-                    </div>
+                <InfoRow label="Role" value={employee.role?.toUpperCase()} color="var(--primary-dark)" />
+                <div>
+                  <div style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 4 }}>Status</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 800, fontSize: 14, color: (employee.isActive !== undefined ? employee.isActive : employee.is_active) ? '#10B981' : '#EF4444' }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: (employee.isActive !== undefined ? employee.isActive : employee.is_active) ? '#10B981' : '#EF4444', display: 'inline-block' }} />
+                    {(employee.isActive !== undefined ? employee.isActive : employee.is_active) ? 'Active' : 'Inactive'}
                   </div>
                 </div>
               </div>
-            )}
+            </div>
           </Panel>
 
           {/* Education & Graduation */}
           <Panel>
             <PanelTitle icon={GraduationCap}>Education & Graduation</PanelTitle>
-            {isEditing ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div>
-                  <label className="form-label">Degree / Major</label>
-                  <input name="gradDegree" className="form-control" value={form.gradDegree} onChange={handleChange} placeholder="e.g. B.Tech Computer Science" />
-                </div>
-                <div>
-                  <label className="form-label">Institution / College</label>
-                  <input name="gradInstitution" className="form-control" value={form.gradInstitution} onChange={handleChange} placeholder="e.g. Stanford University" />
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div>
-                    <label className="form-label">Graduation Year</label>
-                    <input name="gradYear" type="number" className="form-control" value={form.gradYear} onChange={handleChange} placeholder="e.g. 2021" />
-                  </div>
-                  <div>
-                    <label className="form-label">GPA / CGPA</label>
-                    <input name="gradGpa" className="form-control" value={form.gradGpa} onChange={handleChange} placeholder="e.g. 3.8 / 8.5" />
-                  </div>
-                </div>
+            {(!employee.gradDegree && !employee.gradInstitution) ? (
+              <div className="profile-empty-text">
+                No educational details added yet. Click Edit Profile to add.
               </div>
             ) : (
-              (!employee.gradDegree && !employee.gradInstitution) ? (
-                <div className="profile-empty-text">
-                  No educational details added yet. Click Edit Profile to add.
-                </div>
-              ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 18, paddingTop: 16, borderTop: '1px solid var(--border)', background: 'transparent' }}>
-                  <InfoRow label="Degree & Major" value={employee.gradDegree} />
-                  <InfoRow label="Institution" value={employee.gradInstitution} />
-                  <InfoRow label="Graduation Year" value={employee.gradYear} />
-                  <InfoRow label="GPA / CGPA" value={employee.gradGpa} color="var(--primary)" />
-                </div>
-              )
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 18, paddingTop: 16, borderTop: '1px solid var(--border)', background: 'transparent' }}>
+                <InfoRow label="Degree & Major" value={employee.gradDegree} />
+                <InfoRow label="Institution" value={employee.gradInstitution} />
+                <InfoRow label="Graduation Year" value={employee.gradYear} />
+                <InfoRow label="GPA / CGPA" value={employee.gradGpa} color="var(--primary)" />
+              </div>
             )}
           </Panel>
 
           {/* Portfolio & Social */}
           <Panel>
             <PanelTitle icon={Globe}>Portfolio & Social Profiles</PanelTitle>
-            {isEditing ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {[
-                  { name: 'portfolioWebsite', label: 'Portfolio Website', placeholder: 'https://myportfolio.com' },
-                  { name: 'portfolioGithub', label: 'GitHub URL', placeholder: 'https://github.com/username' },
-                  { name: 'portfolioLinkedin', label: 'LinkedIn URL', placeholder: 'https://linkedin.com/in/username' },
-                  { name: 'portfolioResume', label: 'Resume / CV Link', placeholder: 'https://resume.com/my-resume.pdf' },
-                ].map(({ name, label, placeholder }) => (
-                  <div key={name}>
-                    <label className="form-label">{label}</label>
-                    <input name={name} className="form-control" value={form[name]} onChange={handleChange} placeholder={placeholder} />
-                  </div>
-                ))}
+            {(!employee.portfolioWebsite && !employee.portfolioGithub && !employee.portfolioLinkedin && !employee.portfolioResume) ? (
+              <div style={{ color: 'var(--text-muted)', fontSize: 14, fontStyle: 'italic', textAlign: 'center', padding: '20px 0' }}>
+                No portfolio links added yet. Click Edit Profile to add.
               </div>
             ) : (
-              (!employee.portfolioWebsite && !employee.portfolioGithub && !employee.portfolioLinkedin && !employee.portfolioResume) ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: 14, fontStyle: 'italic', textAlign: 'center', padding: '20px 0' }}>
-                  No portfolio links added yet. Click Edit Profile to add.
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {employee.portfolioWebsite && (
-                    <a href={employee.portfolioWebsite} target="_blank" rel="noopener noreferrer"
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)', color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, fontSize: 13, transition: 'all 0.2s' }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--primary)'; e.currentTarget.style.background = 'var(--primary-light)'; }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.background = 'var(--bg-light)'; }}>
-                      <Globe size={16} color="var(--primary)" /><span>Personal Website</span>
-                    </a>
-                  )}
-                  {employee.portfolioGithub && (
-                    <a href={employee.portfolioGithub} target="_blank" rel="noopener noreferrer"
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)', color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, fontSize: 13, transition: 'all 0.2s' }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.background = 'var(--primary-light)'; }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.background = 'var(--bg-light)'; }}>
-                      <Github size={16} /><span>GitHub Profile</span>
-                    </a>
-                  )}
-                  {employee.portfolioLinkedin && (
-                    <a href={employee.portfolioLinkedin} target="_blank" rel="noopener noreferrer"
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)', color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, fontSize: 13, transition: 'all 0.2s' }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = '#0077B5'; e.currentTarget.style.background = 'var(--primary-light)'; }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.background = 'var(--bg-light)'; }}>
-                      <Linkedin size={16} color="#0A66C2" /><span>LinkedIn Profile</span>
-                    </a>
-                  )}
-                  {employee.portfolioResume && (
-                    <a href={employee.portfolioResume} target="_blank" rel="noopener noreferrer"
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)', color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, fontSize: 13, transition: 'all 0.2s' }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = '#10B981'; e.currentTarget.style.background = 'var(--primary-light)'; }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.background = 'var(--bg-light)'; }}>
-                      <FileText size={16} color="#10B981" /><span>View Resume / CV</span>
-                    </a>
-                  )}
-                </div>
-              )
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {employee.portfolioWebsite && (
+                  <a href={employee.portfolioWebsite} target="_blank" rel="noopener noreferrer"
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)', color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, fontSize: 13, transition: 'all 0.2s' }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--primary)'; e.currentTarget.style.background = 'var(--primary-light)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.background = 'var(--bg-light)'; }}>
+                    <Globe size={16} color="var(--primary)" /><span>Personal Website</span>
+                  </a>
+                )}
+                {employee.portfolioGithub && (
+                  <a href={employee.portfolioGithub} target="_blank" rel="noopener noreferrer"
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)', color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, fontSize: 13, transition: 'all 0.2s' }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.background = 'var(--primary-light)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.background = 'var(--bg-light)'; }}>
+                    <Github size={16} /><span>GitHub Profile</span>
+                  </a>
+                )}
+                {employee.portfolioLinkedin && (
+                  <a href={employee.portfolioLinkedin} target="_blank" rel="noopener noreferrer"
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)', color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, fontSize: 13, transition: 'all 0.2s' }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#0077B5'; e.currentTarget.style.background = 'var(--primary-light)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.background = 'var(--bg-light)'; }}>
+                    <Linkedin size={16} color="#0A66C2" /><span>LinkedIn Profile</span>
+                  </a>
+                )}
+                {employee.portfolioResume && (
+                  <a href={employee.portfolioResume} target="_blank" rel="noopener noreferrer"
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--bg-light)', borderRadius: 12, border: '1px solid var(--border-light)', color: 'var(--text-primary)', textDecoration: 'none', fontWeight: 600, fontSize: 13, transition: 'all 0.2s' }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#10B981'; e.currentTarget.style.background = 'var(--primary-light)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.background = 'var(--bg-light)'; }}>
+                    <FileText size={16} color="#10B981" /><span>View Resume / CV</span>
+                  </a>
+                )}
+              </div>
             )}
           </Panel>
 
           {/* Bank Details */}
           <Panel>
             <PanelTitle icon={Briefcase}>Bank Details</PanelTitle>
-            {isEditing ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {[
-                  { name: 'accountName', label: 'Name', placeholder: 'e.g. John Doe' },
-                  { name: 'bankName', label: 'Bank Name', placeholder: 'e.g. HDFC Bank' },
-                  { name: 'branchName', label: 'Branch Name', placeholder: 'e.g. Downtown Branch' },
-                  { name: 'accountNumber', label: 'Account Number', placeholder: 'e.g. 1234567890' },
-                  { name: 'ifscCode', label: 'IFSC / Routing Code', placeholder: 'e.g. HDFC0001234' },
-                ].map(({ name, label, placeholder }) => (
-                  <div key={name}>
-                    <label className="form-label">{label}</label>
-                    <input name={name} className="form-control" value={form[name]} onChange={handleChange} placeholder={placeholder} />
-                  </div>
-                ))}
+            {(!employee.bankName && !employee.accountNumber) ? (
+              <div style={{ color: 'var(--text-muted)', fontSize: 14, fontStyle: 'italic', textAlign: 'center', padding: '20px 0' }}>
+                No bank details added yet. Click Edit Profile to add.
               </div>
             ) : (
-              (!employee.bankName && !employee.accountNumber) ? (
-                <div style={{ color: 'var(--text-muted)', fontSize: 14, fontStyle: 'italic', textAlign: 'center', padding: '20px 0' }}>
-                  No bank details added yet. Click Edit Profile to add.
-                </div>
-              ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 18, paddingTop: 16, borderTop: '1px solid var(--border)', background: 'transparent' }}>
-                  <InfoRow label="Name" value={employee.accountName} />
-                  <InfoRow label="Bank Name" value={employee.bankName} />
-                  <InfoRow label="Branch Name" value={employee.branchName} />
-                  <InfoRow label="Account Number" value={employee.accountNumber} />
-                  <InfoRow label="IFSC / Routing Code" value={employee.ifscCode} />
-                </div>
-              )
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 18, paddingTop: 16, borderTop: '1px solid var(--border)', background: 'transparent' }}>
+                <InfoRow label="Name" value={employee.accountName} />
+                <InfoRow label="Bank Name" value={employee.bankName} />
+                <InfoRow label="Branch Name" value={employee.branchName} />
+                <InfoRow label="Account Number" value={employee.accountNumber} />
+                <InfoRow label="IFSC / Routing Code" value={employee.ifscCode} />
+              </div>
             )}
           </Panel>
 
@@ -798,25 +701,24 @@ const Profile = () => {
             
             <div style={{ padding: '24px 20px' }}>
               {/* Edit Button */}
-              {!isEditing && (
-                <button
-                  onClick={() => setIsEditing(true)}
-                  style={{
-                    position: 'absolute', top: 16, right: 16,
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--primary)',
-                    cursor: 'pointer',
-                    padding: 4,
-                    transition: 'opacity 0.2s'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.opacity = 0.7}
-                  onMouseLeave={e => e.currentTarget.style.opacity = 1}
-                  title="Edit Profile"
-                >
-                  <Edit size={18} strokeWidth={2.5} />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={openEditModal}
+                style={{
+                  position: 'absolute', top: 16, right: 16,
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--primary)',
+                  cursor: 'pointer',
+                  padding: 4,
+                  transition: 'opacity 0.2s'
+                }}
+                onMouseEnter={e => e.currentTarget.style.opacity = 0.7}
+                onMouseLeave={e => e.currentTarget.style.opacity = 1}
+                title="Edit Profile"
+              >
+                <Edit size={18} strokeWidth={2.5} />
+              </button>
 
               {/* Avatar */}
               <div style={{ position: 'relative', display: 'inline-block', marginBottom: 16, marginTop: 8 }}>
@@ -846,91 +748,32 @@ const Profile = () => {
 
               {/* Info Box */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16, background: 'transparent', borderRadius: 16, padding: '20px', border: '1px solid var(--border)', textAlign: 'left' }}>
-                
+
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 13, color: '#64748B', fontWeight: 700 }}>Employee ID</span>
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      className="form-control"
-                      style={{ fontSize: 13, padding: '4px 8px', width: '60%', height: '30px', borderRadius: '6px' }}
-                      value={form.employeeId}
-                      onChange={e => setForm({ ...form, employeeId: e.target.value })}
-                    />
-                  ) : (
-                    <span style={{ fontSize: 13, color: 'var(--primary)', fontWeight: 800 }}>{employee.employeeId || 'N/A'}</span>
-                  )}
+                  <span style={{ fontSize: 13, color: 'var(--primary)', fontWeight: 800 }}>{employee.employeeId || 'N/A'}</span>
                 </div>
-                
+
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 13, color: '#64748B', fontWeight: 700 }}>Department</span>
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      className="form-control"
-                      style={{ fontSize: 13, padding: '4px 8px', width: '60%', height: '30px', borderRadius: '6px' }}
-                      value={form.department}
-                      onChange={e => setForm({ ...form, department: e.target.value })}
-                    />
-                  ) : (
-                    <span style={{ fontSize: 13, color: '#0F172A', fontWeight: 800 }}>{employee.department || 'N/A'}</span>
-                  )}
+                  <span style={{ fontSize: 13, color: '#0F172A', fontWeight: 800 }}>{employee.department || 'N/A'}</span>
                 </div>
-                
+
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 13, color: '#64748B', fontWeight: 700 }}>Date of Join</span>
-                  {isEditing ? (
-                    <input
-                      type="date"
-                      className="form-control"
-                      style={{ fontSize: 13, padding: '4px 8px', width: '60%', height: '30px', borderRadius: '6px' }}
-                      value={form.joiningDate}
-                      onChange={e => setForm({ ...form, joiningDate: e.target.value })}
-                    />
-                  ) : (
-                    <span style={{ fontSize: 13, color: '#0F172A', fontWeight: 800 }}>{employee.joiningDate ? new Date(employee.joiningDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}</span>
-                  )}
+                  <span style={{ fontSize: 13, color: '#0F172A', fontWeight: 800 }}>{employee.joiningDate ? new Date(employee.joiningDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}</span>
                 </div>
-                
+
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 13, color: '#64748B', fontWeight: 700 }}>Date of Birth</span>
-                  {isEditing ? (
-                    <input
-                      type="date"
-                      className="form-control"
-                      style={{ fontSize: 13, padding: '4px 8px', width: '60%', height: '30px', borderRadius: '6px' }}
-                      value={form.dateOfBirth}
-                      onChange={e => setForm({ ...form, dateOfBirth: e.target.value })}
-                    />
-                  ) : (
-                    <span style={{ fontSize: 13, color: '#0F172A', fontWeight: 800 }}>{employee.dateOfBirth ? new Date(employee.dateOfBirth).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}</span>
-                  )}
+                  <span style={{ fontSize: 13, color: '#0F172A', fontWeight: 800 }}>{employee.dateOfBirth ? new Date(employee.dateOfBirth).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}</span>
                 </div>
-                
+
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 13, color: '#64748B', fontWeight: 700 }}>Blood Group</span>
-                  {isEditing ? (
-                    <select
-                      className="form-control"
-                      style={{ fontSize: 13, padding: '4px 12px', width: '60%', height: '30px', borderRadius: '6px' }}
-                      value={form.bloodGroup}
-                      onChange={e => setForm({ ...form, bloodGroup: e.target.value })}
-                    >
-                      <option value="">Select Blood Group</option>
-                      <option value="A+">A+</option>
-                      <option value="A-">A-</option>
-                      <option value="B+">B+</option>
-                      <option value="B-">B-</option>
-                      <option value="AB+">AB+</option>
-                      <option value="AB-">AB-</option>
-                      <option value="O+">O+</option>
-                      <option value="O-">O-</option>
-                    </select>
-                  ) : (
-                    <span style={{ fontSize: 13, color: employee.bloodGroup ? '#EF4444' : '#0F172A', fontWeight: 800, background: employee.bloodGroup ? 'rgba(239, 68, 68, 0.1)' : 'transparent', padding: employee.bloodGroup ? '4px 10px' : '0', borderRadius: 6 }}>
-                      {employee.bloodGroup || 'N/A'}
-                    </span>
-                  )}
+                  <span style={{ fontSize: 13, color: employee.bloodGroup ? '#EF4444' : '#0F172A', fontWeight: 800, background: employee.bloodGroup ? 'rgba(239, 68, 68, 0.1)' : 'transparent', padding: employee.bloodGroup ? '4px 10px' : '0', borderRadius: 6 }}>
+                    {employee.bloodGroup || 'N/A'}
+                  </span>
                 </div>
 
               </div>
@@ -1030,34 +873,155 @@ const Profile = () => {
         </div>
       </div>
 
-      {isEditing && (
-        <div className="profile-edit-bar-wrap">
-          <div className="card profile-edit-action-card">
-            <div className="profile-edit-bar-status">
-              <span className="meeting-live-dot" aria-hidden="true" />
-              <span>Editing profile details</span>
-            </div>
-            <div className="profile-header-actions">
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                disabled={saving}
-                className="btn btn-secondary"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving}
-                className="btn btn-primary"
-              >
-                <Check size={15} strokeWidth={2.3} /> {saving ? 'Saving…' : 'Save Changes'}
-              </button>
+      <Modal
+        isOpen={isEditing}
+        onClose={closeEditModal}
+        title="Edit Profile"
+        size="lg"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+          style={{ display: 'flex', flexDirection: 'column', gap: 22 }}
+        >
+          {/* Personal & Employment Details */}
+          <div>
+            <PanelTitle icon={User} style={{ marginBottom: 14 }}>Personal & Employment Details</PanelTitle>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div>
+                <label className="form-label">Full Name</label>
+                <input name="name" className="form-control" value={form.name} onChange={handleChange}
+                  style={{ fontSize: 16, fontWeight: 700 }} />
+              </div>
+              <div className="profile-form-grid-2">
+                <div>
+                  <label className="form-label">Department</label>
+                  <input name="department" className="form-control" value={form.department} onChange={handleChange} placeholder="e.g. Engineering" />
+                </div>
+                <div>
+                  <label className="form-label">Position</label>
+                  <input name="position" className="form-control" value={form.position} onChange={handleChange} placeholder="e.g. Senior Developer" />
+                </div>
+              </div>
+              <div className="profile-form-grid-2">
+                <div>
+                  <label className="form-label">Primary Phone</label>
+                  <input name="phone" className="form-control" value={form.phone} onChange={handleChange} />
+                </div>
+                <div>
+                  <label className="form-label">Secondary Phone</label>
+                  <input name="phoneSecondary" className="form-control" value={form.phoneSecondary} onChange={handleChange} />
+                </div>
+              </div>
+              <div className="profile-form-grid-2">
+                <div>
+                  <label className="form-label">Date of Birth</label>
+                  <input name="dateOfBirth" type="date" className="form-control" value={form.dateOfBirth} onChange={handleChange} />
+                </div>
+                <div>
+                  <label className="form-label">Blood Group</label>
+                  <select name="bloodGroup" className="form-control" value={form.bloodGroup} onChange={handleChange}>
+                    <option value="">Select Blood Group</option>
+                    {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(bg => (
+                      <option key={bg} value={bg}>{bg}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="profile-form-grid-2">
+                <div>
+                  <label className="form-label">Employee ID</label>
+                  <input name="employeeId" className="form-control" value={form.employeeId} onChange={handleChange} placeholder="e.g. LL-100000" />
+                </div>
+                <div>
+                  <label className="form-label">Date of Joining</label>
+                  <input name="joiningDate" type="date" className="form-control" value={form.joiningDate} onChange={handleChange} />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+
+          {/* Education & Graduation */}
+          <div style={{ paddingTop: 16, borderTop: '1px solid var(--border-light)' }}>
+            <PanelTitle icon={GraduationCap} style={{ marginBottom: 14 }}>Education & Graduation</PanelTitle>
+            <div className="profile-form-grid-2">
+              <div>
+                <label className="form-label">Degree / Major</label>
+                <input name="gradDegree" className="form-control" value={form.gradDegree} onChange={handleChange} placeholder="e.g. B.Tech Computer Science" />
+              </div>
+              <div>
+                <label className="form-label">Institution / College</label>
+                <input name="gradInstitution" className="form-control" value={form.gradInstitution} onChange={handleChange} placeholder="e.g. Stanford University" />
+              </div>
+              <div>
+                <label className="form-label">Graduation Year</label>
+                <input name="gradYear" type="number" className="form-control" value={form.gradYear} onChange={handleChange} placeholder="e.g. 2021" />
+              </div>
+              <div>
+                <label className="form-label">GPA / CGPA</label>
+                <input name="gradGpa" className="form-control" value={form.gradGpa} onChange={handleChange} placeholder="e.g. 3.8 / 8.5" />
+              </div>
+            </div>
+          </div>
+
+          {/* Portfolio & Social Profiles */}
+          <div style={{ paddingTop: 16, borderTop: '1px solid var(--border-light)' }}>
+            <PanelTitle icon={Globe} style={{ marginBottom: 14 }}>Portfolio & Social Profiles</PanelTitle>
+            <div className="profile-form-grid-2">
+              {[
+                { name: 'portfolioWebsite', label: 'Portfolio Website', placeholder: 'https://myportfolio.com' },
+                { name: 'portfolioGithub', label: 'GitHub URL', placeholder: 'https://github.com/username' },
+                { name: 'portfolioLinkedin', label: 'LinkedIn URL', placeholder: 'https://linkedin.com/in/username' },
+                { name: 'portfolioResume', label: 'Resume / CV Link', placeholder: 'https://resume.com/my-resume.pdf' },
+              ].map(({ name, label, placeholder }) => (
+                <div key={name}>
+                  <label className="form-label">{label}</label>
+                  <input name={name} className="form-control" value={form[name]} onChange={handleChange} placeholder={placeholder} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bank Details */}
+          <div style={{ paddingTop: 16, borderTop: '1px solid var(--border-light)' }}>
+            <PanelTitle icon={Briefcase} style={{ marginBottom: 14 }}>Bank Details</PanelTitle>
+            <div className="profile-form-grid-2">
+              {[
+                { name: 'accountName', label: 'Name', placeholder: 'e.g. John Doe' },
+                { name: 'bankName', label: 'Bank Name', placeholder: 'e.g. HDFC Bank' },
+                { name: 'branchName', label: 'Branch Name', placeholder: 'e.g. Downtown Branch' },
+                { name: 'accountNumber', label: 'Account Number', placeholder: 'e.g. 1234567890' },
+                { name: 'ifscCode', label: 'IFSC / Routing Code', placeholder: 'e.g. HDFC0001234' },
+              ].map(({ name, label, placeholder }) => (
+                <div key={name}>
+                  <label className="form-label">{label}</label>
+                  <input name={name} className="form-control" value={form[name]} onChange={handleChange} placeholder={placeholder} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="form-actions" style={{ marginTop: 8, paddingTop: 16, borderTop: '1px solid var(--border-light)' }}>
+            <button
+              type="button"
+              onClick={closeEditModal}
+              disabled={saving}
+              className="btn btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn btn-primary"
+            >
+              <Check size={15} strokeWidth={2.3} /> {saving ? 'Saving…' : 'Save Changes'}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal
         isOpen={saveNoticeOpen}

@@ -96,16 +96,38 @@ const Header = ({ onMenuClick }) => {
     useEffect(() => {
         const fetchUnread = async () => {
             try {
-                const { data } = await api.get('/notifications');
+                const { data } = await api.get('/notifications', {
+                    params: { _t: Date.now() },
+                    headers: { 'Cache-Control': 'no-cache' }
+                });
                 const notifs = data.data?.notifications || [];
                 setNotifications(notifs);
                 const count = notifs.filter(n => !n.isRead).length;
                 setUnread(count);
             } catch { }
         };
+        const handleNotificationsUpdated = (e) => {
+            const detail = e?.detail || {};
+            if (detail.readAll) {
+                setNotifications(prev => prev.map(x => ({ ...x, isRead: true })));
+                setUnread(0);
+            } else if (detail.readId !== undefined) {
+                setNotifications(prev => prev.map(x => x.id === detail.readId ? { ...x, isRead: true } : x));
+                if (typeof detail.unreadCount === 'number') {
+                    setUnread(detail.unreadCount);
+                } else {
+                    setUnread(prev => Math.max(0, prev - 1));
+                }
+            }
+            fetchUnread();
+        };
         fetchUnread();
+        window.addEventListener('notifications:updated', handleNotificationsUpdated);
         const interval = setInterval(fetchUnread, 10000); // Poll every 10 seconds for real-time alerts
-        return () => clearInterval(interval);
+        return () => {
+            clearInterval(interval);
+            window.removeEventListener('notifications:updated', handleNotificationsUpdated);
+        };
     }, [location.pathname]); // Refresh when navigating pages
 
     const markRead = async (id) => {

@@ -210,34 +210,37 @@ const EmployeeTimesheets = () => {
         return s + displayHours;
     }, 0);
 
-    const getTaskIconAndBadge = (taskName, index) => {
+    const getTaskTone = (taskName, index) => {
         const lowerTask = taskName.toLowerCase();
         if (lowerTask.includes('break') || lowerTask.includes('lunch')) {
+            return 'ts-tone-violet';
+        }
+        return index % 2 !== 0 ? 'ts-tone-emerald' : 'ts-tone-blue';
+    };
+
+    const getTaskIconAndBadge = (taskName, index) => {
+        const lowerTask = taskName.toLowerCase();
+        const toneClass = getTaskTone(taskName, index);
+        if (lowerTask.includes('break') || lowerTask.includes('lunch')) {
             return {
-                icon: <Coffee size={20} color="#8B5CF6" />,
-                bg: '#F5F3FF',
+                icon: <Coffee size={20} />,
+                toneClass,
                 badgeText: 'Break',
-                badgeColor: '#8B5CF6',
-                badgeBg: '#EDE9FE'
             };
         }
-        
+
         if (index % 2 !== 0) {
             return {
-                icon: <Monitor size={20} color="#10B981" />,
-                bg: '#ECFDF5',
+                icon: <Monitor size={20} />,
+                toneClass,
                 badgeText: 'Work',
-                badgeColor: '#10B981',
-                badgeBg: '#D1FAE5'
             };
         }
-        
+
         return {
-            icon: <Laptop size={20} color="#3B82F6" />,
-            bg: '#EFF6FF',
+            icon: <Laptop size={20} />,
+            toneClass,
             badgeText: 'Work',
-            badgeColor: '#3B82F6',
-            badgeBg: '#DBEAFE'
         };
     };
 
@@ -256,19 +259,10 @@ const EmployeeTimesheets = () => {
         }
 
         const formatted = formatTotalHours(displayHours);
-        let color = '#3B82F6';
-        let bg = '#EFF6FF';
-        
-        if (lowerTask.includes('break') || lowerTask.includes('lunch')) {
-            color = '#8B5CF6';
-            bg = '#F5F3FF';
-        } else if (index % 2 !== 0) {
-            color = '#10B981';
-            bg = '#ECFDF5';
-        }
+        const toneClass = getTaskTone(taskName, index);
 
         return (
-            <span style={{ display: 'inline-flex', alignItems: 'center', padding: '6px 12px', borderRadius: '8px', background: bg, color: color, fontSize: '13px', fontWeight: 600 }}>
+            <span className={`ts-hours-pill ${toneClass}`}>
                 {formatted}
             </span>
         );
@@ -276,53 +270,55 @@ const EmployeeTimesheets = () => {
 
     return (
         <div className="fade-in">
-            <div className="profile-header-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <div className="profile-header-badge" aria-hidden="true">
-                        <Clock3 size={21} />
+            <div className="emp-summary-card emp-unified-hero-card">
+                <div className="profile-header-card ts-hero-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <Clock3 size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                My Timesheets
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Log your daily tasks, hours, breaks, and lunches
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-                            My Timesheets
-                        </h1>
-                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-                            Log your daily tasks, hours, breaks, and lunches
-                        </p>
-                    </div>
-                </div>
-                <button className="btn btn-primary" onClick={handleOpenModal} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 22px', borderRadius: '10px', fontWeight: 600 }}>
-                    <Plus size={18} /> Add Timesheet Entry
-                </button>
-            </div>
-
-            <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', marginBottom: '24px' }}>
-                <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '24px 32px', flex: '1 1 300px', boxShadow: 'var(--shadow-sm)', borderRadius: '12px' }}>
-                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#F5F3FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8B5CF6' }}>
-                        <Clock size={28} />
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>Total Working Hours</span>
-                        <span style={{ fontSize: '26px', fontWeight: 700, color: '#8B5CF6', lineHeight: 1 }}>{formatTotalHours(actualWorkHours)}</span>
-                    </div>
-                </div>
-                
-                <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '24px 32px', flex: '1 1 300px', boxShadow: 'var(--shadow-sm)', borderRadius: '12px', background: '#FFFAF5' }}>
-                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#FFF3E0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F97316' }}>
-                        <Clock size={28} />
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>Entries Today</span>
-                        <span style={{ fontSize: '26px', fontWeight: 700, color: '#F97316', lineHeight: 1 }}>{timesheets.length}</span>
-                    </div>
+                    <button className="btn btn-primary" onClick={handleOpenModal} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '11px 22px', borderRadius: '10px', fontWeight: 600 }}>
+                        <Plus size={18} /> Add Timesheet Entry
+                    </button>
                 </div>
 
-                <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '24px 32px', flex: '1 1 300px', boxShadow: 'var(--shadow-sm)', borderRadius: '12px', background: '#FDF2F8' }}>
-                    <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#FCE7F3', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#EC4899' }}>
-                        <Coffee size={28} />
+                <div className="ts-summary-metrics">
+                    <div className="ts-stat-card ts-stat-violet" style={{ animationDelay: '0.04s' }}>
+                        <div className="ts-stat-icon">
+                            <Clock size={22} />
+                        </div>
+                        <div className="emp-metric-info">
+                            <span className="emp-metric-label">Total Working Hours</span>
+                            <div className="emp-metric-value ts-stat-value" style={{ color: '#8B5CF6' }}>{formatTotalHours(actualWorkHours)}</div>
+                        </div>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>Total Break Time</span>
-                        <span style={{ fontSize: '26px', fontWeight: 700, color: '#EC4899', lineHeight: 1 }}>{formatTotalHours(totalBreakHours)}</span>
+
+                    <div className="ts-stat-card ts-stat-orange" style={{ animationDelay: '0.1s' }}>
+                        <div className="ts-stat-icon">
+                            <Clock size={22} />
+                        </div>
+                        <div className="emp-metric-info">
+                            <span className="emp-metric-label">Entries Today</span>
+                            <div className="emp-metric-value ts-stat-value" style={{ color: '#F97316' }}>{timesheets.length}</div>
+                        </div>
+                    </div>
+
+                    <div className="ts-stat-card ts-stat-pink" style={{ animationDelay: '0.16s' }}>
+                        <div className="ts-stat-icon">
+                            <Coffee size={22} />
+                        </div>
+                        <div className="emp-metric-info">
+                            <span className="emp-metric-label">Total Break Time</span>
+                            <div className="emp-metric-value ts-stat-value" style={{ color: '#EC4899' }}>{formatTotalHours(totalBreakHours)}</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -331,7 +327,7 @@ const EmployeeTimesheets = () => {
                 <div className="table-container">
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ background: '#F8F9FB', borderBottom: '1px solid var(--border-light)' }}>
+                            <tr className="ts-table-head-row">
                                 <th style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '12px', padding: '16px 24px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Task Description</th>
                                 <th style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '12px', padding: '16px 24px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Time In</th>
                                 <th style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '12px', padding: '16px 24px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Time Out</th>
@@ -348,12 +344,12 @@ const EmployeeTimesheets = () => {
                                             <tr key={ts.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                                                 <td style={{ padding: '20px 24px' }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                                                        <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: ui.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                        <div className={`ts-task-icon-box ${ui.toneClass}`}>
                                                             {ui.icon}
                                                         </div>
                                                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                                             <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>{ts.task}</span>
-                                                            <span style={{ fontSize: '11px', fontWeight: 700, background: ui.badgeBg, color: ui.badgeColor, padding: '2px 8px', borderRadius: '12px', width: 'fit-content' }}>{ui.badgeText}</span>
+                                                            <span className={`ts-task-badge ${ui.toneClass}`}>{ui.badgeText}</span>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -372,10 +368,10 @@ const EmployeeTimesheets = () => {
                                                 </td>
                                                 <td style={{ padding: '20px 24px', textAlign: 'right' }}>
                                                     <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                                                        <button onClick={() => handleEdit(ts)} style={{ width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #E5E1F9', borderRadius: '8px', background: 'transparent', color: '#8B5CF6', cursor: 'pointer', transition: 'all 0.2s' }}>
+                                                        <button onClick={() => handleEdit(ts)} className="ts-action-btn ts-action-btn-edit">
                                                             <Edit2 size={16} />
                                                         </button>
-                                                        <button onClick={() => handleDelete(ts.id)} style={{ width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #FEE2E2', borderRadius: '8px', background: 'transparent', color: '#EF4444', cursor: 'pointer', transition: 'all 0.2s' }}>
+                                                        <button onClick={() => handleDelete(ts.id)} className="ts-action-btn ts-action-btn-delete">
                                                             <Trash2 size={16} />
                                                         </button>
                                                     </div>
@@ -405,15 +401,15 @@ const EmployeeTimesheets = () => {
 
             <Modal isOpen={modal} onClose={() => setModal(false)} title={
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <div style={{ width: '48px', height: '48px', background: 'var(--primary-light)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)' }}>
+                    <div className="ts-modal-badge">
                         <Clock size={24} strokeWidth={2.5} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                         <span style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)' }}>{editId ? "Edit Timesheet Entry" : "Add Timesheet Entry"}</span>
-                        <span style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-secondary)' }}>Log your working hours</span>
+                        <span className="ts-modal-subtitle">Log your working hours</span>
                     </div>
                 </div>
-            } size="md">
+            } size="md" hideBadge>
                 <form onSubmit={handleSubmit}>
                     <div className="form-group">
                         <label className="form-label required">Date</label>
@@ -447,13 +443,18 @@ const EmployeeTimesheets = () => {
                         </div>
                     </div>
 
-                    <div className="form-actions" style={{ marginTop: 24, display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                        <button type="button" className="btn btn-secondary" onClick={() => setModal(false)} style={{ background: '#fff', border: '1px solid var(--border)', color: 'var(--text-primary)', fontWeight: 600, padding: '10px 20px', borderRadius: '8px' }}>
-                            Cancel
-                        </button>
-                        <button type="submit" className="btn btn-primary" disabled={saving} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, padding: '10px 20px', borderRadius: '8px' }}>
-                            {saving ? 'Saving...' : <><Check size={18} /> Save Timesheet</>}
-                        </button>
+                    <div className="appraisal-modal-bar-wrap">
+                        <div className="card profile-edit-action-card">
+                            <div className="profile-header-actions">
+                                <button type="button" className="btn btn-secondary" onClick={() => setModal(false)}>
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn btn-primary" disabled={saving}>
+                                    {!saving && <Check size={15} />}
+                                    {saving ? 'Saving...' : 'Save Timesheet'}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </Modal>

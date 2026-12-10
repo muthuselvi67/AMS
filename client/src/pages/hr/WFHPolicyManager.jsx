@@ -14,6 +14,7 @@ const WFHPolicyManager = () => {
     const [records, setRecords] = useState([]);
     const [loading, setLoading] = useState(false);
     const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
     const [selectedEmp, setSelectedEmp] = useState(null);
     const [empUpdates, setEmpUpdates] = useState([]);
     const [empLoading, setEmpLoading] = useState(false);
@@ -50,14 +51,23 @@ const WFHPolicyManager = () => {
         }
     };
 
-    const filtered = records.filter(r =>
-        (r.employee_name || '').toLowerCase().includes(search.toLowerCase()) ||
-        (r.employee_department || '').toLowerCase().includes(search.toLowerCase())
-    );
+    const getRecordStatusKey = (r) => {
+        if (r.has_final_eod) return 'eod';
+        const updateCount = parseInt(r.update_count) || 0;
+        return updateCount === 0 ? 'no_updates' : 'in_progress';
+    };
 
     const totalWFH = records.length;
-    const withEOD = records.filter(r => r.has_final_eod).length;
-    const noUpdate = records.filter(r => !r.update_count || r.update_count === 0).length;
+    const withEOD = records.filter(r => getRecordStatusKey(r) === 'eod').length;
+    const noUpdate = records.filter(r => getRecordStatusKey(r) === 'no_updates').length;
+    const inProgress = records.filter(r => getRecordStatusKey(r) === 'in_progress').length;
+
+    const filtered = records.filter(r => {
+        const matchesSearch = (r.employee_name || '').toLowerCase().includes(search.toLowerCase()) ||
+            (r.employee_department || '').toLowerCase().includes(search.toLowerCase());
+        const matchesStatus = statusFilter === 'all' || getRecordStatusKey(r) === statusFilter;
+        return matchesSearch && matchesStatus;
+    });
 
     return (
         <div className="fade-in">
@@ -107,39 +117,68 @@ const WFHPolicyManager = () => {
             {/* Summary Stats */}
             <div className="emp-stat-cards-row" style={{ marginBottom: 20 }}>
                 {[
-                    { label: 'WFH Today', value: totalWFH, color: '#8B5CF6', bg: '#F5F3FF', icon: Home },
-                    { label: 'EOD Submitted', value: withEOD, color: '#10B981', bg: '#E6FDF4', icon: CheckCircle2 },
-                    { label: 'No Updates', value: noUpdate, color: '#EF4444', bg: '#FEF2F2', icon: AlertCircle },
-                    { label: 'In Progress', value: totalWFH - withEOD - noUpdate, color: '#F59E0B', bg: '#FFFBEB', icon: Clock },
-                ].map(({ label, value, color, bg, icon: Icon }) => (
-                    <div
-                        key={label}
-                        className="emp-stat-card"
-                        style={{
-                            border: `2px solid ${color}`,
-                            boxShadow: `0 6px 18px ${color}1F`,
-                        }}
-                    >
-                        <div className="emp-stat-icon-wrapper" style={{ background: bg, color, border: `1.5px solid ${color}40` }}>
-                            <Icon size={22} />
-                        </div>
-                        <div className="emp-stat-content">
-                            <div className="emp-stat-title" style={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: 11.5 }}>{label}</div>
-                            <div className="emp-stat-value" style={{ color }}>{value}</div>
-                        </div>
-                    </div>
-                ))}
+                    { key: 'all', label: 'WFH Today', value: totalWFH, color: '#8B5CF6', bg: '#F5F3FF', icon: Home },
+                    { key: 'eod', label: 'EOD Submitted', value: withEOD, color: '#10B981', bg: '#E6FDF4', icon: CheckCircle2 },
+                    { key: 'no_updates', label: 'No Updates', value: noUpdate, color: '#EF4444', bg: '#FEF2F2', icon: AlertCircle },
+                    { key: 'in_progress', label: 'In Progress', value: inProgress, color: '#F59E0B', bg: '#FFFBEB', icon: Clock },
+                ].map(({ key, label, value, color, bg, icon: Icon }) => {
+                    const isSelected = statusFilter === key;
+                    return (
+                        <button
+                            key={key}
+                            type="button"
+                            className="emp-stat-card"
+                            onClick={() => setStatusFilter(prev => (key === 'all' || prev === key) ? 'all' : key)}
+                            aria-pressed={isSelected}
+                            title={`Filter by ${label}`}
+                            style={{
+                                border: `2px solid ${color}`,
+                                boxShadow: isSelected
+                                    ? `0 12px 26px ${color}33, 0 0 0 3px ${color}24`
+                                    : `0 6px 18px ${color}1F`,
+                                cursor: 'pointer',
+                                textAlign: 'left',
+                                width: '100%',
+                                transform: isSelected ? 'translateY(-2px)' : undefined,
+                                transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                            }}
+                        >
+                            <div className="emp-stat-icon-wrapper" style={{ background: bg, color, border: `1.5px solid ${color}40` }}>
+                                <Icon size={22} />
+                            </div>
+                            <div className="emp-stat-content">
+                                <div className="emp-stat-title" style={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: 11.5 }}>{label}</div>
+                                <div className="emp-stat-value" style={{ color }}>{value}</div>
+                            </div>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* WFH Records Table */}
             <div className="card" style={{ padding: 0 }}>
-                <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
                     <h3 style={{ margin: 0, fontSize: 15, display: 'flex', alignItems: 'center', gap: 8 }}>
                         <Users size={16} color="var(--text-muted)" /> WFH Employees — {fmtDate(date)}
                     </h3>
-                    <span style={{ fontSize: 12, fontWeight: 700, background: '#EDE9FE', color: '#7C3AED', padding: '3px 12px', borderRadius: 20 }}>
-                        {filtered.length} records
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        {statusFilter !== 'all' && (
+                            <button
+                                type="button"
+                                onClick={() => setStatusFilter('all')}
+                                style={{
+                                    fontSize: 11.5, fontWeight: 700, background: 'transparent',
+                                    color: 'var(--text-secondary)', border: '1px solid var(--border)',
+                                    padding: '3px 10px', borderRadius: 20, cursor: 'pointer',
+                                }}
+                            >
+                                Clear Filter
+                            </button>
+                        )}
+                        <span style={{ fontSize: 12, fontWeight: 700, background: '#EDE9FE', color: '#7C3AED', padding: '3px 12px', borderRadius: 20 }}>
+                            {filtered.length} records
+                        </span>
+                    </div>
                 </div>
 
                 {loading ? (

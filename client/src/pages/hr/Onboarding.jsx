@@ -100,35 +100,53 @@ const Onboarding = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>Employee Lifecycle Management</h1>
-                <p>Track onboarding, BGV, confirmation, salary revision, and exit events</p>
-            </div>
-
-            <div className="filter-bar">
-                <div style={{ position: 'relative', flex: 1, maxWidth: 260 }}>
-                    <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                    <input className="form-control" style={{ paddingLeft: 32 }} placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} />
+            <div className="emp-summary-card emp-unified-hero-card lh-unified-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <UserPlus size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                Employee Lifecycle Management
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Track onboarding, BGV, confirmation, salary revision, and exit events
+                            </p>
+                        </div>
+                    </div>
                 </div>
-                <select className="form-control" style={{ width: 200 }} value={filterEmp} onChange={e => setFilterEmp(e.target.value)}>
-                    <option value="">All Employees</option>
-                    {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
-                </select>
-                <select className="form-control" style={{ width: 185 }} value={filterType} onChange={e => setFilterType(e.target.value)}>
-                    <option value="">All Event Types</option>
-                    {Object.entries(EVENT_TYPES).map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
-                </select>
-                <select className="form-control" style={{ width: 155 }} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-                    <option value="">All Status</option>
-                    <option value="pending">Pending</option>
-                    <option value="in-progress">In Progress</option>
-                    <option value="completed">Completed</option>
-                    <option value="cancelled">Cancelled</option>
-                </select>
-                <button className="btn btn-primary btn-sm" onClick={openCreate}><Plus size={14} /> Add Event</button>
-            </div>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                <div className="directory-toolbar">
+                    <div className="directory-search-wrap" style={{ flex: '1 1 200px' }}>
+                        <Search size={16} className="directory-search-icon" />
+                        <input
+                            className="form-control directory-input"
+                            placeholder="Search..."
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <select className="form-control directory-select" value={filterEmp} onChange={e => setFilterEmp(e.target.value)}>
+                        <option value="">All Employees</option>
+                        {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+                    </select>
+                    <select className="form-control directory-select" value={filterType} onChange={e => setFilterType(e.target.value)}>
+                        <option value="">All Event Types</option>
+                        {Object.entries(EVENT_TYPES).map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
+                    </select>
+                    <select className="form-control directory-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <button type="button" className="btn btn-primary directory-search-btn" onClick={openCreate}>
+                        <Plus size={15} /> Add Event
+                    </button>
+                </div>
+
                 <div className="table-container">
                     <table>
                         <thead>

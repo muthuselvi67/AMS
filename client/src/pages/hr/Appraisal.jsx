@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Edit, Trash2, Star, Search, Filter } from 'lucide-react';
+import { Plus, Edit, Trash2, Star, Search, Filter, Check } from 'lucide-react';
 import api from '../../api/axios';
 import Modal from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
@@ -126,8 +126,8 @@ const Appraisal = () => {
 
     return (
         <div className="fade-in">
-            <div className="profile-header-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 }}>
+            <div className="emp-summary-card emp-unified-hero-card lh-unified-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                         <div className="profile-header-badge" aria-hidden="true">
                             <Star size={21} />
@@ -146,7 +146,7 @@ const Appraisal = () => {
                     </button>
                 </div>
 
-                <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+                <div style={{ padding: '8px 24px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                         <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-secondary)' }}>Filter by Status:</span>
                         <select
@@ -165,10 +165,8 @@ const Appraisal = () => {
                         {appraisals.length} {appraisals.length === 1 ? 'Review' : 'Reviews'}
                     </span>
                 </div>
-            </div>
 
-            <div className="card appraisal-desktop-card" style={{ padding: 0, overflow: 'hidden' }}>
-                <div className="table-container" style={{ overflowX: 'auto' }}>
+                <div className="table-container appraisal-desktop-card" style={{ overflowX: 'auto' }}>
                     <table style={{ minWidth: 850 }}>
                         <thead>
                             <tr>
@@ -240,10 +238,9 @@ const Appraisal = () => {
                         </tbody>
                     </table>
                 </div>
-            </div>
 
             {/* Mobile Card View (<= 768px) */}
-            <div className="appraisal-mobile-list">
+            <div className="appraisal-mobile-list" style={{ padding: '0 20px 20px' }}>
                 {loading ? (
                     Array(3).fill(0).map((_, i) => <div key={i} className="skeleton skeleton-card" />)
                 ) : appraisals.length === 0 ? (
@@ -304,6 +301,7 @@ const Appraisal = () => {
                     ))
                 )}
             </div>
+            </div>
 
             {/* Create/Edit Modal */}
             <Modal isOpen={modal.open} onClose={closeModal} title={modal.mode === 'create' ? 'Create Appraisal' : 'Edit Appraisal'} size="lg">
@@ -354,12 +352,22 @@ const Appraisal = () => {
                         </div>
                     </div>
 
-                    <div className="form-actions">
-                        <button type="button" className="btn btn-secondary" onClick={closeModal}>Cancel</button>
-                        <button type="submit" className="btn btn-primary" disabled={saving}>
-                            {!saving && modal.mode === 'create' && <Plus size={15} />}
-                            {saving ? 'Saving...' : (modal.mode === 'create' ? 'Create Appraisal' : 'Save Changes')}
-                        </button>
+                    <div className="appraisal-modal-bar-wrap">
+                        <div className="card profile-edit-action-card">
+                            <div className="profile-edit-bar-status">
+                                <span className="meeting-live-dot" aria-hidden="true" />
+                                <span>{modal.mode === 'create' ? 'Creating appraisal' : 'Editing appraisal'}</span>
+                            </div>
+                            <div className="profile-header-actions">
+                                <button type="button" className="btn btn-secondary" onClick={closeModal}>
+                                    Cancel
+                                </button>
+                                <button type="submit" className="btn btn-primary" disabled={saving}>
+                                    {!saving && (modal.mode === 'create' ? <Plus size={15} /> : <Check size={15} />)}
+                                    {saving ? 'Saving...' : (modal.mode === 'create' ? 'Create Appraisal' : 'Save Changes')}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </Modal>

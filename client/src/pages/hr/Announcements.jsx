@@ -4,6 +4,7 @@ import api from '../../api/axios';
 import Modal from '../../components/ui/Modal';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
+import { getDistinctPostEmoji } from '../../utils/announcementEmoji';
 
 const TYPE_META = {
     announcement: { label: 'Announcement', emoji: '📢', color: '#4F9CF9' },
@@ -85,82 +86,102 @@ const Announcements = () => {
 
     return (
         <div className="fade-in">
-            <div className="profile-header-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <div className="profile-header-badge" aria-hidden="true">
-                        <Megaphone size={21} />
+            <div className="emp-summary-card emp-unified-hero-card lh-unified-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <Megaphone size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                Announcements & Bulletin Board
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Post company-wide announcements, events, and communications
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-                            Announcements & Bulletin Board
-                        </h1>
-                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-                            Post company-wide announcements, events, and communications
-                        </p>
+                </div>
+
+                <div className="directory-toolbar">
+                    <div className="directory-search-wrap">
+                        <Search size={16} className="directory-search-icon" />
+                        <input
+                            className="form-control directory-input"
+                            placeholder="Search announcements..."
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                        />
                     </div>
+                    <select className="form-control directory-select" value={filterType} onChange={e => setFilterType(e.target.value)}>
+                        <option value="">All Types</option>
+                        {Object.entries(TYPE_META).map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
+                    </select>
+                    <button type="button" className="btn btn-primary directory-search-btn" onClick={openCreate}>
+                        <Plus size={15} /> New Post
+                    </button>
+                </div>
+
+                <div className="social-feed-body">
+                    {loading ? (
+                        <div className="social-feed-list">
+                            {Array(4).fill(0).map((_, i) => <div key={i} className="skeleton" style={{ height: 104, borderRadius: 14 }} />)}
+                        </div>
+                    ) : filtered.length === 0 ? (
+                        <div className="empty-state" style={{ padding: '48px 20px' }}>
+                            <div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><Megaphone size={48} /></div>
+                            <h3>No announcements yet</h3>
+                            <p>Post your first company announcement</p>
+                        </div>
+                    ) : (
+                        <div className="social-feed-list">
+                            {/* Pinned first */}
+                            {(() => {
+                                const usedEmojis = new Set();
+                                return filtered.filter(a => a.pinned).concat(filtered.filter(a => !a.pinned)).map((item, idx) => {
+                                    const meta = TYPE_META[item.type] || TYPE_META.announcement;
+                                    const emoji = getDistinctPostEmoji(item, idx, usedEmojis);
+                                    return (
+                                        <div
+                                            key={item.id}
+                                            className="social-feed-item"
+                                            style={{
+                                                '--feed-accent': meta.color,
+                                                animationDelay: `${idx * 0.04}s`,
+                                                borderColor: item.pinned ? meta.color : undefined,
+                                            }}
+                                        >
+                                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+                                                <div style={{ width: 44, height: 44, borderRadius: 12, background: `${meta.color}15`, border: `1px solid ${meta.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0, animation: 'meetingBadgeFloat 3.4s ease-in-out infinite' }}>{emoji}</div>
+                                            <div style={{ flex: 1, minWidth: 0 }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                                                    {item.pinned && <Pin size={13} color={meta.color} style={{ flexShrink: 0 }} />}
+                                                    <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', flex: 1 }}>{item.title}</h3>
+                                                    <span style={{ fontSize: 11, background: `${meta.color}20`, color: meta.color, padding: '2px 8px', borderRadius: 6, fontWeight: 600, flexShrink: 0 }}>{meta.label}</span>
+                                                </div>
+                                                <p style={{ margin: '4px 0 8px', color: 'var(--text-secondary)', fontSize: 13, lineHeight: 1.6 }}>{item.content}</p>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 11, color: 'var(--text-muted)' }}>
+                                                    <span>{item.postedBy?.name || 'HR'}</span>
+                                                    <span>Audience: {item.audience}</span>
+                                                    <span>{new Date(item.createdAt).toLocaleDateString('en-IN')}</span>
+                                                </div>
+                                            </div>
+                                            <div style={{ display: 'flex', gap: 6, flexShrink: 0, flexDirection: 'column', alignItems: 'flex-end' }}>
+                                                <button className="btn btn-secondary btn-sm btn-icon" onClick={() => togglePin(item)} title={item.pinned ? 'Unpin' : 'Pin'} style={{ color: item.pinned ? meta.color : undefined }}>
+                                                    <Pin size={14} />
+                                                </button>
+                                                <button className="btn btn-secondary btn-sm btn-icon" onClick={() => openEdit(item)} title="Edit"><Edit size={14} /></button>
+                                                <button className="btn btn-danger btn-sm btn-icon" onClick={() => handleDelete(item.id)} title="Delete"><Trash2 size={14} /></button>
+                                            </div>
+                                            </div>
+                                        </div>
+                                    );
+                                });
+                            })()}
+                        </div>
+                    )}
                 </div>
             </div>
-
-            <div className="directory-toolbar" style={{ marginBottom: 20 }}>
-                <div className="directory-search-wrap">
-                    <Search size={16} className="directory-search-icon" />
-                    <input
-                        className="form-control directory-input"
-                        placeholder="Search announcements..."
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                    />
-                </div>
-                <select className="form-control directory-select" value={filterType} onChange={e => setFilterType(e.target.value)}>
-                    <option value="">All Types</option>
-                    {Object.entries(TYPE_META).map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
-                </select>
-                <button type="button" className="btn btn-primary directory-search-btn" onClick={openCreate}>
-                    <Plus size={15} /> New Post
-                </button>
-            </div>
-
-            {loading ? (
-                <div style={{ display: 'grid', gap: 14 }}>
-                    {Array(4).fill(0).map((_, i) => <div key={i} className="card skeleton" style={{ height: 100 }} />)}
-                </div>
-            ) : filtered.length === 0 ? (
-                <div className="card"><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><Megaphone size={48} /></div><h3>No announcements yet</h3><p>Post your first company announcement</p></div></div>
-            ) : (
-                <div style={{ display: 'grid', gap: 14 }}>
-                    {/* Pinned first */}
-                    {filtered.filter(a => a.pinned).concat(filtered.filter(a => !a.pinned)).map(item => {
-                        const meta = TYPE_META[item.type] || TYPE_META.announcement;
-                        return (
-                            <div key={item.id} className="card" style={{ border: item.pinned ? `2px solid ${meta.color}` : '1px solid var(--border)', padding: '18px 20px' }}>
-                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-                                    <div style={{ width: 44, height: 44, borderRadius: 12, background: `${meta.color}15`, border: `1px solid ${meta.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0, animation: 'meetingBadgeFloat 3.4s ease-in-out infinite' }}>{meta.emoji}</div>
-                                    <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                                            {item.pinned && <Pin size={13} color={meta.color} style={{ flexShrink: 0 }} />}
-                                            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', flex: 1 }}>{item.title}</h3>
-                                            <span style={{ fontSize: 11, background: `${meta.color}20`, color: meta.color, padding: '2px 8px', borderRadius: 6, fontWeight: 600, flexShrink: 0 }}>{meta.label}</span>
-                                        </div>
-                                        <p style={{ margin: '4px 0 8px', color: 'var(--text-secondary)', fontSize: 13, lineHeight: 1.6 }}>{item.content}</p>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 11, color: 'var(--text-muted)' }}>
-                                            <span> {item.postedBy?.name || 'HR'}</span>
-                                            <span> Audience: {item.audience}</span>
-                                            <span> {new Date(item.createdAt).toLocaleDateString('en-IN')}</span>
-                                        </div>
-                                    </div>
-                                    <div style={{ display: 'flex', gap: 6, flexShrink: 0, flexDirection: 'column', alignItems: 'flex-end' }}>
-                                        <button className="btn btn-secondary btn-sm btn-icon" onClick={() => togglePin(item)} title={item.pinned ? 'Unpin' : 'Pin'} style={{ color: item.pinned ? meta.color : undefined }}>
-                                            <Pin size={14} />
-                                        </button>
-                                        <button className="btn btn-secondary btn-sm btn-icon" onClick={() => openEdit(item)} title="Edit"><Edit size={14} /></button>
-                                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => handleDelete(item.id)} title="Delete"><Trash2 size={14} /></button>
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
 
             <Modal isOpen={modal.open} onClose={closeModal} title={modal.mode === 'create' ? 'New Announcement' : 'Edit Announcement'} size="lg">
                 <form onSubmit={handleSave}>

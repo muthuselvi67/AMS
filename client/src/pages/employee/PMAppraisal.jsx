@@ -21,6 +21,14 @@ const RatingSelect = ({ value, onChange, disabled }) => (
     </select>
 );
 
+const SEEDED_DRAFT_VALUES = {
+    appraisalPeriod: 'Q2 2026',
+    projectName: 'LMS Project',
+    keyAchievements: 'Developed features on time.',
+    completedTasks: 'Completed all sprint tasks.',
+    technicalImprovement: 'Learned new state management techniques.',
+};
+
 const PMAppraisalEmployee = () => {
     const { user } = useAuth();
     const [appraisal, setAppraisal] = useState(null);
@@ -39,9 +47,23 @@ const PMAppraisalEmployee = () => {
             if (data.appraisals?.length > 0) {
                 const a = data.appraisals[0];
                 setAppraisal(a);
+                const isUntouchedSeed = a.status === 'draft' &&
+                    a.appraisalPeriod === SEEDED_DRAFT_VALUES.appraisalPeriod &&
+                    a.projectName === SEEDED_DRAFT_VALUES.projectName &&
+                    a.selfAppraisal?.keyAchievements === SEEDED_DRAFT_VALUES.keyAchievements;
+                const clearIfSeed = (val, seed) => (isUntouchedSeed && val === seed ? '' : (val || ''));
                 setForm({
-                    projectName: a.projectName || '', appraisalPeriod: a.appraisalPeriod || '',
-                    selfAppraisal: { keyAchievements: a.selfAppraisal?.keyAchievements || '', completedTasks: a.selfAppraisal?.completedTasks || '', technicalImprovement: a.selfAppraisal?.technicalImprovement || '', teamCollaboration: a.selfAppraisal?.teamCollaboration || '', problemSolving: a.selfAppraisal?.problemSolving || '', trainingsCompleted: a.selfAppraisal?.trainingsCompleted || '', selfRating: a.selfAppraisal?.selfRating || { technical: null, communication: null, productivity: null, teamwork: null } }
+                    projectName: clearIfSeed(a.projectName, SEEDED_DRAFT_VALUES.projectName),
+                    appraisalPeriod: clearIfSeed(a.appraisalPeriod, SEEDED_DRAFT_VALUES.appraisalPeriod),
+                    selfAppraisal: {
+                        keyAchievements: clearIfSeed(a.selfAppraisal?.keyAchievements, SEEDED_DRAFT_VALUES.keyAchievements),
+                        completedTasks: clearIfSeed(a.selfAppraisal?.completedTasks, SEEDED_DRAFT_VALUES.completedTasks),
+                        technicalImprovement: clearIfSeed(a.selfAppraisal?.technicalImprovement, SEEDED_DRAFT_VALUES.technicalImprovement),
+                        teamCollaboration: a.selfAppraisal?.teamCollaboration || '',
+                        problemSolving: a.selfAppraisal?.problemSolving || '',
+                        trainingsCompleted: a.selfAppraisal?.trainingsCompleted || '',
+                        selfRating: a.selfAppraisal?.selfRating || { technical: null, communication: null, productivity: null, teamwork: null }
+                    }
                 });
             }
         } catch { toast.error('Failed to load appraisal'); }
@@ -143,13 +165,13 @@ const PMAppraisalEmployee = () => {
                                 <FileText size={18} className="text-secondary" /> Self-Appraisal Form
                             </h3>
                             <div className="form-row">
-                                <div className="form-group"><label className="form-label">Appraisal Period</label><input className="form-control" value={form.appraisalPeriod} onChange={e => setForm(f => ({ ...f, appraisalPeriod: e.target.value }))} placeholder="e.g. Q1 2024" disabled={!isDraft} /></div>
-                                <div className="form-group"><label className="form-label">Project Name</label><input className="form-control" value={form.projectName} onChange={e => setForm(f => ({ ...f, projectName: e.target.value }))} placeholder="Current project" disabled={!isDraft} /></div>
+                                <div className="form-group"><label className="form-label">Appraisal Period</label><input className="form-control" value={form.appraisalPeriod} onChange={e => setForm(f => ({ ...f, appraisalPeriod: e.target.value }))} placeholder="e.g. Q2 2026" disabled={!isDraft} /></div>
+                                <div className="form-group"><label className="form-label">Project Name</label><input className="form-control" value={form.projectName} onChange={e => setForm(f => ({ ...f, projectName: e.target.value }))} placeholder="e.g. LMS Project" disabled={!isDraft} /></div>
                             </div>
                             {[
-                                { label: 'Key Achievements', field: 'keyAchievements', placeholder: 'List your key achievements this period...' },
-                                { label: 'Completed Tasks / Projects', field: 'completedTasks', placeholder: 'List tasks, features, or projects completed...' },
-                                { label: 'Technical Skills Improvement', field: 'technicalImprovement', placeholder: 'Describe skills you improved or learned...' },
+                                { label: 'Key Achievements', field: 'keyAchievements', placeholder: 'e.g. Developed features on time...' },
+                                { label: 'Completed Tasks / Projects', field: 'completedTasks', placeholder: 'e.g. Completed all sprint tasks...' },
+                                { label: 'Technical Skills Improvement', field: 'technicalImprovement', placeholder: 'e.g. Learned new state management techniques...' },
                                 { label: 'Team Collaboration', field: 'teamCollaboration', placeholder: 'How did you contribute to the team...?' },
                                 { label: 'Problem Solving Contribution', field: 'problemSolving', placeholder: 'Describe problems you solved...' },
                                 { label: 'Trainings / Certifications Completed', field: 'trainingsCompleted', placeholder: 'e.g. AWS Certification, React course...' },

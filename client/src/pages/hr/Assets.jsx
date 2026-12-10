@@ -103,49 +103,49 @@ const Assets = () => {
 
     return (
         <div className="fade-in">
-            <div className="profile-header-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <div className="profile-header-badge" aria-hidden="true">
-                        <Package size={21} />
-                    </div>
-                    <div>
-                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-                            Asset Management
-                        </h1>
-                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-                            Track and manage company assets assigned to employees
-                        </p>
+            <div className="emp-summary-card emp-unified-hero-card lh-unified-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <Package size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                Asset Management
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Track and manage company assets assigned to employees
+                            </p>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div className="directory-toolbar" style={{ marginBottom: 20 }}>
-                <div className="directory-search-wrap">
-                    <Search size={16} className="directory-search-icon" />
-                    <input
-                        className="form-control directory-input"
-                        placeholder="Search assets..."
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                    />
+                <div className="directory-toolbar">
+                    <div className="directory-search-wrap">
+                        <Search size={16} className="directory-search-icon" />
+                        <input
+                            className="form-control directory-input"
+                            placeholder="Search assets..."
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <select className="form-control directory-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+                        <option value="">All Status</option>
+                        <option value="available">Available</option>
+                        <option value="assigned">Assigned</option>
+                        <option value="returned">Returned</option>
+                        <option value="damaged">Damaged</option>
+                    </select>
+                    <select className="form-control directory-select" value={filterType} onChange={e => setFilterType(e.target.value)}>
+                        <option value="">All Types</option>
+                        {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </select>
+                    <button type="button" className="btn btn-primary directory-search-btn" onClick={openCreate}>
+                        <Plus size={15} /> Add Asset
+                    </button>
                 </div>
-                <select className="form-control directory-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-                    <option value="">All Status</option>
-                    <option value="available">Available</option>
-                    <option value="assigned">Assigned</option>
-                    <option value="returned">Returned</option>
-                    <option value="damaged">Damaged</option>
-                </select>
-                <select className="form-control directory-select" value={filterType} onChange={e => setFilterType(e.target.value)}>
-                    <option value="">All Types</option>
-                    {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
-                <button type="button" className="btn btn-primary directory-search-btn" onClick={openCreate}>
-                    <Plus size={15} /> Add Asset
-                </button>
-            </div>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div className="table-container">
                     <table>
                         <thead>

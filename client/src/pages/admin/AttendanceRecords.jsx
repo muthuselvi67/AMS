@@ -194,44 +194,47 @@ const AttendanceRecords = () => {
     return (
         <>
             <div className="fade-in">
-                <div className="profile-header-card">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                        <div className="profile-header-badge" aria-hidden="true">
-                            <Clock size={21} />
+                <div className="emp-summary-card emp-unified-hero-card lh-unified-card att-records-card">
+                    <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                            <div className="profile-header-badge" aria-hidden="true">
+                                <Clock size={21} />
+                            </div>
+                            <div>
+                                <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                    {user?.role === 'hr' ? 'HRMS: Attendance' : 'Attendance Records'}
+                                </h1>
+                                <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                    {user?.role === 'hr' ? 'Track and monitor employee attendance logs' : 'View and filter all employee check-in/check-out records'}
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-                                {user?.role === 'hr' ? 'HRMS: Attendance' : 'Attendance Records'}
-                            </h1>
-                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-                                {user?.role === 'hr' ? 'Track and monitor employee attendance logs' : 'View and filter all employee check-in/check-out records'}
-                            </p>
-                        </div>
-                    </div>
-                </div>
 
-            {user?.role === 'hr' && (
-                <div style={{ display: 'flex', gap: 12, marginBottom: 24, borderBottom: '1px solid #E5E7EB', paddingBottom: 12 }}>
-                    <button
-                        className={`btn ${activeTab === 'logs' ? 'btn-primary' : 'btn-secondary'} btn-sm`}
-                        onClick={() => setActiveTab('logs')}
-                        style={{ borderRadius: 6 }}
-                    >
-                        Daily Logs
-                    </button>
-                    <button
-                        className={`btn ${activeTab === 'summary' ? 'btn-primary' : 'btn-secondary'} btn-sm`}
-                        onClick={() => setActiveTab('summary')}
-                        style={{ borderRadius: 6 }}
-                    >
-                        Attendance Summary
-                    </button>
-                </div>
-            )}
+                        {user?.role === 'hr' && (
+                            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                                <button
+                                    type="button"
+                                    className={`btn ${activeTab === 'logs' ? 'btn-primary' : 'btn-secondary'} btn-sm`}
+                                    onClick={() => setActiveTab('logs')}
+                                    style={{ borderRadius: 10 }}
+                                >
+                                    Daily Logs
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`btn ${activeTab === 'summary' ? 'btn-primary' : 'btn-secondary'} btn-sm`}
+                                    onClick={() => setActiveTab('summary')}
+                                    style={{ borderRadius: 10 }}
+                                >
+                                    Attendance Summary
+                                </button>
+                            </div>
+                        )}
+                    </div>
 
             {activeTab === 'logs' ? (
                 <>
-                    <div className="filter-bar">
+                    <div className="filter-bar att-records-filter-bar" style={{ padding: '10px 20px 16px', marginBottom: 0, borderBottom: 'none' }}>
                         <div className="search-input-wrapper">
                             <Search className="search-icon" size={16} />
                             <input
@@ -263,177 +266,179 @@ const AttendanceRecords = () => {
                         </select>
                     </div>
 
-                    <div className="card" style={{ padding: 0 }}>
-                        <div className="table-container">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Employee</th><th>Date</th><th>Check In</th><th>Check Out</th>
-                                        <th>Hours</th><th>Type</th><th>Status</th><th>Location</th><th>Selfie</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {loading ? (
-                                        Array(8).fill(0).map((_, i) => (
-                                            <tr key={i}>{Array(9).fill(0).map((_, j) => <td key={j}><div className="skeleton skeleton-text" /></td>)}</tr>
-                                        ))
-                                    ) : filteredRecords.length === 0 ? (
-                                        <tr><td colSpan={9}><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><Clock size={48} /></div><h3>No attendance records found</h3></div></td></tr>
-                                    ) : (
-                                        filteredRecords.map(r => (
-                                            <tr key={r.id}>
-                                                <td>
-                                                    <div className="table-avatar">
-                                                        <div className="table-avatar-img">{initials(r.employee?.name)}</div>
-                                                        <div>
-                                                            <div style={{ fontWeight: 600 }}>{r.employee?.name}</div>
-                                                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{r.employee?.department}</div>
+                    <div className="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee</th><th>Date</th><th>Check In</th><th>Check Out</th>
+                                    <th>Hours</th><th>Type</th><th>Status</th><th>Location</th><th>Selfie</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {loading ? (
+                                    Array(8).fill(0).map((_, i) => (
+                                        <tr key={i}>{Array(9).fill(0).map((_, j) => <td key={j}><div className="skeleton skeleton-text" /></td>)}</tr>
+                                    ))
+                                ) : filteredRecords.length === 0 ? (
+                                    <tr><td colSpan={9}><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><Clock size={48} /></div><h3>No attendance records found</h3></div></td></tr>
+                                ) : (
+                                    filteredRecords.map((r, idx) => (
+                                        <tr key={r.id} className="att-log-row" style={{ animationDelay: `${Math.min(idx * 0.035, 0.35)}s` }}>
+                                            <td>
+                                                <div className="table-avatar">
+                                                    <div className="table-avatar-img att-avatar-pop">{initials(r.employee?.name)}</div>
+                                                    <div>
+                                                        <div style={{ fontWeight: 600 }}>{r.employee?.name}</div>
+                                                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{r.employee?.department}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td style={{ fontFamily: 'monospace', fontSize: 13, whiteSpace: 'nowrap' }}>{r.date}</td>
+                                            <td style={{ color: 'var(--secondary)', fontWeight: 600, whiteSpace: 'nowrap' }}>{fmtTime(r.checkIn?.time)}</td>
+                                            <td style={{ color: 'var(--danger)', fontWeight: 600, whiteSpace: 'nowrap' }}>{fmtTime(r.checkOut?.time)}</td>
+                                            <td>{r.totalHours > 0 ? <strong>{r.totalHours}h</strong> : ''}</td>
+                                            <td>
+                                                {r.work_from_home
+                                                    ? <span className="att-type-pill att-type-badge att-type-wfh" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Home size={10} /> WFH</span>
+                                                    : <span className="att-type-pill att-type-badge att-type-office">Office</span>
+                                                }
+                                            </td>
+                                            <td><span className={`badge ${statusBadge[r.status] || 'badge-pending'} `}><span className="badge-dot" />{r.status}</span></td>
+                                            <td style={{ fontSize: 11, color: 'var(--text-muted)', maxWidth: 220, lineHeight: 1.4 }}>
+                                                {r.checkIn?.latitude ? (
+                                                    <div style={{ marginBottom: r.checkOut?.latitude ? 8 : 0 }}>
+                                                        <div style={{ fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                                            <span className="badge badge-present" style={{ padding: '2px 4px', fontSize: 9 }}>IN</span>
+                                                            <a
+                                                                href={`https://www.google.com/maps/search/?api=1&query=${r.checkIn.latitude},${r.checkIn.longitude}`}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="att-gps-link"
+                                                                style={{ color: 'var(--primary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 2, fontWeight: 700 }}
+                                                                title="View Check-In on Google Maps"
+                                                            >
+                                                                <MapPin size={10} />
+                                                                {r.checkIn.latitude.toFixed(4)}, {r.checkIn.longitude.toFixed(4)}
+                                                            </a>
+                                                        </div>
+                                                        <div className="truncate" style={{ fontSize: 10, marginTop: 2, opacity: 0.8 }} title={r.checkIn.address}>
+                                                            {r.work_from_home ? (r.checkIn.address || 'Address not available') : (r.checkIn.address || 'LearnLike')}
                                                         </div>
                                                     </div>
-                                                </td>
-                                                <td style={{ fontFamily: 'monospace', fontSize: 13 }}>{r.date}</td>
-                                                <td style={{ color: 'var(--secondary)', fontWeight: 600 }}>{fmtTime(r.checkIn?.time)}</td>
-                                                <td style={{ color: 'var(--danger)', fontWeight: 600 }}>{fmtTime(r.checkOut?.time)}</td>
-                                                <td>{r.totalHours > 0 ? <strong>{r.totalHours}h</strong> : ''}</td>
-                                                <td>
-                                                    {r.work_from_home
-                                                        ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, background: '#EDE9FE', color: '#7C3AED', padding: '3px 10px', borderRadius: 20 }}><Home size={10} /> WFH</span>
-                                                        : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, background: '#E6FDF4', color: '#059669', padding: '3px 10px', borderRadius: 20 }}>Office</span>
-                                                    }
-                                                </td>
-                                                <td><span className={`badge ${statusBadge[r.status] || 'badge-pending'} `}><span className="badge-dot" />{r.status}</span></td>
-                                                <td style={{ fontSize: 11, color: 'var(--text-muted)', maxWidth: 220, lineHeight: 1.4 }}>
-                                                    {r.checkIn?.latitude ? (
-                                                        <div style={{ marginBottom: r.checkOut?.latitude ? 8 : 0 }}>
-                                                            <div style={{ fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                                                                <span className="badge badge-present" style={{ padding: '2px 4px', fontSize: 9 }}>IN</span>
-                                                                <a
-                                                                    href={`https://www.google.com/maps/search/?api=1&query=${r.checkIn.latitude},${r.checkIn.longitude}`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    style={{ color: 'var(--primary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 2, fontWeight: 700 }}
-                                                                    title="View Check-In on Google Maps"
-                                                                >
-                                                                    <MapPin size={10} />
-                                                                    {r.checkIn.latitude.toFixed(4)}, {r.checkIn.longitude.toFixed(4)}
-                                                                </a>
-                                                            </div>
-                                                            <div className="truncate" style={{ fontSize: 10, marginTop: 2, opacity: 0.8 }} title={r.checkIn.address}>
-                                                                {r.work_from_home ? (r.checkIn.address || 'Address not available') : (r.checkIn.address || 'LearnLike')}
-                                                            </div>
+                                                ) : null}
+
+                                                {r.checkOut?.latitude ? (
+                                                    <div>
+                                                        <div style={{ fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                                                            <span className="badge badge-absent" style={{ padding: '2px 4px', fontSize: 9 }}>OUT</span>
+                                                            <a
+                                                                href={`https://www.google.com/maps/search/?api=1&query=${r.checkOut.latitude},${r.checkOut.longitude}`}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="att-gps-link"
+                                                                style={{ color: 'var(--danger)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 2, fontWeight: 700 }}
+                                                                title="View Check-Out on Google Maps"
+                                                            >
+                                                                <MapPin size={10} />
+                                                                {r.checkOut.latitude.toFixed(4)}, {r.checkOut.longitude.toFixed(4)}
+                                                            </a>
                                                         </div>
-                                                    ) : null}
-
-                                                    {r.checkOut?.latitude ? (
-                                                        <div>
-                                                            <div style={{ fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                                                                <span className="badge badge-absent" style={{ padding: '2px 4px', fontSize: 9 }}>OUT</span>
-                                                                <a
-                                                                    href={`https://www.google.com/maps/search/?api=1&query=${r.checkOut.latitude},${r.checkOut.longitude}`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    style={{ color: 'var(--danger)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 2, fontWeight: 700 }}
-                                                                    title="View Check-Out on Google Maps"
-                                                                >
-                                                                    <MapPin size={10} />
-                                                                    {r.checkOut.latitude.toFixed(4)}, {r.checkOut.longitude.toFixed(4)}
-                                                                </a>
-                                                            </div>
-                                                            <div className="truncate" style={{ fontSize: 10, marginTop: 2, opacity: 0.8 }} title={r.checkOut.address}>
-                                                                {r.work_from_home ? (r.checkOut.address || 'Address not available') : (r.checkOut.address || 'LearnLike')}
-                                                            </div>
+                                                        <div className="truncate" style={{ fontSize: 10, marginTop: 2, opacity: 0.8 }} title={r.checkOut.address}>
+                                                            {r.work_from_home ? (r.checkOut.address || 'Address not available') : (r.checkOut.address || 'LearnLike')}
                                                         </div>
-                                                    ) : null}
+                                                    </div>
+                                                ) : null}
 
-                                                    {!r.checkIn?.latitude && !r.checkOut?.latitude && (
-                                                        <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>No GPS coordinates</span>
-                                                    )}
-                                                </td>
+                                                {!r.checkIn?.latitude && !r.checkOut?.latitude && (
+                                                    <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>No GPS coordinates</span>
+                                                )}
+                                            </td>
 
-                                                {/* ── Selfie Column ── */}
-                                                <td style={{ textAlign: 'center' }}>
-                                                    {r.checkIn?.photo || r.checkOut?.photo ? (
-                                                        <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
-                                                            {r.checkIn?.photo && (
-                                                                <button
-                                                                    onClick={() => setSelfieModal({
-                                                                        src: r.checkIn.photo,
-                                                                        name: r.employee?.name,
-                                                                        date: fmtShort(r.date),
-                                                                        time: fmtTime(r.checkIn.time),
-                                                                        type: 'Check-In',
-                                                                        latitude: r.checkIn?.latitude || r.check_in_latitude,
-                                                                        longitude: r.checkIn?.longitude || r.check_in_longitude,
-                                                                        address: r.checkIn?.address || r.check_in_address,
-                                                                        workFromHome: r.work_from_home
-                                                                    })}
-                                                                    title="View Check-In Selfie"
-                                                                    style={{
-                                                                        border: '2px solid #10B981', borderRadius: 8, padding: 0,
-                                                                        cursor: 'pointer', background: 'none', overflow: 'hidden',
-                                                                        width: 44, height: 44, flexShrink: 0
+                                            {/* ── Selfie Column ── */}
+                                            <td style={{ textAlign: 'center' }}>
+                                                {r.checkIn?.photo || r.checkOut?.photo ? (
+                                                    <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
+                                                        {r.checkIn?.photo && (
+                                                            <button
+                                                                onClick={() => setSelfieModal({
+                                                                    src: r.checkIn.photo,
+                                                                    name: r.employee?.name,
+                                                                    date: fmtShort(r.date),
+                                                                    time: fmtTime(r.checkIn.time),
+                                                                    type: 'Check-In',
+                                                                    latitude: r.checkIn?.latitude || r.check_in_latitude,
+                                                                    longitude: r.checkIn?.longitude || r.check_in_longitude,
+                                                                    address: r.checkIn?.address || r.check_in_address,
+                                                                    workFromHome: r.work_from_home
+                                                                })}
+                                                                title="View Check-In Selfie"
+                                                                className="att-selfie-thumb"
+                                                                style={{
+                                                                    border: '2px solid #10B981', borderRadius: 8, padding: 0,
+                                                                    cursor: 'pointer', background: 'none', overflow: 'hidden',
+                                                                    width: 44, height: 44, flexShrink: 0
+                                                                }}
+                                                            >
+                                                                <img src={getServerUrl(r.checkIn.photo)} alt="Check-In"
+                                                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                                                    onError={e => {
+                                                                        if (!e.target.dataset.error) {
+                                                                            e.target.dataset.error = "true";
+                                                                            e.target.style.display = 'none';
+                                                                            e.target.insertAdjacentHTML('afterend', '<div style="display:flex;align-items:center;justify-content:center;height:100%;background:#F3F4F6;color:#9CA3AF;font-size:10px">N/A</div>');
+                                                                        }
                                                                     }}
-                                                                >
-                                                                    <img src={getServerUrl(r.checkIn.photo)} alt="Check-In"
-                                                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                                                        onError={e => {
-                                                                            if (!e.target.dataset.error) {
-                                                                                e.target.dataset.error = "true";
-                                                                                e.target.style.display = 'none';
-                                                                                e.target.insertAdjacentHTML('afterend', '<div style="display:flex;align-items:center;justify-content:center;height:100%;background:#F3F4F6;color:#9CA3AF;font-size:10px">N/A</div>');
-                                                                            }
-                                                                        }}
-                                                                    />
-                                                                </button>
-                                                            )}
-                                                            {r.checkOut?.photo && (
-                                                                <button
-                                                                    onClick={() => setSelfieModal({
-                                                                        src: r.checkOut.photo,
-                                                                        name: r.employee?.name,
-                                                                        date: fmtShort(r.date),
-                                                                        time: fmtTime(r.checkOut.time),
-                                                                        type: 'Check-Out',
-                                                                        latitude: r.checkOut?.latitude || r.check_out_latitude,
-                                                                        longitude: r.checkOut?.longitude || r.check_out_longitude,
-                                                                        address: r.checkOut?.address || r.check_out_address,
-                                                                        workFromHome: r.work_from_home
-                                                                    })}
-                                                                    title="View Check-Out Selfie"
-                                                                    style={{
-                                                                        border: '2px solid #EF4444', borderRadius: 8, padding: 0,
-                                                                        cursor: 'pointer', background: 'none', overflow: 'hidden',
-                                                                        width: 44, height: 44, flexShrink: 0
+                                                                />
+                                                            </button>
+                                                        )}
+                                                        {r.checkOut?.photo && (
+                                                            <button
+                                                                onClick={() => setSelfieModal({
+                                                                    src: r.checkOut.photo,
+                                                                    name: r.employee?.name,
+                                                                    date: fmtShort(r.date),
+                                                                    time: fmtTime(r.checkOut.time),
+                                                                    type: 'Check-Out',
+                                                                    latitude: r.checkOut?.latitude || r.check_out_latitude,
+                                                                    longitude: r.checkOut?.longitude || r.check_out_longitude,
+                                                                    address: r.checkOut?.address || r.check_out_address,
+                                                                    workFromHome: r.work_from_home
+                                                                })}
+                                                                title="View Check-Out Selfie"
+                                                                className="att-selfie-thumb"
+                                                                style={{
+                                                                    border: '2px solid #EF4444', borderRadius: 8, padding: 0,
+                                                                    cursor: 'pointer', background: 'none', overflow: 'hidden',
+                                                                    width: 44, height: 44, flexShrink: 0
+                                                                }}
+                                                            >
+                                                                <img src={getServerUrl(r.checkOut.photo)} alt="Check-Out"
+                                                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                                                    onError={e => {
+                                                                        if (!e.target.dataset.error) {
+                                                                            e.target.dataset.error = "true";
+                                                                            e.target.style.display = 'none';
+                                                                            e.target.insertAdjacentHTML('afterend', '<div style="display:flex;align-items:center;justify-content:center;height:100%;background:#F3F4F6;color:#9CA3AF;font-size:10px">N/A</div>');
+                                                                        }
                                                                     }}
-                                                                >
-                                                                    <img src={getServerUrl(r.checkOut.photo)} alt="Check-Out"
-                                                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                                                        onError={e => {
-                                                                            if (!e.target.dataset.error) {
-                                                                                e.target.dataset.error = "true";
-                                                                                e.target.style.display = 'none';
-                                                                                e.target.insertAdjacentHTML('afterend', '<div style="display:flex;align-items:center;justify-content:center;height:100%;background:#F3F4F6;color:#9CA3AF;font-size:10px">N/A</div>');
-                                                                            }
-                                                                        }}
-                                                                    />
-                                                                </button>
-                                                            )}
-                                                        </div>
-                                                    ) : (
-                                                        <span style={{ color: 'var(--text-muted)', fontSize: 11, fontStyle: 'italic' }}>—</span>
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                                                                />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <span style={{ color: 'var(--text-muted)', fontSize: 11, fontStyle: 'italic' }}>—</span>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
                     </div>
                 </>
             ) : (
                 <>
-                    <div className="filter-bar">
+                    <div className="filter-bar att-records-filter-bar" style={{ padding: '10px 20px 16px', marginBottom: 0, borderBottom: 'none' }}>
                         <div className="search-input-wrapper">
                             <Search className="search-icon" size={16} />
                             <input
@@ -454,64 +459,63 @@ const AttendanceRecords = () => {
                         </select>
                     </div>
 
-                    <div className="card" style={{ padding: 0 }}>
-                        <div className="table-container">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Employee</th>
-                                        <th>Working Days</th>
-                                        <th>Present Days</th>
-                                        <th>Absent Days</th>
-                                        <th>Leave Days</th>
-                                        <th>Attendance Rate</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {summaryLoading ? (
-                                        Array(6).fill(0).map((_, i) => (
-                                            <tr key={i}>{Array(6).fill(0).map((_, j) => <td key={j}><div className="skeleton skeleton-text" /></td>)}</tr>
-                                        ))
-                                    ) : filteredSummaryData.length === 0 ? (
-                                        <tr><td colSpan={6}><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><Clock size={48} /></div><h3>No summary records found</h3></div></td></tr>
-                                    ) : (
-                                        filteredSummaryData.map((row, idx) => (
-                                            <tr key={idx}>
-                                                <td>
-                                                    <div className="table-avatar">
-                                                        <div className="table-avatar-img">{initials(row.employee?.name)}</div>
-                                                        <div>
-                                                            <div style={{ fontWeight: 600 }}>{row.employee?.name}</div>
-                                                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{row.employee?.department || 'Employee'}</div>
-                                                        </div>
+                    <div className="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Working Days</th>
+                                    <th>Present Days</th>
+                                    <th>Absent Days</th>
+                                    <th>Leave Days</th>
+                                    <th>Attendance Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {summaryLoading ? (
+                                    Array(6).fill(0).map((_, i) => (
+                                        <tr key={i}>{Array(6).fill(0).map((_, j) => <td key={j}><div className="skeleton skeleton-text" /></td>)}</tr>
+                                    ))
+                                ) : filteredSummaryData.length === 0 ? (
+                                    <tr><td colSpan={6}><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><Clock size={48} /></div><h3>No summary records found</h3></div></td></tr>
+                                ) : (
+                                    filteredSummaryData.map((row, idx) => (
+                                        <tr key={idx} className="att-log-row" style={{ animationDelay: `${Math.min(idx * 0.035, 0.35)}s` }}>
+                                            <td>
+                                                <div className="table-avatar">
+                                                    <div className="table-avatar-img att-avatar-pop">{initials(row.employee?.name)}</div>
+                                                    <div>
+                                                        <div style={{ fontWeight: 600 }}>{row.employee?.name}</div>
+                                                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{row.employee?.department || 'Employee'}</div>
                                                     </div>
-                                                </td>
-                                                <td><strong>{row.totalWorkingDays} days</strong></td>
-                                                <td style={{ color: '#059669', fontWeight: 600 }}>{row.presentDays} days</td>
-                                                <td style={{ color: '#EF4444', fontWeight: 600 }}>{row.absentDays} days</td>
-                                                <td style={{ color: '#7C3AED', fontWeight: 600 }}>{row.leaveDays} days</td>
-                                                <td>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                        <div style={{ flex: 1, minWidth: 80, background: '#E5E7EB', borderRadius: 4, height: 8, overflow: 'hidden' }}>
-                                                            <div style={{
-                                                                width: `${Math.min(row.attendancePercentage, 100)}%`,
-                                                                height: '100%',
-                                                                background: Number(row.attendancePercentage) >= 90 ? '#10B981' : Number(row.attendancePercentage) >= 75 ? '#F59E0B' : '#EF4444',
-                                                                borderRadius: 4
-                                                            }} />
-                                                        </div>
-                                                        <strong style={{ fontSize: 13 }}>{row.attendancePercentage}%</strong>
+                                                </div>
+                                            </td>
+                                            <td><strong>{row.totalWorkingDays} days</strong></td>
+                                            <td style={{ color: '#059669', fontWeight: 600 }}>{row.presentDays} days</td>
+                                            <td style={{ color: '#EF4444', fontWeight: 600 }}>{row.absentDays} days</td>
+                                            <td style={{ color: '#7C3AED', fontWeight: 600 }}>{row.leaveDays} days</td>
+                                            <td>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                                    <div style={{ flex: 1, minWidth: 80, background: 'var(--border-subtle, #E5E7EB)', borderRadius: 4, height: 8, overflow: 'hidden' }}>
+                                                        <div className="appraisal-bar-fill" style={{
+                                                            width: `${Math.min(row.attendancePercentage, 100)}%`,
+                                                            height: '100%',
+                                                            background: Number(row.attendancePercentage) >= 90 ? '#10B981' : Number(row.attendancePercentage) >= 75 ? '#F59E0B' : '#EF4444',
+                                                            borderRadius: 4
+                                                        }} />
                                                     </div>
-                                                </td>
-                                            </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                                                    <strong style={{ fontSize: 13 }}>{row.attendancePercentage}%</strong>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
                     </div>
                 </>
             )}
+                </div>
             </div>
 
             {/* ── Selfie Lightbox Modal ── */}

@@ -415,6 +415,9 @@
     overflow: hidden;
     background: transparent;
 }
+.al-handover-box.error {
+    border-color: #ef4444;
+}
 .al-handover-search {
     padding: 12px 16px;
     border-bottom: 1px solid var(--border);
@@ -770,4 +773,321 @@
     background: var(--bg-light);
     border-color: var(--text-secondary);
     color: var(--text-primary);
+}
+
+/* ── Spread Section Cards & Animations ── */
+@keyframes alCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes alCheckPop {
+    0% { transform: scale(0.4) rotate(-18deg); opacity: 0; }
+    65% { transform: scale(1.18) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.al-sections-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.al-section-card {
+    padding: 26px 28px;
+    animation: alCardEnter 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.24s ease,
+        border-color 0.24s ease;
+}
+
+.al-section-card:hover {
+    border-color: rgba(124, 92, 252, 0.28);
+    box-shadow: 0 16px 38px -10px rgba(15, 23, 42, 0.1), 0 6px 18px rgba(124, 92, 252, 0.08);
+}
+
+.al-card-subsection {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.al-summary-card {
+    animation: alCardEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.al-summary-card:nth-child(1) { animation-delay: 0.03s; }
+.al-summary-card:nth-child(2) { animation-delay: 0.07s; }
+.al-summary-card:nth-child(3) { animation-delay: 0.11s; }
+.al-summary-card:nth-child(4) { animation-delay: 0.15s; }
+
+.al-summary-icon {
+    transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.al-summary-card:hover .al-summary-icon {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.al-type-card {
+    animation: alCardEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.al-type-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 14%;
+    bottom: 14%;
+    width: 3.5px;
+    border-radius: 0 4px 4px 0;
+    background: var(--lt-color, #7c3aed);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.al-type-card:hover::before,
+.al-type-card.active::before {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+.al-type-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.09), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+}
+
+.al-type-card:hover::after {
+    left: 135%;
+}
+
+.al-type-card:hover .al-type-icon {
+    transform: scale(1.12) rotate(-6deg);
+}
+
+.al-type-card:active {
+    transform: scale(0.97);
+}
+
+.al-type-selected-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.3);
+    animation: alCheckPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.al-days-banner {
+    animation: alCardEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.al-btn-primary,
+.al-btn-secondary {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.al-btn-primary::after,
+.al-btn-secondary::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+.al-btn-secondary::after {
+    background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.14), transparent);
+}
+
+.al-btn-primary:hover:not(:disabled)::after,
+.al-btn-secondary:hover:not(:disabled)::after {
+    left: 135%;
+}
+
+.al-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+[data-theme="dark"] .al-days-banner {
+    background: rgba(124, 58, 237, 0.16) !important;
+    border-color: rgba(167, 139, 250, 0.32) !important;
+}
+
+[data-theme="dark"] .al-days-banner span {
+    color: #e9d5ff !important;
+}
+
+/* ── Unified Apply Leave Hero + Summary Card ── */
+.al-hero-unified {
+    border-radius: 20px;
+    margin-bottom: 24px;
+}
+
+.al-header.al-header-inline {
+    margin-bottom: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    backdrop-filter: none;
+    padding: 20px 24px 6px;
+    animation: none;
+    filter: none;
+}
+
+.al-header.al-header-inline::before,
+.al-header.al-header-inline::after {
+    display: none;
+}
+
+.al-header.al-header-inline:hover {
+    transform: none;
+    border-color: transparent;
+    filter: none;
+}
+
+.al-summary-grid.al-summary-inline {
+    margin-bottom: 0;
+    padding: 12px 20px 20px;
+    gap: 12px;
+}
+
+.al-summary-grid.al-summary-inline .al-summary-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    padding: 15px 16px;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.al-summary-grid.al-summary-inline .al-summary-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    opacity: 0.9;
+}
+
+.al-summary-grid.al-summary-inline .al-summary-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    right: auto;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.46), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+}
+
+.al-summary-grid.al-summary-inline .al-summary-card:hover {
+    transform: translateY(-4px);
+}
+
+.al-summary-grid.al-summary-inline .al-summary-card:hover::after {
+    left: 135%;
+}
+
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-orange {
+    background: linear-gradient(135deg, #ffffff 0%, #fffaf2 100%);
+    border-color: rgba(245, 158, 11, 0.24);
+}
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-orange::before {
+    background: linear-gradient(90deg, #F59E0B, #FBBF24);
+}
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-orange:hover {
+    border-color: rgba(245, 158, 11, 0.5);
+    box-shadow: 0 10px 24px rgba(245, 158, 11, 0.16);
+}
+
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-rose {
+    background: linear-gradient(135deg, #ffffff 0%, #fff5f5 100%);
+    border-color: rgba(239, 68, 68, 0.22);
+}
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-rose::before {
+    background: linear-gradient(90deg, #EF4444, #F87171);
+}
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-rose:hover {
+    border-color: rgba(239, 68, 68, 0.48);
+    box-shadow: 0 10px 24px rgba(239, 68, 68, 0.15);
+}
+
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-emerald {
+    background: linear-gradient(135deg, #ffffff 0%, #f1fdf8 100%);
+    border-color: rgba(16, 185, 129, 0.22);
+}
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-emerald::before {
+    background: linear-gradient(90deg, #10B981, #34D399);
+}
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-emerald:hover {
+    border-color: rgba(16, 185, 129, 0.48);
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.15);
+}
+
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-violet {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f5ff 100%);
+    border-color: rgba(139, 92, 246, 0.22);
+}
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-violet::before {
+    background: linear-gradient(90deg, #8B5CF6, #A78BFA);
+}
+.al-summary-grid.al-summary-inline .al-summary-card.al-box-violet:hover {
+    border-color: rgba(139, 92, 246, 0.48);
+    box-shadow: 0 10px 24px rgba(139, 92, 246, 0.16);
+}
+
+[data-theme="dark"] .al-summary-grid.al-summary-inline .al-summary-card.al-box-orange {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.28);
+}
+[data-theme="dark"] .al-summary-grid.al-summary-inline .al-summary-card.al-box-rose {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.28);
+}
+[data-theme="dark"] .al-summary-grid.al-summary-inline .al-summary-card.al-box-emerald {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.28);
+}
+[data-theme="dark"] .al-summary-grid.al-summary-inline .al-summary-card.al-box-violet {
+    background: rgba(139, 92, 246, 0.1);
+    border-color: rgba(139, 92, 246, 0.28);
+}
+[data-theme="dark"] .al-summary-grid.al-summary-inline .al-summary-card::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
 }

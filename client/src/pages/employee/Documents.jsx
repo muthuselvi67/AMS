@@ -128,54 +128,62 @@ const MyDocuments = () => {
 
     return (
         <div className="fade-in">
-            <div className="profile-header-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <div className="profile-header-badge" aria-hidden="true">
-                        <FileText size={21} />
+            <div className="emp-summary-card emp-unified-hero-card docs-unified-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <FileText size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                My Documents
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Access your HR-issued letters and documents
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-                            My Documents
-                        </h1>
-                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-                            Access your HR-issued letters and documents
-                        </p>
-                    </div>
+                </div>
+
+                <div className="docs-unified-body">
+                    {loading ? (
+                        <div className="docs-unified-grid">
+                            {Array(6).fill(0).map((_, i) => <div key={i} className="skeleton" style={{ height: 118, borderRadius: 14 }} />)}
+                        </div>
+                    ) : docs.length === 0 ? (
+                        <div className="empty-state" style={{ padding: '48px 20px' }}>
+                            <div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><FolderOpen size={48} /></div>
+                            <h3>No documents yet</h3>
+                            <p>Your HR-issued documents will appear here</p>
+                        </div>
+                    ) : (
+                        <div className="docs-unified-grid">
+                            {docs.map((doc, idx) => (
+                                <div key={doc.id} className="doc-card" style={{ animationDelay: `${idx * 0.04}s` }}>
+                                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                                        <div className="doc-icon-badge" aria-hidden="true">
+                                            <FileText size={20} />
+                                        </div>
+                                        <div style={{ flex: 1, minWidth: 0 }}>
+                                            <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.title}</div>
+                                            <div style={{ fontSize: 12, color: 'var(--primary)', marginTop: 2 }}>{DOC_TYPE_LABELS[doc.type] || doc.type}</div>
+                                            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{new Date(doc.createdAt).toLocaleDateString('en-IN')} · v{doc.version}</div>
+                                        </div>
+                                    </div>
+                                    <div style={{ display: 'flex', gap: 8 }}>
+                                        <button className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={() => setViewDoc(doc)}>
+                                            <Eye size={13} /> Preview
+                                        </button>
+                                        <button className="btn btn-primary btn-sm" style={{ flex: 1 }} onClick={() => handleDownload(doc)}>
+                                            <Download size={13} /> Download
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
-
-            {loading ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
-                    {Array(6).fill(0).map((_, i) => <div key={i} className="card skeleton" style={{ height: 110 }} />)}
-                </div>
-            ) : docs.length === 0 ? (
-                <div className="card"><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><FolderOpen size={48} /></div><h3>No documents yet</h3><p>Your HR-issued documents will appear here</p></div></div>
-            ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
-                    {docs.map(doc => (
-                        <div key={doc.id} className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                                <div style={{ width: 42, height: 42, background: '#EEF2FF', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                    <FileText size={20} color="#4F46E5" />
-                                </div>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ fontWeight: 700, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc.title}</div>
-                                    <div style={{ fontSize: 12, color: 'var(--primary)', marginTop: 2 }}>{DOC_TYPE_LABELS[doc.type] || doc.type}</div>
-                                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{new Date(doc.createdAt).toLocaleDateString('en-IN')} · v{doc.version}</div>
-                                </div>
-                            </div>
-                            <div style={{ display: 'flex', gap: 8 }}>
-                                <button className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={() => setViewDoc(doc)}>
-                                    <Eye size={13} /> Preview
-                                </button>
-                                <button className="btn btn-primary btn-sm" style={{ flex: 1 }} onClick={() => handleDownload(doc)}>
-                                    <Download size={13} /> Download
-                                </button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
 
             <Modal isOpen={!!viewDoc} onClose={() => setViewDoc(null)} title={viewDoc?.title || 'Document'} size="lg">
                 {viewDoc && (

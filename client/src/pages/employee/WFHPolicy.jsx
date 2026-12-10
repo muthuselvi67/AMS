@@ -4,32 +4,44 @@ import { Home, Clock, FileText, AlertCircle, CheckCircle, ChevronDown, ChevronUp
 const rules = [
     {
         icon: Clock,
-        color: 'var(--primary)',
-        bg: 'var(--primary-light)',
+        variant: 'violet',
+        color: '#7C3AED',
+        bg: '#F5F3FF',
+        textColor: '#5B21B6',
+        gradient: 'linear-gradient(90deg, #8B5CF6, #7C3AED, #6366F1, #8B5CF6)',
         title: 'Regular Check-In Updates',
         description: 'Employees working from home must provide a status update every 2 hours during work hours.',
         detail: 'Updates should briefly describe what you are working on. This ensures team coordination and accountability during remote work days.'
     },
     {
         icon: FileText,
-        color: 'var(--success)',
-        bg: 'var(--success-light)',
+        variant: 'emerald',
+        color: '#059669',
+        bg: '#ECFDF5',
+        textColor: '#065F46',
+        gradient: 'linear-gradient(90deg, #10B981, #059669, #14B8A6, #10B981)',
         title: 'Final Update Window',
         description: 'The final end-of-day report must be submitted between 5:30 PM and 6:00 PM.',
         detail: 'The final update window is strictly between 17:30 and 18:00. Updates submitted outside this window do not count as the final EOD report.'
     },
     {
         icon: CheckCircle,
-        color: 'var(--secondary)',
-        bg: 'var(--secondary-light)',
+        variant: 'indigo',
+        color: '#4F46E5',
+        bg: '#EEF2FF',
+        textColor: '#3730A3',
+        gradient: 'linear-gradient(90deg, #6366F1, #4F46E5, #3B82F6, #6366F1)',
         title: 'Mandatory EOD Report',
         description: 'Submission of the end-of-day report is mandatory for all WFH days.',
         detail: 'The EOD report should summarise the work completed during the day, any blockers encountered, and tasks planned for the next day.'
     },
     {
         icon: AlertCircle,
-        color: 'var(--danger)',
-        bg: 'var(--danger-light)',
+        variant: 'rose',
+        color: '#DC2626',
+        bg: '#FEF2F2',
+        textColor: '#991B1B',
+        gradient: 'linear-gradient(90deg, #EF4444, #DC2626, #F97316, #EF4444)',
         title: 'Leave Consequence',
         description: 'If the EOD report is not submitted, the WFH day will be marked as leave.',
         detail: 'Failure to submit the mandatory EOD report by 6:00 PM will automatically trigger an absence/leave mark for that day in the attendance records.'
@@ -73,74 +85,62 @@ const WFHPolicy = () => {
 
     return (
         <div className="fade-in">
-            {/* Page Header */}
-            <div className="profile-header-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <div className="profile-header-badge" aria-hidden="true">
-                        <Home size={21} color="white" />
-                    </div>
-                    <div>
-                        <h1 className="meeting-header-title" style={{ margin: 0, fontSize: 24, fontWeight: 800, letterSpacing: '-0.4px' }}>
-                            Work From Home Policy
-                        </h1>
-                        <p style={{ margin: '3px 0 0', color: 'var(--text-secondary)', fontSize: 13.5, fontWeight: 600 }}>
-                            Guidelines and rules for remote working days
-                        </p>
+            {/* Unified Page Header + Remote Work Standards Card */}
+            <div className="emp-summary-card emp-unified-hero-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <Home size={21} color="white" />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ margin: 0, fontSize: 24, fontWeight: 800, letterSpacing: '-0.4px' }}>
+                                Work From Home Policy
+                            </h1>
+                            <p style={{ margin: '3px 0 0', color: 'var(--text-secondary)', fontSize: 13.5, fontWeight: 600 }}>
+                                Guidelines and rules for remote working days
+                            </p>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Policy Banner */}
-            <div className="card" style={{
-                background: 'linear-gradient(135deg, #9B7CFD 0%, #7C5CFC 50%, #6D28D9 100%)',
-                color: 'white', border: 'none', marginBottom: 24, padding: '32px 36px'
-            }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 24, flexWrap: 'wrap' }}>
-                    <div style={{
-                        width: 72, height: 72, background: 'rgba(255,255,255,0.15)',
-                        borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        flexShrink: 0, fontSize: 36
-                    }}>🏠</div>
-                    <div style={{ flex: 1 }}>
-                        <h2 style={{ color: 'white', margin: '0 0 8px', fontSize: 22, fontWeight: 800 }}>
-                            Remote Work Standards
-                        </h2>
-                        <p style={{ color: 'rgba(255,255,255,0.85)', margin: 0, fontSize: 15, lineHeight: 1.7, maxWidth: 640 }}>
-                            Our Work From Home policy ensures team productivity and accountability during remote work days.
-                            All employees working remotely must adhere to the following guidelines to maintain seamless
-                            collaboration and ensure fair attendance tracking.
-                        </p>
-                    </div>
-                    <div style={{
-                        background: 'rgba(255,255,255,0.15)', borderRadius: 16, padding: '16px 24px',
-                        textAlign: 'center', flexShrink: 0, backdropFilter: 'blur(10px)'
-                    }}>
-                        <div style={{ fontSize: 28, fontWeight: 900, color: 'white' }}>4</div>
-                        <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.8)', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                            Core Rules
+                {/* Embedded Policy Banner */}
+                <div className="wfh-standards-banner">
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 22, flexWrap: 'wrap', position: 'relative', zIndex: 1 }}>
+                        <div className="wfh-banner-home" aria-hidden="true">🏠</div>
+                        <div style={{ flex: 1, minWidth: 220 }}>
+                            <h2 className="wfh-banner-title">
+                                Remote Work Standards
+                            </h2>
+                            <p className="wfh-banner-desc">
+                                Our Work From Home policy ensures team productivity and accountability during remote work days.
+                                All employees working remotely must adhere to the following guidelines to maintain seamless
+                                collaboration and ensure fair attendance tracking.
+                            </p>
+                        </div>
+                        <div className="wfh-core-rules-pill">
+                            <div className="wfh-core-rules-count">4</div>
+                            <div className="wfh-core-rules-label">
+                                Core Rules
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* 4 Rule Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 20, marginBottom: 32 }}>
+            <div className="wfh-rules-grid">
                 {rules.map((rule, i) => {
                     const Icon = rule.icon;
                     return (
-                        <div key={i} className="card" style={{ padding: 24 }}>
-                            <div style={{
-                                width: 48, height: 48, borderRadius: 14,
-                                background: rule.bg, display: 'flex', alignItems: 'center',
-                                justifyContent: 'center', marginBottom: 16
-                            }}>
+                        <div
+                            key={i}
+                            className={`card wfh-rule-card wfh-rule-${rule.variant}`}
+                            style={{ animationDelay: `${0.06 + i * 0.06}s`, '--rule-color': rule.color, '--rule-gradient': rule.gradient, '--rule-tint': rule.bg }}
+                        >
+                            <div className="wfh-rule-icon">
                                 <Icon size={22} color={rule.color} />
                             </div>
-                            <div style={{
-                                display: 'inline-block', fontSize: 11, fontWeight: 700,
-                                background: rule.bg, color: rule.color, padding: '3px 10px',
-                                borderRadius: 20, marginBottom: 10, letterSpacing: '0.04em', textTransform: 'uppercase'
-                            }}>
+                            <div className="wfh-rule-pill">
                                 Rule {i + 1}
                             </div>
                             <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8, lineHeight: 1.4 }}>
@@ -149,12 +149,9 @@ const WFHPolicy = () => {
                             <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginBottom: 12, lineHeight: 1.6 }}>
                                 {rule.description}
                             </p>
-                            <div style={{
-                                background: rule.bg, borderRadius: 10, padding: '10px 14px',
-                                display: 'flex', gap: 8, alignItems: 'flex-start'
-                            }}>
+                            <div className="wfh-rule-detail">
                                 <Info size={14} color={rule.color} style={{ flexShrink: 0, marginTop: 2 }} />
-                                <p style={{ fontSize: 12, color: rule.color, margin: 0, lineHeight: 1.6 }}>
+                                <p style={{ fontSize: 12, color: rule.textColor, margin: 0, lineHeight: 1.6, fontWeight: 500 }}>
                                     {rule.detail}
                                 </p>
                             </div>
@@ -178,7 +175,7 @@ const WFHPolicy = () => {
                         width: 2, background: 'linear-gradient(to bottom, #9B7CFD, #7C5CFC40)'
                     }} />
                     {timeline.map((item, i) => (
-                        <div key={i} style={{ position: 'relative', marginBottom: i < timeline.length - 1 ? 28 : 0 }}>
+                        <div key={i} className="wfh-timeline-item" style={{ position: 'relative', marginBottom: i < timeline.length - 1 ? 24 : 0, animationDelay: `${0.08 + i * 0.05}s` }}>
                             {/* Dot */}
                             <div style={{
                                 position: 'absolute', left: -32, top: 4,
@@ -193,7 +190,7 @@ const WFHPolicy = () => {
                                     : <CheckCircle size={12} color="white" />
                                 }
                             </div>
-                            <div style={{
+                            <div className="wfh-timeline-box" style={{
                                 background: item.highlight ? 'var(--danger-light)' : 'var(--bg-light)',
                                 borderRadius: 12, padding: '12px 18px',
                                 border: item.highlight ? '1.5px solid var(--danger)' : '1px solid var(--border-light)',

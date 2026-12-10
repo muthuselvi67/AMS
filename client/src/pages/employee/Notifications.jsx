@@ -2,7 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Clock, Calendar, CheckCircle, Info, AlertTriangle, ArrowRight, CheckCheck, FileText, XCircle, Cake, ShieldAlert, Siren, LifeBuoy } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../api/axios';
+import {
+    fetchNotificationsRequest,
+    markNotificationReadRequest,
+    markAllNotificationsReadRequest
+} from '../../api/notifications';
 import toast from 'react-hot-toast';
 
 const typeIcons = {
@@ -40,41 +44,51 @@ const typeColors = {
 const Notifications = () => {
     const [notifs, setNotifs] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [markingAll, setMarkingAll] = useState(false);
     const navigate = useNavigate();
     const { user } = useAuth();
 
-    const loadNotifications = async () => {
-        setLoading(true);
+    const loadNotifications = async (showLoader = true) => {
+        if (showLoader) setLoading(true);
         try {
-            const { data } = await api.get('/notifications');
-            setNotifs(Array.isArray(data.data?.notifications) ? data.data.notifications : []);
+            const list = await fetchNotificationsRequest();
+            setNotifs(list);
         } catch {
             toast.error('Failed to load notifications');
-            setNotifs([]);
+            if (showLoader) setNotifs([]);
         } finally {
-            setLoading(false);
+            if (showLoader) setLoading(false);
         }
     };
 
     useEffect(() => { loadNotifications(); }, []);
 
     const markRead = async (id) => {
-        await api.put(`/notifications/${id}/read`);
-        setNotifs(n => n.map(x => x.id === id ? { ...x, isRead: true } : x));
-    };
-
-    const markAll = async () => {
         try {
-            await api.put('/notifications/read-all');
-            setNotifs(n => n.map(x => ({ ...x, isRead: true })));
-            toast.success('All marked as read');
+            await markNotificationReadRequest(id);
+            setNotifs(n => n.map(x => x.id === id ? { ...x, isRead: true } : x));
         } catch {
-            toast.error('Failed to mark notifications as read');
+            toast.error('Failed to mark notification as read');
         }
     };
 
-    const handleNotifClick = (n) => {
-        if (!n.isRead) markRead(n.id);
+    const markAll = async () => {
+        if (markingAll) return;
+        setMarkingAll(true);
+        try {
+            await markAllNotificationsReadRequest();
+            setNotifs(n => n.map(x => ({ ...x, isRead: true })));
+            await loadNotifications(false);
+            toast.success('All marked as read');
+        } catch (err) {
+            toast.error(err?.message || 'Failed to mark notifications as read');
+        } finally {
+            setMarkingAll(false);
+        }
+    };
+
+    const handleNotifClick = async (n) => {
+        if (!n.isRead) await markRead(n.id);
         const prefix = `/${user?.role?.toLowerCase() || 'employee'}`;
         const titleLower = (n.title || '').toLowerCase();
         const msgLower = (n.message || '').toLowerCase();
@@ -174,9 +188,9 @@ const Notifications = () => {
                     </div>
                 </div>
                 {unread > 0 && (
-                    <button type="button" className="btn btn-primary" onClick={markAll}>
+                    <button type="button" className="btn btn-primary" onClick={markAll} disabled={markingAll}>
                         <CheckCheck size={16} />
-                        <span>Mark all read</span>
+                        <span>{markingAll ? 'Marking...' : 'Mark all read'}</span>
                     </button>
                 )}
             </div>

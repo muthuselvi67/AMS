@@ -7,8 +7,8 @@
 }
 
 .ws-hero-banner {
-  background: var(--card-bg, #FFFFFF);
-  border: 1px solid var(--border-color, #E2E8F0);
+  background: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border, #E2E8F0);
   border-radius: 16px;
   padding: 1.8rem 2rem;
   margin-bottom: 1.8rem;
@@ -34,8 +34,8 @@
 
 /* SOS Emergency Card */
 .ws-sos-card {
-  background: var(--card-bg, #FFFFFF);
-  border: 1px solid var(--border-color, #E2E8F0);
+  background: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border, #E2E8F0);
   border-radius: 16px;
   padding: 2.2rem;
   text-align: center;
@@ -74,8 +74,8 @@
 }
 
 .ws-card {
-  background: var(--card-bg, #FFFFFF);
-  border: 1px solid var(--border-color, #E2E8F0);
+  background: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border, #E2E8F0);
   border-radius: 16px;
   padding: 1.8rem;
   margin-bottom: 1.8rem;
@@ -121,10 +121,14 @@
 }
 
 .ws-contact-card {
-  background: var(--bg-tertiary, #F8FAFC);
-  border: 1px solid var(--border-color, #E2E8F0);
+  background: var(--bg-light, #F8FAFC);
+  border: 1px solid var(--border, #E2E8F0);
   border-radius: 12px;
   padding: 1.2rem;
+}
+
+[data-theme="dark"] .ws-contact-card {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .ws-contact-card.highlight {
@@ -134,3 +138,46 @@
 .ws-contact-name { font-weight: 800; font-size: 1.05rem; color: var(--text-primary, #0F172A); }
 .ws-contact-role { font-size: 0.82rem; font-weight: 600; color: #E11D48; margin-bottom: 0.5rem; }
 .ws-contact-phone { font-size: 1.1rem; font-weight: 800; color: var(--text-primary, #0F172A); margin-top: 0.2rem; }
+
+/* Unified Grievances Tracking Single Card */
+.ws-unified-card {
+  background: var(--bg-white, #FFFFFF);
+  border-radius: 20px;
+}
+
+[data-theme="dark"] .ws-unified-card {
+  background: var(--bg-card);
+}
+
+.ws-unified-card .ts-hero-header-inline {
+  border-bottom: none;
+  padding: 20px 24px 8px;
+}
+
+.ws-tabs-bar {
+  margin-bottom: 0 !important;
+  padding: 8px 18px 10px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.ws-unified-body .ws-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin-bottom: 0;
+  padding: 1.5rem 1.75rem 1.75rem;
+}
+
+.ws-unified-body .ws-sos-card {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle, var(--border));
+  border-radius: 0;
+  box-shadow: none;
+  margin-bottom: 0;
+  padding: 2rem 1.75rem;
+}

@@ -86,31 +86,42 @@ const RegularizationRequests = () => {
                 </div>
             </div>
 
-            <div className="leave-filter-bar">
-                {filters.map(f => {
-                    const meta = STATUS_META[f];
-                    const isActive = filterStatus === f;
-                    return (
-                        <button
-                            key={f}
-                            type="button"
-                            onClick={() => setFilterStatus(f)}
-                            className={`btn btn-sm leave-filter-btn ${isActive ? 'active' : ''}`}
-                            style={{
-                                background: isActive ? meta.color : 'transparent',
-                                color: isActive ? '#fff' : 'var(--text-secondary)',
-                                border: `1.5px solid ${isActive ? meta.color : 'transparent'}`,
-                                fontWeight: isActive ? 700 : 600,
-                                transition: 'all 0.2s',
-                            }}
-                        >
-                            {meta.label}
-                        </button>
-                    );
-                })}
-            </div>
+            <div className="card att-logs-card att-records-card" style={{ padding: 0, overflow: 'hidden' }}>
+                <div
+                    className="leave-filter-bar"
+                    style={{
+                        marginBottom: 0,
+                        padding: '12px 16px',
+                        border: 'none',
+                        borderBottom: '1px solid var(--border-subtle)',
+                        borderRadius: 0,
+                        boxShadow: 'none',
+                        background: 'transparent',
+                    }}
+                >
+                    {filters.map(f => {
+                        const meta = STATUS_META[f];
+                        const isActive = filterStatus === f;
+                        return (
+                            <button
+                                key={f}
+                                type="button"
+                                onClick={() => setFilterStatus(f)}
+                                className={`btn btn-sm leave-filter-btn ${isActive ? 'active' : ''}`}
+                                style={{
+                                    background: isActive ? meta.color : 'transparent',
+                                    color: isActive ? '#fff' : 'var(--text-secondary)',
+                                    border: `1.5px solid ${isActive ? meta.color : 'transparent'}`,
+                                    fontWeight: isActive ? 700 : 600,
+                                    transition: 'all 0.2s',
+                                }}
+                            >
+                                {meta.label}
+                            </button>
+                        );
+                    })}
+                </div>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div className="table-container">
                     <table>
                         <thead>
@@ -142,11 +153,11 @@ const RegularizationRequests = () => {
                                     </tr>
                                 ))
                             ) : (
-                                requests.map(request => (
-                                    <tr key={request.id}>
+                                requests.map((request, idx) => (
+                                    <tr key={request.id} className="att-log-row" style={{ animationDelay: `${Math.min(idx * 0.035, 0.35)}s` }}>
                                         <td>
                                             <div className="table-avatar">
-                                                <div className="table-avatar-img" style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary-dark)', fontWeight: 'bold', fontSize: '12px', flexShrink: 0, overflow: 'hidden' }}>
+                                                <div className="table-avatar-img att-avatar-pop" style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary-dark)', fontWeight: 'bold', fontSize: '12px', flexShrink: 0, overflow: 'hidden' }}>
                                                     {request.employee?.avatar ? (
                                                         <img src={request.employee.avatar} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                                     ) : (

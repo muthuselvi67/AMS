@@ -349,92 +349,92 @@ const STATUS_LABELS = {
                 </div>
             </div>
 
-            {/* Filter Bar */}
-            <div className="card" style={{ marginBottom: 24, padding: '16px 20px' }}>
-                {/* Name Search Row */}
-                <div style={{ marginBottom: 14 }}>
-                    <label className="form-label" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
-                        <Search size={13} /> Search by Name
-                    </label>
-                    <div style={{ position: 'relative' }}>
-                        <Search size={16} style={{
-                            position: 'absolute', left: 12, top: '50%',
-                            transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none'
-                        }} />
-                        <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Type employee name to filter..."
-                            value={nameSearch}
-                            onChange={e => setNameSearch(e.target.value)}
-                            style={{ paddingLeft: 38 }}
-                        />
+            {/* Unified Filter Bar & Records Table Card */}
+            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                <div style={{ padding: '18px 20px', borderBottom: '1px solid var(--border-subtle)' }}>
+                    {/* Name Search Row */}
+                    <div style={{ marginBottom: 14 }}>
+                        <label className="form-label" style={{ fontSize: 13.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                            <Search size={14} /> Search by Name
+                        </label>
+                        <div style={{ position: 'relative' }}>
+                            <Search size={16} style={{
+                                position: 'absolute', left: 12, top: '50%',
+                                transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none'
+                            }} />
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Type employee name to filter..."
+                                value={nameSearch}
+                                onChange={e => setNameSearch(e.target.value)}
+                                style={{ paddingLeft: 38 }}
+                            />
+                            {nameSearch && (
+                                <button
+                                    onClick={() => setNameSearch('')}
+                                    style={{
+                                        position: 'absolute', right: 10, top: '50%',
+                                        transform: 'translateY(-50%)',
+                                        background: 'none', border: 'none', cursor: 'pointer',
+                                        color: 'var(--text-muted)', fontSize: 16, lineHeight: 1, padding: 2
+                                    }}
+                                    title="Clear"
+                                >✕</button>
+                            )}
+                        </div>
                         {nameSearch && (
-                            <button
-                                onClick={() => setNameSearch('')}
-                                style={{
-                                    position: 'absolute', right: 10, top: '50%',
-                                    transform: 'translateY(-50%)',
-                                    background: 'none', border: 'none', cursor: 'pointer',
-                                    color: 'var(--text-muted)', fontSize: 16, lineHeight: 1, padding: 2
-                                }}
-                                title="Clear"
-                            >✕</button>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+                                Showing {displayRecords.length} of {records.length} records matching "{nameSearch}"
+                            </div>
                         )}
                     </div>
-                    {nameSearch && (
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
-                            Showing {displayRecords.length} of {records.length} records matching "{nameSearch}"
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, alignItems: 'end' }}>
+
+                        {/* Employee Dropdown */}
+                        <div className="form-group" style={{ marginBottom: 0 }}>
+                            <label className="form-label" style={{ fontSize: 13.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+                                <User size={14} /> Employee
+                            </label>
+                            <select
+                                className="form-control"
+                                value={filter.employeeId}
+                                onChange={e => setFilter(f => ({ ...f, employeeId: e.target.value }))}
+                            >
+                                <option value="">All Employees</option>
+                                {employees.map(emp => (
+                                    <option key={emp.id} value={emp.id}>
+                                        {emp.name}{emp.employeeId ? ` (${emp.employeeId})` : emp.employee_id ? ` (${emp.employee_id})` : ''}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
-                    )}
+
+                        <div className="form-group" style={{ marginBottom: 0 }}>
+                            <label className="form-label" style={{ fontSize: 13.5, fontWeight: 700 }}>Status</label>
+                            <select className="form-control" value={filter.status} onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
+                                <option value="">All Statuses</option>
+                                <option value="pending_manager">Pending Manager</option>
+                                <option value="pending_hr">Pending HR</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <div className="form-group" style={{ marginBottom: 0 }}>
+                            <label className="form-label" style={{ fontSize: 13.5, fontWeight: 700 }}>Start Date</label>
+                            <input type="date" className="form-control" value={filter.startDate} onChange={e => setFilter(f => ({ ...f, startDate: e.target.value }))} />
+                        </div>
+                        <div className="form-group" style={{ marginBottom: 0 }}>
+                            <label className="form-label" style={{ fontSize: 13.5, fontWeight: 700 }}>End Date</label>
+                            <input type="date" className="form-control" value={filter.endDate} onChange={e => setFilter(f => ({ ...f, endDate: e.target.value }))} />
+                        </div>
+                        <button className="btn btn-primary" onClick={fetchRecords} style={{ height: 42 }}>
+                            <Search size={18} style={{ marginRight: 8 }} /> Filter
+                        </button>
+                    </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, alignItems: 'end' }}>
-
-                    {/* Employee Dropdown */}
-                    <div className="form-group" style={{ marginBottom: 0 }}>
-                        <label className="form-label" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 5 }}>
-                            <User size={13} /> Employee
-                        </label>
-                        <select
-                            className="form-control"
-                            value={filter.employeeId}
-                            onChange={e => setFilter(f => ({ ...f, employeeId: e.target.value }))}
-                        >
-                            <option value="">All Employees</option>
-                            {employees.map(emp => (
-                                <option key={emp.id} value={emp.id}>
-                                    {emp.name}{emp.employeeId ? ` (${emp.employeeId})` : emp.employee_id ? ` (${emp.employee_id})` : ''}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="form-group" style={{ marginBottom: 0 }}>
-                        <label className="form-label" style={{ fontSize: 12 }}>Status</label>
-                        <select className="form-control" value={filter.status} onChange={e => setFilter(f => ({ ...f, status: e.target.value }))}>
-                            <option value="">All Statuses</option>
-                            <option value="pending_manager">Pending Manager</option>
-                            <option value="pending_hr">Pending HR</option>
-                            <option value="approved">Approved</option>
-                            <option value="rejected">Rejected</option>
-                        </select>
-                    </div>
-                    <div className="form-group" style={{ marginBottom: 0 }}>
-                        <label className="form-label" style={{ fontSize: 12 }}>Start Date</label>
-                        <input type="date" className="form-control" value={filter.startDate} onChange={e => setFilter(f => ({ ...f, startDate: e.target.value }))} />
-                    </div>
-                    <div className="form-group" style={{ marginBottom: 0 }}>
-                        <label className="form-label" style={{ fontSize: 12 }}>End Date</label>
-                        <input type="date" className="form-control" value={filter.endDate} onChange={e => setFilter(f => ({ ...f, endDate: e.target.value }))} />
-                    </div>
-                    <button className="btn btn-primary" onClick={fetchRecords} style={{ height: 42 }}>
-                        <Search size={18} style={{ marginRight: 8 }} /> Filter
-                    </button>
-                </div>
-            </div>
-
-            <div className="card">
                 <div className="table-container">
                     {displayRecords.length === 0 ? (
                         <div className="empty-state" style={{ padding: 48 }}>

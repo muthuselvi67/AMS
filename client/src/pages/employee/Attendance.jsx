@@ -526,16 +526,16 @@ const Attendance = () => {
                                         <tr><td colSpan={5} style={{ textAlign: 'center', padding: 36, color: 'var(--text-muted)' }}>No records yet</td></tr>
                                     ) : history.slice(0, 12).map((h, idx) => (
                                         <tr key={h.id} className="att-log-row" style={{ animationDelay: `${0.08 + idx * 0.035}s` }}>
-                                            <td style={{ fontSize: 13, fontWeight: 600 }}>{fmtShort(h.date)}</td>
+                                            <td className="att-log-date-cell">{fmtShort(h.date)}</td>
                                             <td>
-                                                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--secondary)' }}>{fmtTime(h.check_in_time)}</div>
-                                                <div style={{ fontSize: 11, color: 'var(--danger)' }}>{h.check_out_time ? fmtTime(h.check_out_time) : '--:--'}</div>
+                                                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--secondary)', whiteSpace: 'nowrap' }}>{fmtTime(h.check_in_time)}</div>
+                                                <div style={{ fontSize: 11, color: 'var(--danger)', whiteSpace: 'nowrap' }}>{h.check_out_time ? fmtTime(h.check_out_time) : '--:--'}</div>
                                             </td>
                                             <td>
                                                 {h.work_from_home ? (
-                                                    <span style={{ fontSize: 11, fontWeight: 700, background: '#EDE9FE', color: '#7C3AED', padding: '2px 8px', borderRadius: 20 }}>Work From Home</span>
+                                                    <span className="att-type-badge att-type-wfh">Work From Home</span>
                                                 ) : (
-                                                    <span style={{ fontSize: 11, fontWeight: 700, background: '#E6FDF4', color: '#059669', padding: '2px 8px', borderRadius: 20 }}>Office</span>
+                                                    <span className="att-type-badge att-type-office">Office</span>
                                                 )}
                                             </td>
                                             <td style={{ maxWidth: 220 }}>
@@ -603,7 +603,7 @@ const Attendance = () => {
                                                                         if (!e.target.dataset.error) {
                                                                             e.target.dataset.error = "true";
                                                                             e.target.style.display = 'none';
-                                                                            e.target.insertAdjacentHTML('afterend', '<div style="display:flex;align-items:center;justify-content:center;height:100%;background:#F3F4F6;color:#9CA3AF;font-size:10px">N/A</div>');
+                                                                            e.target.insertAdjacentHTML('afterend', '<div style="display:flex;align-items:center;justify-content:center;height:100%;background:var(--bg-light);color:var(--text-muted);font-size:10px;font-weight:600">N/A</div>');
                                                                         }
                                                                     }}
                                                                 />
@@ -635,7 +635,7 @@ const Attendance = () => {
                                                                         if (!e.target.dataset.error) {
                                                                             e.target.dataset.error = "true";
                                                                             e.target.style.display = 'none';
-                                                                            e.target.insertAdjacentHTML('afterend', '<div style="display:flex;align-items:center;justify-content:center;height:100%;background:#F3F4F6;color:#9CA3AF;font-size:10px">N/A</div>');
+                                                                            e.target.insertAdjacentHTML('afterend', '<div style="display:flex;align-items:center;justify-content:center;height:100%;background:var(--bg-light);color:var(--text-muted);font-size:10px;font-weight:600">N/A</div>');
                                                                         }
                                                                     }}
                                                                 />

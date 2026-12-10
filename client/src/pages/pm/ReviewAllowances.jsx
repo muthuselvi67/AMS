@@ -437,24 +437,22 @@ const ReviewAllowances = () => {
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="form-actions" style={{ marginTop: 18 }}>
+                        <div className="rev-modal-actions">
                             <button
                                 type="button"
-                                className="btn btn-danger"
-                                style={{ flex: 1, justifyContent: 'center' }}
+                                className="rev-modal-btn rev-modal-reject"
                                 onClick={() => handleReview(selectedRequest.id, 'rejected')}
                                 disabled={submitting}
                             >
-                                <X size={15} /> Reject
+                                <X size={15} strokeWidth={2.5} /> Reject
                             </button>
                             <button
                                 type="button"
-                                className="btn btn-success"
-                                style={{ flex: 1, justifyContent: 'center' }}
+                                className="rev-modal-btn rev-modal-approve"
                                 onClick={() => handleReview(selectedRequest.id, 'approved')}
                                 disabled={submitting}
                             >
-                                <Check size={15} /> {isPM ? 'Forward to HR' : 'Approve'}
+                                <Check size={15} strokeWidth={2.5} /> {isPM ? 'Forward to HR' : 'Approve'}
                             </button>
                         </div>
                     </div>

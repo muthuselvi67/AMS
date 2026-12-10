@@ -101,6 +101,11 @@ const ApplyLeave = () => {
         if (form.startDate && form.endDate && form.startDate > form.endDate) e.endDate = 'End date must be after start date';
         if (!form.reason.trim()) e.reason = 'Please provide a reason';
         if (form.reason.trim().length < 10) e.reason = 'Reason must be at least 10 characters';
+        if (form.handoverAssignees.length === 0) {
+            e.handover = 'Please select at least one colleague for task handover';
+        } else if (form.handoverAssignees.some(a => !a.task || !a.task.trim())) {
+            e.handover = 'Please describe the handover task for each selected colleague';
+        }
         setErrors(e);
         return Object.keys(e).length === 0;
     };
@@ -164,99 +169,100 @@ const ApplyLeave = () => {
             </div>
 
             <div className="apply-leave-content">
-                {/* Header */}
-                <div className="al-header">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                        <div className="profile-header-badge" aria-hidden="true">
-                            <CalendarDays size={22} />
+                {/* Unified Header + Summary Card */}
+                <div className="emp-summary-card emp-unified-hero-card al-hero-unified">
+                    <div className="al-header al-header-inline">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                            <div className="profile-header-badge" aria-hidden="true">
+                                <CalendarDays size={22} />
+                            </div>
+                            <div className="al-title-area">
+                                <h1>Apply for Leave</h1>
+                                <p>Submit your leave request quickly and track approval status with ease.</p>
+                            </div>
                         </div>
-                        <div className="al-title-area">
-                            <h1>Apply for Leave</h1>
-                            <p>Submit your leave request quickly and track approval status with ease.</p>
+                        <div className="meeting-header-pill">
+                            <span className="meeting-live-dot" aria-hidden="true" />
+                            <span>{stats.available} Days Available</span>
                         </div>
                     </div>
-                    <div className="meeting-header-pill">
-                        <span className="meeting-live-dot" aria-hidden="true" />
-                        <span>{stats.available} Days Available</span>
+
+                    {/* Summary Metrics Row */}
+                    <div className="al-summary-grid al-summary-inline">
+                        <button
+                            type="button"
+                            className="al-summary-card al-summary-clickable al-box-orange"
+                            onClick={() => document.getElementById('select-leave-type')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                            title="Choose a leave type below"
+                        >
+                            <div className="al-summary-icon" style={{ background: 'var(--warning-light)', color: 'var(--warning)' }}>
+                                <CalendarRange size={24} />
+                            </div>
+                            <div className="al-summary-info">
+                                <h4>Available Leave</h4>
+                                <p>{stats.available} Days</p>
+                            </div>
+                        </button>
+                        <button
+                            type="button"
+                            className="al-summary-card al-summary-clickable al-box-rose"
+                            onClick={() => navigate('/employee/leave-status', { state: { filter: 'pending_manager' } })}
+                            title="View pending leave requests"
+                        >
+                            <div className="al-summary-icon" style={{ background: 'var(--danger-light)', color: 'var(--danger)' }}>
+                                <Clock size={24} />
+                            </div>
+                            <div className="al-summary-info">
+                                <h4>Pending Requests</h4>
+                                <p>{stats.pending}</p>
+                            </div>
+                        </button>
+                        <button
+                            type="button"
+                            className="al-summary-card al-summary-clickable al-box-emerald"
+                            onClick={() => navigate('/employee/leave-history', { state: { filter: 'approved' } })}
+                            title="View approved leaves"
+                        >
+                            <div className="al-summary-icon" style={{ background: 'var(--success-light)', color: 'var(--success)' }}>
+                                <CheckSquare size={24} />
+                            </div>
+                            <div className="al-summary-info">
+                                <h4>Approved Leaves</h4>
+                                <p>{stats.approved}</p>
+                            </div>
+                        </button>
+                        <button
+                            type="button"
+                            className="al-summary-card al-summary-clickable al-box-violet"
+                            onClick={() => navigate('/employee/leave-history', { state: { filter: 'all' } })}
+                            title="View leave history & annual balance"
+                        >
+                            <div className="al-summary-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}>
+                                <Wallet size={24} />
+                            </div>
+                            <div className="al-summary-info">
+                                <h4>Annual Balance</h4>
+                                <p>{stats.balance} Days</p>
+                            </div>
+                        </button>
                     </div>
                 </div>
 
-                {/* Summary Cards */}
-                <div className="al-summary-grid">
-                    <button
-                        type="button"
-                        className="al-summary-card al-summary-clickable"
-                        onClick={() => document.getElementById('select-leave-type')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                        title="Choose a leave type below"
-                    >
-                        <div className="al-summary-icon" style={{ background: 'var(--warning-light)', color: 'var(--warning)' }}>
-                            <CalendarRange size={24} />
-                        </div>
-                        <div className="al-summary-info">
-                            <h4>Available Leave</h4>
-                            <p>{stats.available} Days</p>
-                        </div>
-                    </button>
-                    <button
-                        type="button"
-                        className="al-summary-card al-summary-clickable"
-                        onClick={() => navigate('/employee/leave-status', { state: { filter: 'pending_manager' } })}
-                        title="View pending leave requests"
-                    >
-                        <div className="al-summary-icon" style={{ background: 'var(--danger-light)', color: 'var(--danger)' }}>
-                            <Clock size={24} />
-                        </div>
-                        <div className="al-summary-info">
-                            <h4>Pending Requests</h4>
-                            <p>{stats.pending}</p>
-                        </div>
-                    </button>
-                    <button
-                        type="button"
-                        className="al-summary-card al-summary-clickable"
-                        onClick={() => navigate('/employee/leave-history', { state: { filter: 'approved' } })}
-                        title="View approved leaves"
-                    >
-                        <div className="al-summary-icon" style={{ background: 'var(--success-light)', color: 'var(--success)' }}>
-                            <CheckSquare size={24} />
-                        </div>
-                        <div className="al-summary-info">
-                            <h4>Approved Leaves</h4>
-                            <p>{stats.approved}</p>
-                        </div>
-                    </button>
-                    <button
-                        type="button"
-                        className="al-summary-card al-summary-clickable"
-                        onClick={() => navigate('/employee/leave-history', { state: { filter: 'all' } })}
-                        title="View leave history & annual balance"
-                    >
-                        <div className="al-summary-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}>
-                            <Wallet size={24} />
-                        </div>
-                        <div className="al-summary-info">
-                            <h4>Annual Balance</h4>
-                            <p>{stats.balance} Days</p>
-                        </div>
-                    </button>
-                </div>
-
-                {/* Main Form Card */}
-                <div className="al-form-card" id="select-leave-type">
-                    <form onSubmit={handleSubmit}>
-
-                        {/* 1. Leave Type */}
+                        {/* 1. Leave Type Card */}
+                <form onSubmit={handleSubmit} className="al-sections-stack">
+                    <div className="al-form-card al-section-card" id="select-leave-type" style={{ animationDelay: '0.06s' }}>
                         <div className="al-section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 <FileText size={18} color="#7c3aed" /> Select Leave Type
                             </span>
                         </div>
 
-                        <div className="al-leave-types">
-                            {leaveTypes.map(lt => (
+                        <div className="al-leave-types" style={{ marginBottom: 0 }}>
+                            {leaveTypes.map((lt, idx) => (
                                 <div
                                     key={lt.id}
                                     className={`al-type-card ${form.leaveType === lt.id ? 'active' : ''}`}
+                                    style={{ animationDelay: `${0.08 + Math.min(idx * 0.04, 0.36)}s`, '--lt-color': lt.color || '#7c3aed' }}
                                     onClick={() => setForm(f => ({ ...f, leaveType: lt.id }))}
                                 >
                                     <div className="al-type-icon" style={{ background: `${lt.color}20` }}>
@@ -266,12 +272,19 @@ const ApplyLeave = () => {
                                         <h5>{lt.name}</h5>
                                         <p>{lt.defaultDays} days/year</p>
                                     </div>
+                                    {form.leaveType === lt.id && (
+                                        <span className="al-type-selected-dot" aria-hidden="true">
+                                            <CheckSquare size={14} />
+                                        </span>
+                                    )}
                                 </div>
                             ))}
                         </div>
-                        {errors.leaveType && <div className="al-error-text" style={{ marginTop: '-20px', marginBottom: '24px' }}>{errors.leaveType}</div>}
+                        {errors.leaveType && <div className="al-error-text" style={{ marginTop: '14px' }}>{errors.leaveType}</div>}
+                    </div>
 
-                        {/* 2. Duration & Dates */}
+                    {/* 2 & 3. Duration & Dates + Leave Details Card */}
+                    <div className="al-form-card al-section-card" style={{ animationDelay: '0.12s' }}>
                         <div className="al-section-title">
                             <CalendarRange size={18} color="#7c3aed" /> Duration & Dates
                         </div>
@@ -285,7 +298,7 @@ const ApplyLeave = () => {
                             <span>Half Day Leave (0.5 days)</span>
                         </label>
 
-                        <div className="al-form-row">
+                        <div className="al-form-row" style={{ marginBottom: numDays > 0 ? '20px' : 0 }}>
                             <div className="al-input-group">
                                 <label className="required">Start Date</label>
                                 <div className="al-input-wrapper">
@@ -319,7 +332,7 @@ const ApplyLeave = () => {
                         </div>
 
                         {numDays > 0 && (
-                            <div style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', borderRadius: '12px', padding: '14px 20px', marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div className="al-days-banner" style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', borderRadius: '12px', padding: '14px 20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                                 <span style={{ fontSize: '20px' }}>💡</span>
                                 <span style={{ fontSize: '14.5px', color: '#4c1d95' }}>
                                     You are applying for <strong>{numDays} {numDays === 1 ? 'day' : 'days'}</strong> of {selectedType?.name || 'leave'}.
@@ -327,33 +340,36 @@ const ApplyLeave = () => {
                             </div>
                         )}
 
-                        {/* 3. Reason */}
-                        <div className="al-section-title" style={{ marginTop: '32px' }}>
-                            <FileText size={18} color="#7c3aed" /> Leave Details
-                        </div>
-                        <div className="al-input-group" style={{ marginBottom: '32px' }}>
-                            <label className="required">Reason for Leave</label>
-                            <textarea
-                                className={`al-input ${errors.reason ? 'error' : ''}`}
-                                rows={4}
-                                placeholder="Please describe the reason for your leave (at least 10 characters)..."
-                                value={form.reason}
-                                onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}
-                                style={{ paddingLeft: '16px', resize: 'vertical' }}
-                            />
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
-                                {errors.reason ? <span className="al-error-text">{errors.reason}</span> : <span />}
-                                <span style={{ fontSize: '12px', color: '#94a3b8' }}>{form.reason.length} chars</span>
+                        <div className="al-card-subsection">
+                            <div className="al-section-title">
+                                <FileText size={18} color="#7c3aed" /> Leave Details
+                            </div>
+                            <div className="al-input-group" style={{ marginBottom: 0 }}>
+                                <label className="required">Reason for Leave</label>
+                                <textarea
+                                    className={`al-input ${errors.reason ? 'error' : ''}`}
+                                    rows={4}
+                                    placeholder="Please describe the reason for your leave (at least 10 characters)..."
+                                    value={form.reason}
+                                    onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}
+                                    style={{ paddingLeft: '16px', resize: 'vertical' }}
+                                />
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px' }}>
+                                    {errors.reason ? <span className="al-error-text">{errors.reason}</span> : <span />}
+                                    <span style={{ fontSize: '12px', color: '#94a3b8' }}>{form.reason.length} chars</span>
+                                </div>
                             </div>
                         </div>
+                    </div>
 
-                        {/* 4. Task Handover */}
+                    {/* 4. Task Handover & Submit Card */}
+                    <div className="al-form-card al-section-card" style={{ animationDelay: '0.24s' }}>
                         <div className="al-section-title">
-                            <User size={18} color="#7c3aed" /> Task Handover (Optional)
+                            <User size={18} color="#7c3aed" /> Task Handover <span style={{ color: '#ef4444' }}>*</span>
                         </div>
-                        <p style={{ fontSize: '13px', color: '#64748b', marginBottom: '16px' }}>Assign tasks to your colleagues while you are away.</p>
+                        <p style={{ fontSize: '13px', color: '#64748b', marginBottom: '16px' }}>Assign tasks to at least one colleague while you are away.</p>
 
-                        <div className="al-handover-box">
+                        <div className={`al-handover-box ${errors.handover ? 'error' : ''}`}>
                             <div className="al-handover-search">
                                 <Search className="icon" size={16} />
                                 <input
@@ -377,6 +393,7 @@ const ApplyLeave = () => {
                                                 <div
                                                     className={`al-handover-item ${isSelected ? 'selected' : ''}`}
                                                     onClick={() => {
+                                                        setErrors(prev => ({ ...prev, handover: undefined }));
                                                         if (isSelected) {
                                                             setForm(f => ({ ...f, handoverAssignees: f.handoverAssignees.filter(a => a.id !== u.id) }));
                                                         } else {
@@ -401,11 +418,12 @@ const ApplyLeave = () => {
                                                     <div className="al-h-task-input">
                                                         <textarea
                                                             rows={2}
-                                                            placeholder={`Describe the task(s) for ${u.name}...`}
+                                                            placeholder={`Describe the task(s) for ${u.name} (required)...`}
                                                             value={assignee.task}
                                                             onClick={e => e.stopPropagation()}
                                                             onChange={e => {
                                                                 const val = e.target.value;
+                                                                setErrors(prev => ({ ...prev, handover: undefined }));
                                                                 setForm(f => ({ ...f, handoverAssignees: f.handoverAssignees.map(a => a.id === u.id ? { ...a, task: val } : a) }));
                                                             }}
                                                         />
@@ -417,6 +435,7 @@ const ApplyLeave = () => {
                                 )}
                             </div>
                         </div>
+                        {errors.handover && <div className="al-error-text" style={{ marginTop: '10px' }}>{errors.handover}</div>}
                         {form.handoverAssignees.length > 0 && (
                             <div style={{ marginTop: '12px', fontSize: '13px', color: '#6366f1', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <CheckSquare size={14} /> {form.handoverAssignees.length} colleague(s) selected for task handover
@@ -428,15 +447,15 @@ const ApplyLeave = () => {
                             <button type="button" className="al-btn al-btn-secondary" onClick={() => navigate('/employee/dashboard')}>
                                 Cancel
                             </button>
-                            <button type="button" className="al-btn al-btn-secondary" onClick={() => setForm({ leaveType: '', startDate: initialDate, endDate: initialDate, reason: '', isHalfDay: false, handoverAssignees: [] })}>
+                            <button type="button" className="al-btn al-btn-secondary" onClick={() => { setForm({ leaveType: '', startDate: initialDate, endDate: initialDate, reason: '', isHalfDay: false, handoverAssignees: [] }); setErrors({}); }}>
                                 Reset
                             </button>
                             <button type="submit" className="al-btn al-btn-primary" disabled={submitting}>
                                 {submitting ? 'Submitting...' : <><Send size={18} /> Submit Request</>}
                             </button>
                         </div>
-                    </form>
-                </div>
+                    </div>
+                </form>
             </div>
 
             {showAddTypeModal && createPortal(

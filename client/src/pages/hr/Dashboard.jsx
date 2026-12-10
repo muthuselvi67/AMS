@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import DashboardCalendar from '../../components/ui/DashboardCalendar';
 import SelfieCapture from '../../components/ui/SelfieCapture';
+import { getDistinctPostEmoji } from '../../utils/announcementEmoji';
 
 const HRDashboard = () => {
     const { user } = useAuth();
@@ -341,122 +342,151 @@ const HRDashboard = () => {
     const isLate = todayRecord?.status === 'late';
     const todayFormatted = currentTime.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+    const rolePrefix = user?.role?.toLowerCase() === 'admin' ? 'admin' : 'hr';
+
+    const clickableProps = (onActivate, title) => ({
+        role: 'button',
+        tabIndex: 0,
+        title,
+        onClick: onActivate,
+        onKeyDown: (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onActivate();
+            }
+        }
+    });
+
     return (
         <div className="emp-dashboard-container fade-in">
-            {/* Page header */}
-            <div className="emp-dash-header">
-                <div>
-                    <h1 className="emp-dash-title"><span className="meeting-header-title">Welcome, {(user?.name || 'User').split(' ')[0]}!</span> <span className="emp-dash-wave" role="img" aria-label="wave">👋</span></h1>
-                    <p className="emp-dash-subtitle">Here's your attendance summary for today.</p>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-                    <button
-                        onClick={handleQuickAttendance}
-                        style={{
-                            display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
-                            fontSize: '13px', fontWeight: 600, border: 'none', borderRadius: '8px',
-                            background: todayRecord?.checkIn?.time && !todayRecord?.checkOut?.time ? '#EF4444' : '#10B981',
-                            color: '#fff', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap'
-                        }}
-                        onMouseOver={e => { e.currentTarget.style.opacity = 0.9; }}
-                        onMouseOut={e => { e.currentTarget.style.opacity = 1; }}
-                    >
-                        {todayRecord?.checkIn?.time && !todayRecord?.checkOut?.time ? 'Check Out' : 'Check In'}
-                    </button>
-                    <button
-                        onClick={() => navigate(user?.role?.toLowerCase() === 'employee' ? '/employee/attendance' : `/${user?.role?.toLowerCase() || 'hr'}/attendance`)}
-                        style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px', fontSize: '13px', fontWeight: 600, border: '1px solid var(--primary)', borderRadius: '8px', background: 'var(--bg-white)', color: 'var(--primary)', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}
-                        onMouseOver={e => { e.currentTarget.style.background = 'var(--bg-light)'; }}
-                        onMouseOut={e => { e.currentTarget.style.background = 'var(--bg-white)'; }}
-                    >
-                        <Clock size={16} />
-                        {user?.role?.toLowerCase() === 'employee' ? 'Add Attendance' : 'View Team Attendance'}
-                    </button>
-                    <div className="emp-dash-date-badge">
-                        <Calendar size={15} />
-                        <span>{todayFormatted}</span>
+            {/* Unified Welcome Header + Today's Summary Card */}
+            <div className="emp-summary-card emp-unified-hero-card">
+                <div className="emp-dash-header emp-dash-header-inline">
+                    <div>
+                        <h1 className="emp-dash-title"><span className="meeting-header-title">Welcome, {(user?.name || 'User').split(' ')[0]}!</span> <span className="emp-dash-wave" role="img" aria-label="wave">👋</span></h1>
+                        <p className="emp-dash-subtitle">Here's your attendance summary for today.</p>
                     </div>
-                </div>
-            </div>
-
-            {/* Metrics Cards */}
-            <div className="emp-metrics-grid">
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-blue">
-                        <LogIn size={20} color="#3B82F6" />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Check-In Time</span>
-                        <div className="emp-metric-value">{checkInText}</div>
-                        <span className="emp-metric-subtext color-blue">Today</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+                        <button
+                            onClick={handleQuickAttendance}
+                            style={{
+                                display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
+                                fontSize: '13px', fontWeight: 600, border: 'none', borderRadius: '8px',
+                                background: todayRecord?.checkIn?.time && !todayRecord?.checkOut?.time ? '#EF4444' : '#10B981',
+                                color: '#fff', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap'
+                            }}
+                            onMouseOver={e => { e.currentTarget.style.opacity = 0.9; }}
+                            onMouseOut={e => { e.currentTarget.style.opacity = 1; }}
+                        >
+                            {todayRecord?.checkIn?.time && !todayRecord?.checkOut?.time ? 'Check Out' : 'Check In'}
+                        </button>
+                        <div className="emp-dash-date-badge emp-clickable-box" {...clickableProps(() => navigate(`/${rolePrefix}/holidays`), 'View Holiday Calendar')}>
+                            <Calendar size={15} />
+                            <span>{todayFormatted}</span>
+                        </div>
                     </div>
                 </div>
 
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-green">
-                        <Clock size={20} color="#10B981" />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Current Time</span>
-                        <div className="emp-metric-value">{formatClock(currentTime)}</div>
-                        <span className="emp-metric-subtext color-green">{currentTime.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-                    </div>
+                {/* 6 metrics grid */}
+                <div className="emp-summary-metrics">
+                    {[
+                        {
+                            key: 'checkin',
+                            label: 'Check-In Time',
+                            value: checkInText,
+                            subtext: 'Today',
+                            iconBg: 'bg-blue',
+                            colorClass: 'color-blue',
+                            icon: <LogIn size={20} color="#3B82F6" />,
+                            route: `/${rolePrefix}/my-attendance`,
+                            title: 'Go to My Attendance',
+                        },
+                        {
+                            key: 'clock',
+                            label: 'Current Time',
+                            value: formatClock(currentTime),
+                            subtext: currentTime.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+                            iconBg: 'bg-green',
+                            colorClass: 'color-green',
+                            icon: <Clock size={20} color="#10B981" />,
+                            route: `/${rolePrefix}/my-attendance`,
+                            title: 'Go to My Attendance',
+                        },
+                        {
+                            key: 'worked',
+                            label: 'Hours Worked',
+                            value: `${String(hoursWorked).padStart(2, '0')}:${String(minsWorked).padStart(2, '0')}`,
+                            subtext: `${hoursWorked} Hour ${minsWorked} Minutes`,
+                            iconBg: 'bg-purple',
+                            colorClass: 'color-purple',
+                            icon: <Hourglass size={20} color="#8B5CF6" />,
+                            route: `/${rolePrefix}/timesheets`,
+                            title: 'Go to Timesheets',
+                        },
+                        {
+                            key: 'remaining',
+                            label: 'Hours Remaining',
+                            value: `${String(remHrs).padStart(2, '0')}:${String(remMins).padStart(2, '0')}`,
+                            subtext: `${remHrs} Hours ${remMins} Minutes`,
+                            iconBg: 'bg-orange',
+                            colorClass: 'color-orange',
+                            icon: <Hourglass size={20} color="#F59E0B" style={{ transform: 'rotate(180deg)' }} />,
+                            route: `/${rolePrefix}/timesheets`,
+                            title: 'Go to Timesheets',
+                        },
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            value: statusText,
+                            subtext: isLate ? 'Late Arrival' : (todayRecord ? 'On Time' : 'Not Checked In'),
+                            iconBg: 'bg-emerald',
+                            colorClass: 'color-emerald',
+                            icon: <UserCheck size={20} color="#059669" />,
+                            route: isLate || !todayRecord ? `/${rolePrefix}/regularization` : `/${rolePrefix}/my-attendance`,
+                            title: isLate || !todayRecord ? 'Go to Regularization' : 'Go to My Attendance',
+                            compactValue: true,
+                        },
+                        {
+                            key: 'location',
+                            label: 'Work Location',
+                            value: locationText,
+                            subtext: todayRecord?.is_wfh || todayRecord?.work_from_home ? 'Remote Work' : 'Onsite',
+                            iconBg: 'bg-pink',
+                            colorClass: 'color-pink',
+                            icon: <MapPin size={20} color="#EC4899" />,
+                            route: `/${rolePrefix}/wfh-policy`,
+                            title: 'View WFH Policy',
+                            compactValue: true,
+                        },
+                    ].map((m, idx) => (
+                        <div
+                            key={m.key}
+                            className={`emp-summary-item emp-summary-box ${m.colorClass}`}
+                            style={{ animationDelay: `${0.04 + idx * 0.045}s` }}
+                            {...clickableProps(() => navigate(m.route), m.title)}
+                        >
+                            <div className={`emp-metric-icon ${m.iconBg}`}>
+                                {m.icon}
+                            </div>
+                            <div className="emp-metric-info">
+                                <span className="emp-metric-label">{m.label}</span>
+                                <div className="emp-metric-value" style={m.compactValue ? { fontSize: '18px' } : undefined}>{m.value}</div>
+                                <span className={`emp-metric-subtext ${m.colorClass}`}>{m.subtext}</span>
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-purple">
-                        <Hourglass size={20} color="#8B5CF6" />
+                {/* Integrated Work Progress Bar */}
+                <div className="emp-summary-progress" {...clickableProps(() => navigate(`/${rolePrefix}/timesheets`), 'View Timesheets')}>
+                    <span className="emp-progress-title">Work Progress</span>
+                    <div className="emp-progress-track">
+                        <div className="emp-progress-fill" style={{ width: `${workPercent}%` }}>
+                            <div className="emp-progress-tooltip">{workPercent}%</div>
+                        </div>
                     </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Hours Worked</span>
-                        <div className="emp-metric-value">{String(hoursWorked).padStart(2, '0')}:{String(minsWorked).padStart(2, '0')}</div>
-                        <span className="emp-metric-subtext color-purple">{hoursWorked} Hour {minsWorked} Minutes</span>
-                    </div>
+                    <span className="emp-progress-text">{Math.floor(totalFractionalHours)} of 9 Hours Completed</span>
                 </div>
-
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-orange">
-                        <Hourglass size={20} color="#F59E0B" style={{ transform: 'rotate(180deg)' }} />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Hours Remaining</span>
-                        <div className="emp-metric-value">{String(remHrs).padStart(2, '0')}:{String(remMins).padStart(2, '0')}</div>
-                        <span className="emp-metric-subtext color-orange">{remHrs} Hours {remMins} Minutes</span>
-                    </div>
-                </div>
-
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-emerald">
-                        <UserCheck size={20} color="#059669" />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Status</span>
-                        <div className="emp-metric-value" style={{ fontSize: '18px' }}>{statusText}</div>
-                        <span className="emp-metric-subtext color-emerald">{isLate ? 'Late Arrival' : (todayRecord ? 'On Time' : 'Not Checked In')}</span>
-                    </div>
-                </div>
-
-                <div className="emp-metric-card">
-                    <div className="emp-metric-icon bg-pink">
-                        <MapPin size={20} color="#EC4899" />
-                    </div>
-                    <div className="emp-metric-info">
-                        <span className="emp-metric-label">Work Location</span>
-                        <div className="emp-metric-value" style={{ fontSize: '18px' }}>{locationText}</div>
-                        <span className="emp-metric-subtext color-pink">{todayRecord?.is_wfh || todayRecord?.work_from_home ? 'Remote Work' : 'Onsite'}</span>
-                    </div>
-                </div>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="emp-progress-container">
-                <span className="emp-progress-title">Work Progress</span>
-                <div className="emp-progress-track">
-                    <div className="emp-progress-fill" style={{ width: `${workPercent}%` }}>
-                        <div className="emp-progress-tooltip">{workPercent}%</div>
-                    </div>
-                </div>
-                <span className="emp-progress-text">{Math.floor(totalFractionalHours)} of 9 Hours Completed</span>
             </div>
 
             {/* Bottom 2-Column Layout */}
@@ -483,26 +513,37 @@ const HRDashboard = () => {
                         </div>
 
                         <div className="emp-overview-list" style={{ flex: 1, overflowY: 'auto' }}>
-                            {announcements.filter(a => filterAnn ? a.type === filterAnn : ['announcement', 'event'].includes(a.type)).filter(a => searchAnn ? (a.title?.toLowerCase().includes(searchAnn.toLowerCase()) || a.content?.toLowerCase().includes(searchAnn.toLowerCase())) : true).slice(0, 5).length > 0 ? (
-                                announcements.filter(a => filterAnn ? a.type === filterAnn : ['announcement', 'event'].includes(a.type)).filter(a => searchAnn ? (a.title?.toLowerCase().includes(searchAnn.toLowerCase()) || a.content?.toLowerCase().includes(searchAnn.toLowerCase())) : true).slice(0, 5).map(item => (
-                                    <div key={item.id} className="emp-list-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
-                                            <Newspaper size={16} color="#3B82F6" />
-                                            <div className="emp-list-label" style={{ fontWeight: 600, color: 'var(--text-primary)', flex: 1, textTransform: 'capitalize' }}>{item.title}</div>
-                                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                                {new Date(item.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                            {(() => {
+                                const visibleAnns = announcements
+                                    .filter(a => filterAnn ? a.type === filterAnn : ['announcement', 'event'].includes(a.type))
+                                    .filter(a => searchAnn ? (a.title?.toLowerCase().includes(searchAnn.toLowerCase()) || a.content?.toLowerCase().includes(searchAnn.toLowerCase())) : true)
+                                    .slice(0, 5);
+                                if (visibleAnns.length === 0) {
+                                    return (
+                                        <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                                            No announcements right now.
+                                        </div>
+                                    );
+                                }
+                                const usedEmojis = new Set();
+                                return visibleAnns.map((item, idx) => {
+                                    const emoji = getDistinctPostEmoji(item, idx, usedEmojis);
+                                    return (
+                                        <div key={item.id} className="emp-list-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
+                                                <span style={{ fontSize: 16, lineHeight: 1, flexShrink: 0 }} aria-hidden="true">{emoji}</span>
+                                                <div className="emp-list-label" style={{ fontWeight: 600, color: 'var(--text-primary)', flex: 1, textTransform: 'capitalize' }}>{item.title}</div>
+                                                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                                    {new Date(item.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                                                </div>
+                                            </div>
+                                            <div style={{ fontSize: '13px', color: 'var(--text-secondary)', paddingLeft: '24px' }}>
+                                                {item.content}
                                             </div>
                                         </div>
-                                        <div style={{ fontSize: '13px', color: 'var(--text-secondary)', paddingLeft: '24px' }}>
-                                            {item.content}
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                                    No announcements right now.
-                                </div>
-                            )}
+                                    );
+                                });
+                            })()}
                         </div>
                     </div>
 

@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Sparkles } from 'lucide-react';
 
-const Modal = ({ isOpen, onClose, title, children, size = 'md' }) => {
+const Modal = ({ isOpen, onClose, title, children, size = 'md', hideBadge = false }) => {
     useEffect(() => {
         if (!isOpen) {
             document.body.style.overflow = '';
@@ -30,9 +30,11 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }) => {
             <div className={`modal modal-${size}`} role="dialog" aria-modal="true">
                 <div className="modal-header">
                     <div className="modal-header-left">
-                        <span className="modal-title-badge" aria-hidden="true">
-                            <Sparkles size={15} />
-                        </span>
+                        {!hideBadge && (
+                            <span className="modal-title-badge" aria-hidden="true">
+                                <Sparkles size={15} />
+                            </span>
+                        )}
                         <h3 className="modal-title">{title}</h3>
                     </div>
                     <button className="modal-close" onClick={onClose} aria-label="Close">

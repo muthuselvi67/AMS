@@ -248,12 +248,12 @@ export default function ManageWomenSafety() {
         {/* TAB 1: SAFETY CONCERN REPORTS */}
         {activeTab === 'reports' && (
           <>
-            <div style={{ padding: '14px 18px', background: 'var(--bg-light)', borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: '14px 20px', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>CATEGORY:</span>
+            <div className="ws-filter-bar">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>CATEGORY:</span>
                 <select
                   className="form-control"
-                  style={{ fontSize: '0.84rem', padding: '6px 12px', minWidth: 165, borderRadius: 10 }}
+                  style={{ fontSize: '0.82rem', padding: '5px 30px 5px 10px', width: 165, borderRadius: 10 }}
                   value={categoryFilter}
                   onChange={e => setCategoryFilter(e.target.value)}
                 >
@@ -262,7 +262,7 @@ export default function ManageWomenSafety() {
               </div>
 
               <div className="ws-status-filter-row">
-                <span style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.04em', marginRight: 2 }}>STATUS:</span>
+                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.04em', marginRight: 2 }}>STATUS:</span>
                 {['All', ...STATUS_LIST].map(st => {
                   const stColor = STATUS_COLORS[st] || '#7C3AED';
                   const isActive = statusFilter === st;

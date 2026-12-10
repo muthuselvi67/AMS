@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import DashboardCalendar from '../../components/ui/DashboardCalendar';
 import SelfieCapture from '../../components/ui/SelfieCapture';
+import { getDistinctPostEmoji } from '../../utils/announcementEmoji';
 
 const EmployeeDashboard = () => {
     const { user } = useAuth();
@@ -197,46 +198,37 @@ const EmployeeDashboard = () => {
 
     return (
         <div className="emp-dashboard-container fade-in">
-            {/* Header section */}
-            <div className="emp-dash-header">
-                <div>
-                    <h1 className="emp-dash-title"><span className="meeting-header-title">Welcome, {user?.name?.split(' ')[0]}!</span> <span className="emp-dash-wave" role="img" aria-label="wave">👋</span></h1>
-                    <p className="emp-dash-subtitle">Here's your attendance summary for today.</p>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-                    {(!todayRecord?.checkIn?.time || !todayRecord?.checkOut?.time) && (
-                        <button
-                            onClick={handleQuickAttendance}
-                            style={{
-                                display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
-                                fontSize: '13px', fontWeight: 600, border: 'none', borderRadius: '8px',
-                                background: todayRecord?.checkIn?.time ? '#EF4444' : '#10B981', // red or green
-                                color: '#fff', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap'
-                            }}
-                            onMouseOver={e => { e.currentTarget.style.opacity = 0.9; }}
-                            onMouseOut={e => { e.currentTarget.style.opacity = 1; }}
-                        >
-                            {todayRecord?.checkIn?.time ? 'Check Out' : 'Check In'}
-                        </button>
-                    )}
-                    <button
-                        onClick={() => navigate(user?.role?.toLowerCase() === 'employee' ? '/employee/attendance' : `/${user?.role?.toLowerCase() || 'employee'}/my-attendance`)}
-                        style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px', fontSize: '13px', fontWeight: 600, border: '1px solid var(--primary)', borderRadius: '8px', background: 'transparent', color: 'var(--primary)', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap' }}
-                        onMouseOver={e => { e.currentTarget.style.background = 'var(--bg-light)'; }}
-                        onMouseOut={e => { e.currentTarget.style.background = 'transparent'; }}
-                    >
-                        <Clock size={16} />
-                        {user?.role?.toLowerCase() === 'employee' ? 'Add Attendance' : 'View Attendance'}
-                    </button>
-                    <div className="emp-dash-date-badge emp-clickable-box" {...clickableProps(() => navigate('/employee/holidays'), 'View Holiday Calendar')}>
-                        <Calendar size={15} />
-                        <span>{todayFormatted}</span>
+            {/* Unified Welcome Header + Today's Summary Card */}
+            <div className="emp-summary-card emp-unified-hero-card">
+                <div className="emp-dash-header emp-dash-header-inline">
+                    <div>
+                        <h1 className="emp-dash-title"><span className="meeting-header-title">Welcome, {user?.name?.split(' ')[0]}!</span> <span className="emp-dash-wave" role="img" aria-label="wave">👋</span></h1>
+                        <p className="emp-dash-subtitle">Here's your attendance summary for today.</p>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+                        {(!todayRecord?.checkIn?.time || !todayRecord?.checkOut?.time) && (
+                            <button
+                                onClick={handleQuickAttendance}
+                                style={{
+                                    display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 18px',
+                                    fontSize: '13px', fontWeight: 600, border: 'none', borderRadius: '8px',
+                                    background: todayRecord?.checkIn?.time ? '#EF4444' : '#10B981', // red or green
+                                    color: '#fff', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap'
+                                }}
+                                onMouseOver={e => { e.currentTarget.style.opacity = 0.9; }}
+                                onMouseOut={e => { e.currentTarget.style.opacity = 1; }}
+                            >
+                                {todayRecord?.checkIn?.time ? 'Check Out' : 'Check In'}
+                            </button>
+                        )}
+                        <div className="emp-dash-date-badge emp-clickable-box" {...clickableProps(() => navigate('/employee/holidays'), 'View Holiday Calendar')}>
+                            <Calendar size={15} />
+                            <span>{todayFormatted}</span>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Unified Today's Summary Card (6 metrics + Work Progress) */}
-            <div className="emp-summary-card">
+                {/* 6 metrics grid */}
                 <div className="emp-summary-metrics">
                     {[
                         {
@@ -307,10 +299,11 @@ const EmployeeDashboard = () => {
                             title: 'View WFH Policy',
                             compactValue: true,
                         },
-                    ].map(m => (
+                    ].map((m, idx) => (
                         <div
                             key={m.key}
-                            className="emp-summary-item"
+                            className={`emp-summary-item emp-summary-box ${m.colorClass}`}
+                            style={{ animationDelay: `${0.04 + idx * 0.045}s` }}
                             {...clickableProps(() => navigate(m.route), m.title)}
                         >
                             <div className={`emp-metric-icon ${m.iconBg}`}>
@@ -348,26 +341,34 @@ const EmployeeDashboard = () => {
                         </div>
 
                         <div className="emp-overview-list" style={{ flex: 1, overflowY: 'auto' }}>
-                            {announcements.filter(a => ['announcement', 'event'].includes(a.type)).slice(0, 5).length > 0 ? (
-                                announcements.filter(a => ['announcement', 'event'].includes(a.type)).slice(0, 5).map(item => (
-                                    <div key={item.id} className="emp-list-item emp-clickable-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }} {...clickableProps(() => setSelectedAnnouncement(item), 'View announcement details')}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
-                                            <Newspaper size={16} color="#3B82F6" />
-                                            <div className="emp-list-label" style={{ fontWeight: 600, color: 'var(--text-primary)', flex: 1, textTransform: 'capitalize' }}>{item.title}</div>
-                                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                                {new Date(item.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                            {(() => {
+                                const visibleAnns = announcements.filter(a => ['announcement', 'event'].includes(a.type)).slice(0, 5);
+                                if (visibleAnns.length === 0) {
+                                    return (
+                                        <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                                            No announcements right now.
+                                        </div>
+                                    );
+                                }
+                                const usedEmojis = new Set();
+                                return visibleAnns.map((item, idx) => {
+                                    const emoji = getDistinctPostEmoji(item, idx, usedEmojis);
+                                    return (
+                                        <div key={item.id} className="emp-list-item emp-clickable-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }} {...clickableProps(() => setSelectedAnnouncement(item), 'View announcement details')}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
+                                                <span style={{ fontSize: 16, lineHeight: 1, flexShrink: 0 }} aria-hidden="true">{emoji}</span>
+                                                <div className="emp-list-label" style={{ fontWeight: 600, color: 'var(--text-primary)', flex: 1, textTransform: 'capitalize' }}>{item.title}</div>
+                                                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                                    {new Date(item.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                                                </div>
+                                            </div>
+                                            <div style={{ fontSize: '13px', color: 'var(--text-secondary)', paddingLeft: '24px' }}>
+                                                {item.content}
                                             </div>
                                         </div>
-                                        <div style={{ fontSize: '13px', color: 'var(--text-secondary)', paddingLeft: '24px' }}>
-                                            {item.content}
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                                    No announcements right now.
-                                </div>
-                            )}
+                                    );
+                                });
+                            })()}
                         </div>
                     </div>
 

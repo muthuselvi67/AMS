@@ -151,28 +151,46 @@ const Documents = () => {
 
     return (
         <div className="fade-in">
-            <div className="page-header">
-                <h1>Document Management</h1>
-                <p>Generate and manage HR letters and employee documents</p>
-            </div>
-
-            <div className="filter-bar">
-                <div className="search-input-wrapper">
-                    <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                    <input className="form-control" style={{ paddingLeft: 32 }} placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} />
+            <div className="emp-summary-card emp-unified-hero-card lh-unified-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <FileText size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                Document Management
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Generate and manage HR letters and employee documents
+                            </p>
+                        </div>
+                    </div>
                 </div>
-                <select className="form-control" value={filterEmp} onChange={e => setFilterEmp(e.target.value)}>
-                    <option value="">All Employees</option>
-                    {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
-                </select>
-                <select className="form-control" value={filterType} onChange={e => setFilterType(e.target.value)}>
-                    <option value="">All Types</option>
-                    {Object.entries(DOC_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
-                <button className="btn btn-primary btn-sm" onClick={openCreate} style={{ flexShrink: 0 }}><Plus size={14} /> Generate Document</button>
-            </div>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                <div className="directory-toolbar">
+                    <div className="directory-search-wrap" style={{ flex: '1 1 220px' }}>
+                        <Search size={16} className="directory-search-icon" />
+                        <input
+                            className="form-control directory-input"
+                            placeholder="Search..."
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <select className="form-control directory-select" value={filterEmp} onChange={e => setFilterEmp(e.target.value)}>
+                        <option value="">All Employees</option>
+                        {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+                    </select>
+                    <select className="form-control directory-select" value={filterType} onChange={e => setFilterType(e.target.value)}>
+                        <option value="">All Types</option>
+                        {Object.entries(DOC_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </select>
+                    <button type="button" className="btn btn-primary directory-search-btn" onClick={openCreate}>
+                        <Plus size={15} /> Generate Document
+                    </button>
+                </div>
+
                 <div className="table-container">
                     <table>
                         <thead>
@@ -200,7 +218,7 @@ const Documents = () => {
                                                 <span style={{ fontWeight: 600, fontSize: 13 }}>{doc.title}</span>
                                             </div>
                                         </td>
-                                        <td><span style={{ fontSize: 12, background: '#EEF2FF', color: '#4F46E5', padding: '2px 8px', borderRadius: 6 }}>{DOC_TYPES[doc.type] || doc.type}</span></td>
+                                        <td><span className="doc-type-pill">{DOC_TYPES[doc.type] || doc.type}</span></td>
                                         <td>
                                             <div style={{ fontWeight: 500, fontSize: 13 }}>{doc.employee?.name}</div>
                                             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{doc.employee?.department}</div>

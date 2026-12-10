@@ -104,61 +104,73 @@ const HRHelpDesk = () => {
 
     return (
         <div className="fade-in">
-            <div className="profile-header-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <div className="profile-header-badge" aria-hidden="true">
-                        <LifeBuoy size={21} />
-                    </div>
-                    <div>
-                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-                            HR HelpDesk
-                        </h1>
-                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-                            Manage and resolve employee support tickets
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            {/* Stats */}
-            <div className="stats-grid" style={{ marginBottom: 20 }}>
-                {Object.entries(STATUS_META).map(([k, v]) => {
-                    const Icon = v.icon;
-                    const count = tickets.filter(t => t.status === k).length;
-                    return (
-                        <div key={k} className="card stat-card" style={{ cursor: 'pointer' }} onClick={() => setFilterStatus(filterStatus === k ? '' : k)}>
-                            <div className="stat-icon" style={{ background: `${v.color}15`, color: v.color }}><Icon size={20} /></div>
-                            <div className="stat-value" style={{ color: v.color }}>{count}</div>
-                            <div className="stat-label">{v.label}</div>
+            <div className="emp-summary-card emp-unified-hero-card lh-unified-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <LifeBuoy size={21} />
                         </div>
-                    );
-                })}
-            </div>
-
-            <div className="directory-toolbar" style={{ marginBottom: 20 }}>
-                <div className="directory-search-wrap">
-                    <Search size={16} className="directory-search-icon" />
-                    <input
-                        className="form-control directory-input"
-                        placeholder="Search tickets..."
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                    />
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                HR HelpDesk
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Manage and resolve employee support tickets
+                            </p>
+                        </div>
+                    </div>
                 </div>
-                <select className="form-control directory-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-                    <option value="">All Status</option>
-                    {Object.entries(STATUS_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-                </select>
-                <select className="form-control directory-select" value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
-                    <option value="">All Priority</option>
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="critical">Critical</option>
-                </select>
-            </div>
 
-            <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                {/* Stats */}
+                <div className="ts-summary-metrics cols-4" style={{ padding: '8px 20px 12px' }}>
+                    {Object.entries(STATUS_META).map(([k, v], idx) => {
+                        const Icon = v.icon;
+                        const count = tickets.filter(t => t.status === k).length;
+                        const isSelected = filterStatus === k;
+                        return (
+                            <button
+                                key={k}
+                                type="button"
+                                className={`ts-stat-card hd-stat-card ${isSelected ? 'active' : ''}`}
+                                style={{ '--hd-color': v.color, animationDelay: `${0.04 + idx * 0.05}s` }}
+                                onClick={() => setFilterStatus(filterStatus === k ? '' : k)}
+                                aria-pressed={isSelected}
+                            >
+                                <div className="ts-stat-icon hd-stat-icon">
+                                    <Icon size={20} />
+                                </div>
+                                <div className="emp-metric-info">
+                                    <span className="emp-metric-label">{v.label}</span>
+                                    <div className="emp-metric-value ts-stat-value" style={{ color: v.color }}>{count}</div>
+                                </div>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div className="directory-toolbar">
+                    <div className="directory-search-wrap">
+                        <Search size={16} className="directory-search-icon" />
+                        <input
+                            className="form-control directory-input"
+                            placeholder="Search tickets..."
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <select className="form-control directory-select" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+                        <option value="">All Status</option>
+                        {Object.entries(STATUS_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                    </select>
+                    <select className="form-control directory-select" value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
+                        <option value="">All Priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+
                 <div className="table-container">
                     <table>
                         <thead>

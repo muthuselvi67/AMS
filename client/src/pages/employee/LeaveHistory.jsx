@@ -108,46 +108,56 @@ const LeaveHistory = () => {
 
     return (
         <div className="fade-in">
-            <div className="profile-header-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <div className="profile-header-badge" aria-hidden="true">
-                        <History size={21} />
-                    </div>
-                    <div>
-                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-                            Leave History
-                        </h1>
-                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-                            Track all your leave requests and their status
-                        </p>
+            <div className="emp-summary-card emp-unified-hero-card lh-unified-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <History size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                Leave History
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Track all your leave requests and their status
+                            </p>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div className="leave-filter-bar">
-                {filters.map(f => {
-                    const meta = STATUS_META[f] || { label: f, color: 'var(--text-secondary)', rgba: 'rgba(0,0,0,0.05)' };
-                    const isActive = filter === f;
-                    return (
-                        <button
-                            key={f}
-                            onClick={() => setFilter(f)}
-                            className={`btn btn-sm leave-filter-btn ${isActive ? 'active' : ''}`}
-                            style={{
-                                background: isActive ? meta.color : 'transparent',
-                                color: isActive ? '#fff' : 'var(--text-secondary)',
-                                border: `1.5px solid ${isActive ? meta.color : 'transparent'}`,
-                                fontWeight: isActive ? 700 : 600,
-                                transition: 'all 0.2s ease',
-                            }}
-                        >
-                            {statusLabels[f] || meta.label}
-                        </button>
-                    );
-                })}
-            </div>
+                <div
+                    className="leave-filter-bar"
+                    style={{
+                        marginBottom: 0,
+                        padding: '10px 20px 16px',
+                        border: 'none',
+                        borderRadius: 0,
+                        boxShadow: 'none',
+                        background: 'transparent',
+                    }}
+                >
+                    {filters.map(f => {
+                        const meta = STATUS_META[f] || { label: f, color: 'var(--text-secondary)', rgba: 'rgba(0,0,0,0.05)' };
+                        const isActive = filter === f;
+                        return (
+                            <button
+                                key={f}
+                                onClick={() => setFilter(f)}
+                                className={`btn btn-sm leave-filter-btn ${isActive ? 'active' : ''}`}
+                                style={{
+                                    background: isActive ? meta.color : 'transparent',
+                                    color: isActive ? '#fff' : 'var(--text-secondary)',
+                                    border: `1.5px solid ${isActive ? meta.color : 'transparent'}`,
+                                    fontWeight: isActive ? 700 : 600,
+                                    transition: 'all 0.2s ease',
+                                }}
+                            >
+                                {statusLabels[f] || meta.label}
+                            </button>
+                        );
+                    })}
+                </div>
 
-            <div className="card" style={{ padding: 0 }}>
                 <div className="table-container">
                     <table>
                         <thead>
@@ -163,10 +173,10 @@ const LeaveHistory = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {loading ? Array(5).fill(0).map((_, i) => <tr key={i}>{Array(isLeaveStatus ? 7 : 9).fill(0).map((_, j) => <td key={j}><div className="skeleton skeleton-text" /></td>)}</tr>) :
-                                leaves.length === 0 ? <tr><td colSpan={isLeaveStatus ? 7 : 9}><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><History size={48} /></div><h3>No leaves found</h3></div></td></tr> :
+                            {loading ? Array(5).fill(0).map((_, i) => <tr key={i}>{Array(7).fill(0).map((_, j) => <td key={j}><div className="skeleton skeleton-text" /></td>)}</tr>) :
+                                leaves.length === 0 ? <tr><td colSpan={7}><div className="empty-state" style={{ padding: '48px 20px' }}><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><History size={48} /></div><h3>No leaves found</h3></div></td></tr> :
                                     leaves.map((l, i) => (
-                                        <tr key={l.id}>
+                                        <tr key={l.id} className="att-log-row" style={{ animationDelay: `${Math.min(i * 0.035, 0.35)}s` }}>
                                             {isLeaveStatus && <td>{i + 1}</td>}
                                             <td>
                                                 <span 

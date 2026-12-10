@@ -74,56 +74,67 @@ const EmployeeHelpDesk = () => {
 
     return (
         <div className="fade-in">
-            <div className="profile-header-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <div className="profile-header-badge" aria-hidden="true">
-                        <LifeBuoy size={21} />
+            <div className="emp-summary-card emp-unified-hero-card helpdesk-unified-card">
+                <div className="profile-header-card ts-hero-header-inline lh-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <LifeBuoy size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                HR HelpDesk
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Submit your HR queries and track responses
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-                            HR HelpDesk
-                        </h1>
-                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-                            Submit your HR queries and track responses
-                        </p>
-                    </div>
+                    <button className="btn btn-primary" onClick={() => { setForm(defaultForm); setModal({ open: true }); }}>
+                        <Plus size={14} /> Raise a Ticket
+                    </button>
                 </div>
-                <button className="btn btn-primary" onClick={() => { setForm(defaultForm); setModal({ open: true }); }}>
-                    <Plus size={14} /> Raise a Ticket
-                </button>
-            </div>
 
-            {loading ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    {Array(4).fill(0).map((_, i) => <div key={i} className="card skeleton" style={{ height: 80 }} />)}
-                </div>
-            ) : tickets.length === 0 ? (
-                <div className="card"><div className="empty-state"><div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><LifeBuoy size={48} /></div><h3>No tickets yet</h3><p>Submit a ticket and HR will respond promptly</p></div></div>
-            ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    {tickets.map(ticket => {
-                        const statusMeta = STATUS_META[ticket.status] || STATUS_META.open;
-                        return (
-                            <div key={ticket.id} className="card" style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', cursor: 'pointer' }}
-                                onClick={() => { setViewModal({ open: true, ticket }); setComment(''); }}>
-                                <div style={{ flex: 1, minWidth: 200 }}>
-                                    <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>{ticket.subject}</div>
-                                    <div style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                                        <span style={{ textTransform: 'capitalize' }}>#{ticket.category}</span>
-                                        <span></span>
-                                        <span style={{ color: PRIORITY_COLORS[ticket.priority], fontWeight: 600, textTransform: 'capitalize' }}> {ticket.priority}</span>
-                                        <span></span>
-                                        <span>{new Date(ticket.createdAt).toLocaleDateString('en-IN')}</span>
-                                        <span></span>
-                                        <span><MessageCircle size={11} style={{ display: 'inline' }} /> {ticket.comments?.length || 0}</span>
+                <div className="helpdesk-unified-body">
+                    {loading ? (
+                        <div className="helpdesk-ticket-list">
+                            {Array(4).fill(0).map((_, i) => <div key={i} className="skeleton" style={{ height: 76, borderRadius: 14 }} />)}
+                        </div>
+                    ) : tickets.length === 0 ? (
+                        <div className="empty-state" style={{ padding: '48px 20px' }}>
+                            <div className="empty-state-icon" style={{ color: 'var(--text-muted)' }}><LifeBuoy size={48} /></div>
+                            <h3>No tickets yet</h3>
+                            <p>Submit a ticket and HR will respond promptly</p>
+                        </div>
+                    ) : (
+                        <div className="helpdesk-ticket-list">
+                            {tickets.map((ticket, idx) => {
+                                const statusMeta = STATUS_META[ticket.status] || STATUS_META.open;
+                                return (
+                                    <div
+                                        key={ticket.id}
+                                        className="helpdesk-ticket-item"
+                                        style={{ '--ticket-accent': statusMeta.color, animationDelay: `${idx * 0.04}s` }}
+                                        onClick={() => { setViewModal({ open: true, ticket }); setComment(''); }}
+                                    >
+                                        <div style={{ flex: 1, minWidth: 200 }}>
+                                            <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--text-primary)', marginBottom: 4 }}>{ticket.subject}</div>
+                                            <div style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                                                <span style={{ textTransform: 'capitalize' }}>#{ticket.category}</span>
+                                                <span style={{ color: PRIORITY_COLORS[ticket.priority], fontWeight: 600, textTransform: 'capitalize' }}>{ticket.priority}</span>
+                                                <span>{new Date(ticket.createdAt).toLocaleDateString('en-IN')}</span>
+                                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                                    <MessageCircle size={12} /> {ticket.comments?.length || 0}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <span className={`badge ${statusMeta.badge}`}><span className="badge-dot" />{statusMeta.label}</span>
                                     </div>
-                                </div>
-                                <span className={`badge ${statusMeta.badge}`}><span className="badge-dot" />{statusMeta.label}</span>
-                            </div>
-                        );
-                    })}
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
-            )}
+            </div>
 
             {/* Submit Ticket Modal */}
             <Modal isOpen={modal.open} onClose={() => setModal({ open: false })} title="Raise a HelpDesk Ticket" size="lg">

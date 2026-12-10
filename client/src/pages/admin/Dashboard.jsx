@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import DashboardCalendar from '../../components/ui/DashboardCalendar';
 import SelfieCapture from '../../components/ui/SelfieCapture';
+import { getDistinctPostEmoji } from '../../utils/announcementEmoji';
 
 const AdminDashboard = () => {
     const { user } = useAuth();
@@ -483,26 +484,37 @@ const AdminDashboard = () => {
                         </div>
 
                         <div className="emp-overview-list" style={{ flex: 1, overflowY: 'auto' }}>
-                            {announcements.filter(a => filterAnn ? a.type === filterAnn : ['announcement', 'event'].includes(a.type)).filter(a => searchAnn ? (a.title?.toLowerCase().includes(searchAnn.toLowerCase()) || a.content?.toLowerCase().includes(searchAnn.toLowerCase())) : true).slice(0, 5).length > 0 ? (
-                                announcements.filter(a => filterAnn ? a.type === filterAnn : ['announcement', 'event'].includes(a.type)).filter(a => searchAnn ? (a.title?.toLowerCase().includes(searchAnn.toLowerCase()) || a.content?.toLowerCase().includes(searchAnn.toLowerCase())) : true).slice(0, 5).map(item => (
-                                    <div key={item.id} className="emp-list-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
-                                            <Newspaper size={16} color="#3B82F6" />
-                                            <div className="emp-list-label" style={{ fontWeight: 600, color: 'var(--text-primary)', flex: 1, textTransform: 'capitalize' }}>{item.title}</div>
-                                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                                {new Date(item.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                            {(() => {
+                                const visibleAnns = announcements
+                                    .filter(a => filterAnn ? a.type === filterAnn : ['announcement', 'event'].includes(a.type))
+                                    .filter(a => searchAnn ? (a.title?.toLowerCase().includes(searchAnn.toLowerCase()) || a.content?.toLowerCase().includes(searchAnn.toLowerCase())) : true)
+                                    .slice(0, 5);
+                                if (visibleAnns.length === 0) {
+                                    return (
+                                        <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                                            No announcements right now.
+                                        </div>
+                                    );
+                                }
+                                const usedEmojis = new Set();
+                                return visibleAnns.map((item, idx) => {
+                                    const emoji = getDistinctPostEmoji(item, idx, usedEmojis);
+                                    return (
+                                        <div key={item.id} className="emp-list-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
+                                                <span style={{ fontSize: 16, lineHeight: 1, flexShrink: 0 }} aria-hidden="true">{emoji}</span>
+                                                <div className="emp-list-label" style={{ fontWeight: 600, color: 'var(--text-primary)', flex: 1, textTransform: 'capitalize' }}>{item.title}</div>
+                                                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                                    {new Date(item.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                                                </div>
+                                            </div>
+                                            <div style={{ fontSize: '13px', color: 'var(--text-secondary)', paddingLeft: '24px' }}>
+                                                {item.content}
                                             </div>
                                         </div>
-                                        <div style={{ fontSize: '13px', color: 'var(--text-secondary)', paddingLeft: '24px' }}>
-                                            {item.content}
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                                    No announcements right now.
-                                </div>
-                            )}
+                                    );
+                                });
+                            })()}
                         </div>
                     </div>
 

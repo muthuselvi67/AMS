@@ -204,81 +204,89 @@ export default function WomenSafety() {
 
   return (
     <div className="women-safety-container fade-in">
-      {/* Hero Header */}
-      <div className="profile-header-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div className="profile-header-badge" aria-hidden="true">
-            <ShieldAlert size={21} />
-          </div>
-          <div>
-            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-              Grievances Tracking & Workplace Concerns
-            </h1>
-            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-              Your safety and well-being at the workplace matter. If you experience or witness a workplace concern, you can confidentially report it to the appropriate authority.
-            </p>
+      {/* Unified Hero Header + Sub-Navigation Tabs + Tab Content Card */}
+      <div className="emp-summary-card emp-unified-hero-card ws-unified-card">
+        <div className="profile-header-card ts-hero-header-inline">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div className="profile-header-badge" aria-hidden="true">
+              <ShieldAlert size={21} />
+            </div>
+            <div>
+              <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                Grievances Tracking & Workplace Concerns
+              </h1>
+              <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                Your safety and well-being at the workplace matter. If you experience or witness a workplace concern, you can confidentially report it to the appropriate authority.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Sub-Navigation Tabs */}
-      <div className="leave-filter-bar" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', marginBottom: 24 }}>
-        <button
-          type="button"
-          className={`btn btn-sm leave-filter-btn ${activeTab === 'report' ? 'active' : ''}`}
+        {/* Sub-Navigation Tabs */}
+        <div
+          className="leave-filter-bar ws-tabs-bar"
           style={{
-            background: activeTab === 'report' ? '#9333EA' : 'transparent',
-            color: activeTab === 'report' ? '#fff' : 'var(--text-secondary)',
-            border: `1.5px solid ${activeTab === 'report' ? '#9333EA' : 'transparent'}`,
-            fontWeight: activeTab === 'report' ? 700 : 600,
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
           }}
-          onClick={() => setActiveTab('report')}
         >
-          <FileText size={16} /> Report a Concern
-        </button>
+          <button
+            type="button"
+            className={`btn btn-sm leave-filter-btn ${activeTab === 'report' ? 'active' : ''}`}
+            style={{
+              background: activeTab === 'report' ? '#9333EA' : 'transparent',
+              color: activeTab === 'report' ? '#fff' : 'var(--text-secondary)',
+              border: `1.5px solid ${activeTab === 'report' ? '#9333EA' : 'transparent'}`,
+              fontWeight: activeTab === 'report' ? 700 : 600,
+            }}
+            onClick={() => setActiveTab('report')}
+          >
+            <FileText size={16} /> Report a Concern
+          </button>
 
-        <button
-          type="button"
-          className={`btn btn-sm leave-filter-btn ${activeTab === 'sos' ? 'active' : ''}`}
-          style={{
-            background: activeTab === 'sos' ? '#E11D48' : 'transparent',
-            color: activeTab === 'sos' ? '#fff' : 'var(--text-secondary)',
-            border: `1.5px solid ${activeTab === 'sos' ? '#E11D48' : 'transparent'}`,
-            fontWeight: activeTab === 'sos' ? 700 : 600,
-          }}
-          onClick={() => setActiveTab('sos')}
-        >
-          <ShieldAlert size={16} /> Emergency Help
-        </button>
+          <button
+            type="button"
+            className={`btn btn-sm leave-filter-btn ${activeTab === 'sos' ? 'active' : ''}`}
+            style={{
+              background: activeTab === 'sos' ? '#E11D48' : 'transparent',
+              color: activeTab === 'sos' ? '#fff' : 'var(--text-secondary)',
+              border: `1.5px solid ${activeTab === 'sos' ? '#E11D48' : 'transparent'}`,
+              fontWeight: activeTab === 'sos' ? 700 : 600,
+            }}
+            onClick={() => setActiveTab('sos')}
+          >
+            <ShieldAlert size={16} /> Emergency Help
+          </button>
 
-        <button
-          type="button"
-          className={`btn btn-sm leave-filter-btn ${activeTab === 'my-reports' ? 'active' : ''}`}
-          style={{
-            background: activeTab === 'my-reports' ? '#4F46E5' : 'transparent',
-            color: activeTab === 'my-reports' ? '#fff' : 'var(--text-secondary)',
-            border: `1.5px solid ${activeTab === 'my-reports' ? '#4F46E5' : 'transparent'}`,
-            fontWeight: activeTab === 'my-reports' ? 700 : 600,
-          }}
-          onClick={() => setActiveTab('my-reports')}
-        >
-          <Clock size={16} /> My Reports & Track Status ({myReports.length})
-        </button>
+          <button
+            type="button"
+            className={`btn btn-sm leave-filter-btn ${activeTab === 'my-reports' ? 'active' : ''}`}
+            style={{
+              background: activeTab === 'my-reports' ? '#4F46E5' : 'transparent',
+              color: activeTab === 'my-reports' ? '#fff' : 'var(--text-secondary)',
+              border: `1.5px solid ${activeTab === 'my-reports' ? '#4F46E5' : 'transparent'}`,
+              fontWeight: activeTab === 'my-reports' ? 700 : 600,
+            }}
+            onClick={() => setActiveTab('my-reports')}
+          >
+            <Clock size={16} /> My Reports & Track Status ({myReports.length})
+          </button>
 
-        <button
-          type="button"
-          className={`btn btn-sm leave-filter-btn ${activeTab === 'contacts' ? 'active' : ''}`}
-          style={{
-            background: activeTab === 'contacts' ? '#0EA5E9' : 'transparent',
-            color: activeTab === 'contacts' ? '#fff' : 'var(--text-secondary)',
-            border: `1.5px solid ${activeTab === 'contacts' ? '#0EA5E9' : 'transparent'}`,
-            fontWeight: activeTab === 'contacts' ? 700 : 600,
-          }}
-          onClick={() => setActiveTab('contacts')}
-        >
-          <PhoneCall size={16} /> Important Contacts
-        </button>
-      </div>
+          <button
+            type="button"
+            className={`btn btn-sm leave-filter-btn ${activeTab === 'contacts' ? 'active' : ''}`}
+            style={{
+              background: activeTab === 'contacts' ? '#0EA5E9' : 'transparent',
+              color: activeTab === 'contacts' ? '#fff' : 'var(--text-secondary)',
+              border: `1.5px solid ${activeTab === 'contacts' ? '#0EA5E9' : 'transparent'}`,
+              fontWeight: activeTab === 'contacts' ? 700 : 600,
+            }}
+            onClick={() => setActiveTab('contacts')}
+          >
+            <PhoneCall size={16} /> Important Contacts
+          </button>
+        </div>
+
+        <div className="ws-unified-body">
 
       {/* ───────────────────────────────────────────────────────────── */}
       {/* 1. REPORT A CONCERN FORM                                      */}
@@ -413,12 +421,12 @@ export default function WomenSafety() {
             </div>
 
             {/* CONFIDENTIAL REPORT OPTION: YES / NO */}
-            <div style={{ background: 'var(--bg-tertiary, #F8FAFC)', border: '1px solid var(--border-color, #E2E8F0)', padding: '1rem', borderRadius: '10px' }}>
+            <div style={{ background: 'var(--bg-light, #F8FAFC)', border: '1px solid var(--border, #E2E8F0)', padding: '1rem', borderRadius: '10px', color: 'var(--text-primary)' }}>
               <label className="form-label" style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem', display: 'block' }}>
                 Confidential Report Option *
               </label>
-              <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', fontWeight: 600 }}>
+              <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', fontWeight: 600, color: 'var(--text-primary)' }}>
                   <input
                     type="radio"
                     name="confidential-radio"
@@ -427,7 +435,7 @@ export default function WomenSafety() {
                   />
                   🔒 Yes - Keep Report Strictly Confidential
                 </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', fontWeight: 600 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', fontWeight: 600, color: 'var(--text-primary)' }}>
                   <input
                     type="radio"
                     name="confidential-radio"
@@ -552,7 +560,7 @@ export default function WomenSafety() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
                 {mySosHistory.map(req => (
-                  <div key={req.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.8rem', padding: '1rem', background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRadius: '10px' }}>
+                  <div key={req.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.8rem', padding: '1rem', background: 'var(--bg-light, #F8FAFC)', border: '1px solid var(--border, #E2E8F0)', borderRadius: '10px' }}>
                     <div>
                       <strong style={{ color: '#E11D48', fontSize: '0.98rem' }}>{req.request_type}</strong> — <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>📍 {req.location}</span>
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>⏱️ Date/Time: {req.created_at}</div>
@@ -590,13 +598,13 @@ export default function WomenSafety() {
                 const statusClass = rep.status.toLowerCase().replace(/ /g, '-');
 
                 return (
-                  <div key={rep.id} style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)', borderRadius: '12px', padding: '1.2rem' }}>
+                  <div key={rep.id} style={{ background: 'var(--bg-light, #F8FAFC)', border: '1px solid var(--border, #E2E8F0)', borderRadius: '12px', padding: '1.2rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.6rem' }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                           <span className="ws-status-badge category">{rep.concern_type}</span>
                           {rep.sub_category && (
-                            <span style={{ fontSize: '0.78rem', background: '#EEF2FF', color: '#4F46E5', padding: '3px 8px', borderRadius: '6px', fontWeight: 600 }}>
+                            <span style={{ fontSize: '0.78rem', background: 'rgba(99, 102, 241, 0.14)', color: '#6366F1', padding: '3px 8px', borderRadius: '6px', fontWeight: 600 }}>
                               {rep.sub_category}
                             </span>
                           )}
@@ -611,7 +619,7 @@ export default function WomenSafety() {
                       {rep.description}
                     </p>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.6rem', fontSize: '0.82rem', color: 'var(--text-muted)', background: 'var(--card-bg, #fff)', padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.6rem', fontSize: '0.82rem', color: 'var(--text-muted)', background: 'var(--bg-card, #fff)', padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--border, #E2E8F0)' }}>
                       <div>📍 <strong>Location:</strong> {rep.location}</div>
                       <div>📅 <strong>Incident Date:</strong> {rep.incident_date}</div>
                       {rep.person_involved && <div>👤 <strong>Person Involved:</strong> {rep.person_involved}</div>}
@@ -654,6 +662,8 @@ export default function WomenSafety() {
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

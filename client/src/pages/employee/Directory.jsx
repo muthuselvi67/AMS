@@ -38,47 +38,61 @@ const Directory = () => {
 
     return (
         <div className="fade-in">
-            <div className="profile-header-card">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                    <div className="profile-header-badge" aria-hidden="true">
-                        <Users size={21} />
+            <div className="emp-summary-card emp-unified-hero-card">
+                <div className="profile-header-card ts-hero-header-inline">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                        <div className="profile-header-badge" aria-hidden="true">
+                            <Users size={21} />
+                        </div>
+                        <div>
+                            <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
+                                Employee Directory
+                            </h1>
+                            <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
+                                Find and connect with your colleagues
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="meeting-header-title" style={{ fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.4px' }}>
-                            Employee Directory
-                        </h1>
-                        <p style={{ color: 'var(--text-secondary)', margin: '3px 0 0', fontSize: 13.5, fontWeight: 600 }}>
-                            Find and connect with your colleagues
-                        </p>
-                    </div>
+                    <span style={{ background: 'var(--primary-light)', color: 'var(--primary-dark)', padding: '6px 14px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, border: '1px solid rgba(139, 92, 246, 0.2)' }}>
+                        {employees.length} {employees.length === 1 ? 'Colleague' : 'Colleagues'}
+                    </span>
                 </div>
-                <span style={{ background: 'var(--primary-light)', color: 'var(--primary-dark)', padding: '6px 14px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, border: '1px solid rgba(139, 92, 246, 0.2)' }}>
-                    {employees.length} {employees.length === 1 ? 'Colleague' : 'Colleagues'}
-                </span>
-            </div>
 
-            <form onSubmit={handleSearch} className="directory-toolbar">
-                <div className="directory-search-wrap">
-                    <Search size={16} className="directory-search-icon" />
-                    <input
-                        className="form-control directory-input"
-                        placeholder="Search by name or email..."
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                    />
-                </div>
-                <select
-                    className="form-control directory-select"
-                    value={filterDept}
-                    onChange={e => setFilterDept(e.target.value)}
+                <form
+                    onSubmit={handleSearch}
+                    className="directory-toolbar"
+                    style={{
+                        marginBottom: 0,
+                        padding: '14px 20px',
+                        border: 'none',
+                        borderRadius: 0,
+                        boxShadow: 'none',
+                        background: 'transparent',
+                        backdropFilter: 'none',
+                    }}
                 >
-                    <option value="">All Departments</option>
-                    {departments.map(d => <option key={d} value={d}>{d}</option>)}
-                </select>
-                <button type="submit" className="btn btn-primary directory-search-btn">
-                    <Search size={15} /> Search
-                </button>
-            </form>
+                    <div className="directory-search-wrap">
+                        <Search size={16} className="directory-search-icon" />
+                        <input
+                            className="form-control directory-input"
+                            placeholder="Search by name or email..."
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <select
+                        className="form-control directory-select"
+                        value={filterDept}
+                        onChange={e => setFilterDept(e.target.value)}
+                    >
+                        <option value="">All Departments</option>
+                        {departments.map(d => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                    <button type="submit" className="btn btn-primary directory-search-btn">
+                        <Search size={15} /> Search
+                    </button>
+                </form>
+            </div>
 
             {loading ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
