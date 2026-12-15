@@ -8,7 +8,7 @@ import {
     Laptop, FileCheck, Megaphone, LifeBuoy, BookOpen, BookMarked,
     Newspaper, Phone, Briefcase, ListTodo, Clock3, ShieldAlert, Bug, BarChart2, Users2, ClipboardList,
     CalendarCheck, Coins, TrendingUp, ClipboardCheck, CalendarPlus, BadgePlus, Receipt, Home, MessageSquare,
-    Leaf, AlertTriangle, RefreshCw
+    Leaf, AlertTriangle, RefreshCw, Fingerprint
 } from 'lucide-react';
 
 const adminLinks = [
@@ -36,6 +36,7 @@ const adminLinks = [
         section: 'Attendance & Time', links: [
             { to: '/admin/my-attendance', icon: Clock, label: 'View Attendance' },
             { to: '/admin/attendance', icon: ClipboardCheck, label: 'Team Attendance' },
+            { to: '/admin/biometric-lookup', icon: Fingerprint, label: 'Biometric Lookup' },
             { to: '/admin/timesheets', icon: Clock3, label: 'Timesheets' },
             { to: '/admin/regularization', icon: Clock, label: 'Regularization' },
             { to: '/admin/holidays', icon: Gift, label: 'Holidays' },
@@ -90,6 +91,7 @@ const hrLinks = [
         section: 'Attendance & Time', links: [
             { to: '/hr/my-attendance', icon: Clock, label: 'View Attendance' },
             { to: '/hr/attendance', icon: ClipboardCheck, label: 'Team Attendance' },
+            { to: '/hr/biometric-lookup', icon: Fingerprint, label: 'Biometric Lookup' },
             { to: '/hr/timesheets', icon: Clock3, label: 'Timesheets' },
             { to: '/hr/regularization', icon: Clock, label: 'Regularization' },
             { to: '/hr/holidays', icon: Gift, label: 'Holidays' },

@@ -348,7 +348,9 @@ const Employees = () => {
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td style={{ color: 'var(--text-secondary)' }}>{emp.employeeId || '—'}</td>
+                                                    <td style={{ whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>
+                                                        {emp.employeeId ? <span className="bio-id-pill">{emp.employeeId}</span> : '—'}
+                                                    </td>
                                                     <td>{emp.department || '—'}</td>
                                                     <td>{emp.position || '—'}</td>
                                                     <td>

@@ -27,6 +27,7 @@ const AdminAnnouncements = lazy(() => import('./pages/admin/Announcements'));
 const AdminMeetingSchedule = lazy(() => import('./pages/admin/MeetingSchedule'));
 const AdminRegularizationRequests = lazy(() => import('./pages/admin/RegularizationRequests'));
 const AdminTimesheets = lazy(() => import('./pages/admin/Timesheets'));
+const BiometricLookup = lazy(() => import('./pages/shared/BiometricLookup'));
 // HR Pages
 const HRDashboard = lazy(() => import('./pages/hr/Dashboard'));
 const HREmployees = lazy(() => import('./pages/hr/Employees'));
@@ -154,6 +155,7 @@ function App() {
                                 <Route path="/admin/leave-requests" element={<LeaveRequests />} />
                                 <Route path="/admin/leave-types" element={<LeaveTypes />} />
                                 <Route path="/admin/attendance" element={<AttendanceRecords />} />
+                                <Route path="/admin/biometric-lookup" element={<BiometricLookup />} />
                                 <Route path="/admin/regularization" element={<AdminRegularizationRequests />} />
                                 <Route path="/admin/my-regularization" element={<Regularization />} />
                                 <Route path="/admin/timesheets" element={<AdminTimesheets />} />
@@ -187,6 +189,7 @@ function App() {
                                 <Route path="/hr/leave-requests" element={<HRLeaveRequests />} />
                                 <Route path="/hr/leave-types" element={<HRLeaveTypes />} />
                                 <Route path="/hr/attendance" element={<HRAttendanceRecords />} />
+                                <Route path="/hr/biometric-lookup" element={<BiometricLookup />} />
                                 <Route path="/hr/regularization" element={<HRRegularizationRequests />} />
                                 <Route path="/hr/my-regularization" element={<Regularization />} />
                                 <Route path="/hr/timesheets" element={<HRTimesheets />} />

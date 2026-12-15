@@ -8872,3 +8872,1013 @@ html[data-theme='dark'] .logo-light-img {
 
 
 
+
+/* ── Biometric & Employee ID Lookup ── */
+.bio-header-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.bio-header-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.bio-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.bio-upload-btn {
+  white-space: nowrap;
+}
+
+.bio-file-status-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bio-file-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bio-file-status-pill.is-uploaded {
+  background: var(--success-light);
+  color: var(--success-dark);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.bio-file-status-pill.is-excel {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.bio-file-status-pill.is-pending {
+  background: var(--bg-light);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.bio-upload-modal-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1.5px solid rgba(139, 92, 246, 0.3);
+}
+
+.bio-upload-modal-icon.is-success {
+  background: var(--success-light);
+  color: var(--success);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.bio-upload-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.bio-modal-file-picker {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--border);
+  background: var(--bg-light);
+  color: var(--text-muted);
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.bio-modal-file-picker:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.bio-modal-file-picker.has-file {
+  border-style: solid;
+  border-color: rgba(139, 92, 246, 0.45);
+  background: var(--primary-light);
+  color: var(--text-primary);
+}
+
+.bio-modal-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.bio-modal-verify-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+
+.bio-modal-verify-box.is-idle {
+  background: var(--bg-light);
+  color: var(--text-muted);
+}
+
+.bio-modal-verify-box.is-valid {
+  background: var(--success-light);
+  color: var(--success-dark);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.bio-modal-verify-box.is-error {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.bio-batch-select {
+  width: auto;
+  min-width: 195px;
+  max-width: 260px;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .bio-header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .bio-batch-select {
+    flex: 1 1 200px;
+    max-width: none;
+  }
+}
+
+.bio-kpi-card {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  width: 100%;
+  font: inherit;
+}
+
+.bio-kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.bio-kpi-card:active {
+  transform: translateY(-1px);
+}
+
+.bio-kpi-card.is-selected {
+  box-shadow: 0 8px 22px rgba(155, 124, 253, 0.22);
+}
+
+.bio-unified-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.bio-unified-search {
+  padding: 20px 22px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bio-search-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px 22px;
+  margin-bottom: 24px;
+}
+
+.bio-search-form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bio-search-input-wrap {
+  position: relative;
+  flex: 1 1 320px;
+  display: flex;
+  align-items: center;
+}
+
+.bio-search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--primary);
+  pointer-events: none;
+}
+
+.bio-search-input {
+  padding-left: 42px;
+  padding-right: 38px;
+  height: 46px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.bio-clear-btn {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.bio-clear-btn:hover {
+  color: var(--danger);
+  background: var(--danger-light);
+}
+
+.bio-lookup-btn {
+  height: 46px;
+  padding: 0 22px;
+  white-space: nowrap;
+}
+
+.bio-suggestions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.bio-suggestions-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.bio-suggestion-chip {
+  border: 1px solid var(--border);
+  background: var(--bg-light);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.bio-suggestion-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.bio-quick-hint {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.bio-detail-embedded {
+  padding: 24px 22px;
+  border-bottom: 1.5px solid rgba(139, 92, 246, 0.22);
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.035) 0%, rgba(248, 250, 252, 0.7) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bio-detail-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 24px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bio-detail-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.bio-detail-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bio-detail-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bio-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #6366F1, #8B5CF6);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.26);
+}
+
+.bio-detail-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bio-detail-title-row h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.bio-detail-subrow {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.bio-id-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid rgba(155, 124, 253, 0.35);
+}
+
+.bio-id-pill-ams {
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563EB;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.bio-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bio-status-pill.is-within {
+  background: var(--success-light);
+  color: var(--success-dark);
+}
+
+.bio-status-pill.is-exceeded {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.bio-allowance-bar-wrap {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.bio-allowance-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+}
+
+.bio-allowance-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.bio-allowance-limit-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-light);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.bio-policy-note {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.bio-allowance-numbers {
+  display: flex;
+  gap: 8px;
+  font-size: 12.5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.bio-allowance-stat {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--bg-light);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bio-allowance-stat.is-exceeded {
+  background: var(--danger-light);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: var(--danger);
+}
+
+.bio-allowance-stat.is-within {
+  background: var(--success-light);
+  border-color: rgba(16, 185, 129, 0.28);
+  color: var(--success-dark);
+}
+
+.bio-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.bio-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.bio-progress-fill.is-within {
+  background: linear-gradient(90deg, #10B981, #34D399);
+}
+
+.bio-progress-fill.is-exceeded {
+  background: linear-gradient(90deg, #10B981 0%, #F59E0B 35%, #EF4444 100%);
+}
+
+.bio-text-danger {
+  color: var(--danger);
+}
+
+.bio-text-success {
+  color: var(--success);
+}
+
+.bio-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 14px;
+}
+
+.bio-metric-box {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px 16px;
+  background: var(--bg-white);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bio-metric-box:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.bio-metric-box.is-blue { border-color: rgba(59, 130, 246, 0.55); }
+.bio-metric-box.is-indigo { border-color: rgba(99, 102, 241, 0.45); }
+.bio-metric-box.is-amber { border-color: rgba(245, 158, 11, 0.55); }
+.bio-metric-box.is-purple { border-color: rgba(124, 92, 252, 0.52); }
+.bio-metric-box.is-danger { border-color: rgba(239, 68, 68, 0.58); }
+.bio-metric-box.is-success { border-color: rgba(16, 185, 129, 0.58); }
+
+.bio-metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bio-metric-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bio-metric-icon.is-blue { background: rgba(59, 130, 246, 0.14); color: #2563EB; }
+.bio-metric-icon.is-indigo { background: rgba(99, 102, 241, 0.12); color: #6366F1; }
+.bio-metric-icon.is-amber { background: rgba(245, 158, 11, 0.14); color: #D97706; }
+.bio-metric-icon.is-purple { background: var(--primary-light); color: var(--primary-dark); }
+.bio-metric-icon.is-danger { background: var(--danger-light); color: var(--danger); }
+.bio-metric-icon.is-success { background: var(--success-light); color: var(--success); }
+
+.bio-metric-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.bio-metric-value {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bio-metric-value.bio-text-blue {
+  color: #2563EB;
+}
+
+.bio-metric-value.bio-text-amber {
+  color: #D97706;
+}
+
+.bio-metric-value.bio-text-purple {
+  color: var(--primary-dark);
+}
+
+.bio-metric-value.bio-text-danger {
+  color: var(--danger);
+}
+
+.bio-metric-value.bio-text-success {
+  color: var(--success);
+}
+
+.bio-metric-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.bio-dates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.bio-dates-box {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px 16px;
+  background: var(--bg-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.bio-dates-box.is-late {
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+.bio-dates-box.is-early {
+  border-color: rgba(124, 92, 252, 0.42);
+}
+
+.bio-dates-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.bio-dates-heading-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bio-dates-count {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.bio-dates-count.is-late {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.bio-dates-count.is-early {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.bio-dates-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bio-date-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border);
+  background: var(--bg-light);
+  color: var(--text-primary);
+}
+
+.bio-date-chip.is-late {
+  background: #FFFBEB;
+  border-color: rgba(245, 158, 11, 0.38);
+  color: #B45309;
+}
+
+.bio-date-chip.is-early {
+  background: var(--primary-light);
+  border-color: rgba(139, 92, 246, 0.35);
+  color: var(--primary-dark);
+}
+
+.bio-dates-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.bio-salary-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  background: var(--bg-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.bio-salary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
+.bio-salary-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bio-salary-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.bio-salary-results-row {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.bio-salary-result-item {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bio-salary-result-item span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.bio-salary-result-item strong {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.bio-salary-result-item.is-highlight {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.bio-salary-result-item.is-highlight strong {
+  color: var(--primary-dark);
+}
+
+.bio-set-salary-link {
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.bio-set-salary-link:hover {
+  color: var(--primary);
+}
+
+.bio-daily-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-white);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bio-remark-tag {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #D97706;
+  background: rgba(245, 158, 11, 0.12);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.bio-summary-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 0;
+}
+
+.bio-summary-table {
+  width: 100%;
+  table-layout: auto;
+}
+
+.bio-summary-table thead th {
+  padding: 11px 10px;
+  font-size: 11px;
+  letter-spacing: 0.35px;
+  white-space: nowrap;
+}
+
+.bio-sort-th {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.bio-sort-th:hover,
+.bio-sort-th.is-active {
+  color: var(--primary-dark);
+}
+
+.bio-summary-table tbody td {
+  padding: 12px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.bio-summary-table thead th:first-child,
+.bio-summary-table tbody td:first-child {
+  padding-left: 22px;
+}
+
+.bio-summary-table thead th:last-child,
+.bio-summary-table tbody td:last-child {
+  padding-right: 22px;
+}
+
+.bio-summary-table tbody td:nth-child(2) {
+  white-space: normal;
+  min-width: 120px;
+}
+
+.bio-summary-row {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.bio-summary-row:hover {
+  background: var(--bg-light);
+}
+
+.bio-summary-row.is-active {
+  background: var(--primary-light);
+}
+
+[data-theme="dark"] .bio-detail-banner,
+[data-theme="dark"] .bio-metric-box,
+[data-theme="dark"] .bio-dates-box,
+[data-theme="dark"] .bio-salary-result-item,
+[data-theme="dark"] .bio-daily-toggle {
+  background: rgba(30, 27, 46, 0.72);
+}
+
+[data-theme="dark"] .bio-allowance-bar-wrap,
+[data-theme="dark"] .bio-salary-panel,
+[data-theme="dark"] .bio-suggestion-chip {
+  background: rgba(24, 21, 38, 0.85);
+}
+
+[data-theme="dark"] .bio-metric-icon.is-blue {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93C5FD;
+}
+
+[data-theme="dark"] .bio-metric-icon.is-purple {
+  background: rgba(167, 139, 250, 0.2);
+  color: #DDD6FE;
+}
+
+[data-theme="dark"] .bio-metric-value.bio-text-blue {
+  color: #60A5FA;
+}
+
+[data-theme="dark"] .bio-metric-value.bio-text-amber {
+  color: #FBBF24;
+}
+
+[data-theme="dark"] .bio-metric-value.bio-text-purple {
+  color: #C4B5FD;
+}
+
+[data-theme="dark"] .bio-date-chip.is-late {
+  background: rgba(245, 158, 11, 0.14);
+  color: #FCD34D;
+}
+
+[data-theme="dark"] .bio-date-chip.is-early {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(167, 139, 250, 0.35);
+  color: #DDD6FE;
+}
+
+[data-theme="dark"] .bio-dates-count.is-late {
+  background: rgba(245, 158, 11, 0.2);
+  color: #FCD34D;
+}
+
+[data-theme="dark"] .bio-dates-count.is-early {
+  background: rgba(139, 92, 246, 0.24);
+  color: #DDD6FE;
+}
+
+[data-theme="dark"] .bio-id-pill {
+  background: rgba(167, 139, 250, 0.18);
+  color: #DDD6FE;
+}
+
+[data-theme="dark"] .bio-id-pill-ams {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93C5FD;
+}
+
+[data-theme="dark"] .bio-salary-result-item.is-highlight {
+  background: rgba(167, 139, 250, 0.16);
+}
+
+[data-theme="dark"] .bio-salary-result-item.is-highlight strong,
+[data-theme="dark"] .bio-set-salary-link {
+  color: #DDD6FE;
+}
+
+[data-theme="dark"] .bio-summary-row.is-active {
+  background: rgba(167, 139, 250, 0.14);
+}
+
+[data-theme="dark"] .bio-detail-embedded {
+  background: rgba(167, 139, 250, 0.06);
+  border-bottom-color: rgba(167, 139, 250, 0.25);
+}
